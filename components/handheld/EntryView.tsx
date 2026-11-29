@@ -50,9 +50,16 @@ export default function EntryView({
       <div className="screens-entry is-booting" id="entry-screens">
         <section className="lcd lcd-portrait">
           <div className="lcd-body">
-            <PortraitImage src={entry.portrait ? entry.portrait.src : null} name={entry.name} attribution={entry.portrait ? entry.portrait.attribution : null} initials={initials(entry.name)} backdrop={backdrop.bg} />
+            <PortraitImage
+              src={entry.portrait ? entry.portrait.src : null}
+              name={entry.name}
+              attribution={entry.portrait ? entry.portrait.attribution : null}
+              initials={initials(entry.name)}
+              backdrop={backdrop.bg}
+              credit={entry.portrait ? <PortraitCredit portrait={entry.portrait} /> : null}
+              fallbackCaption={<>Official portrait not available. {entry.bioguide ? "Bioguide ID " + entry.bioguide + "." : ""}</>}
+            />
             <div className="entry-copy-id">
-              <p className="caption">{entry.portrait ? <PortraitCredit portrait={entry.portrait} /> : <>Official portrait not available. {entry.bioguide ? "Bioguide ID " + entry.bioguide + "." : ""}</>}</p>
               <p className="boot-status" id="boot-status">Scanning record…</p>
               <div className="entry-id">
                 <span className="num">{entry.numberLabel ? "No. " + entry.numberLabel : "No. —"}</span>
@@ -62,7 +69,7 @@ export default function EntryView({
               <p className="species">
                 <CitedFact fact={entry.citations.office} />
                 {" · "}
-                <RegionFacts state={entry.citations.state} district={entry.citations.district} />
+                <RegionFacts executive={executive} state={entry.citations.state} district={entry.citations.district} />
               </p>
               <p className="meta"><CitedFact fact={entry.citations.party} /></p>
               {entry.committees.length ? (
@@ -209,7 +216,8 @@ function CitedFact({ fact, chip }: { fact: Cited | null; chip?: boolean }) {
   return <Fact claim={fact.claim}>{value}</Fact>;
 }
 
-function RegionFacts({ state, district }: { state: Cited | null; district: Cited | null }) {
+function RegionFacts({ executive, state, district }: { executive: boolean; state: Cited | null; district: Cited | null }) {
+  if (executive) return <span className="na">Not applicable</span>;
   if (!state && !district) return <span className="na">Not available</span>;
   return (
     <>

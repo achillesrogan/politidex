@@ -16,7 +16,7 @@ function isPageNavigation(request) {
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
-  event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(["/people", "/fonts/press-start-2p-latin-400-normal.woff2", "/fonts/vt323-latin-400-normal.woff2", "/icons/handheld-192.png"]).catch(() => {})));
+  event.waitUntil(caches.open(SHELL).then((cache) => cache.add("/people").catch(() => {})));
 });
 
 self.addEventListener("activate", (event) => {

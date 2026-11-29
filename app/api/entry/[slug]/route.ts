@@ -17,8 +17,8 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
     category: entry.category,
     region: entry.region,
     committees: (entry.committees as { name: string; role: string }[]).map((item) => ({ name: item.name, role: item.role })),
-    stats: (entry.stats as { label: string; display: string | null; raw: number | null; note?: string }[]).map((stat) => ({
-      label: stat.label, display: stat.display, raw: stat.raw, note: stat.note || "",
+    stats: (entry.stats as { label: string; display: string | null; raw: number | null; note?: string; applicable?: boolean }[]).map((stat) => ({
+      label: stat.label, display: stat.display, raw: stat.raw, note: stat.note || "", applicable: stat.applicable !== false,
     })),
     bills: (entry.bills as { label: string; title: string | null; date: string | null }[]).map((bill) => ({
       label: bill.label, title: bill.title, date: bill.date,

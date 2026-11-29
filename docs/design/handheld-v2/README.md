@@ -30,7 +30,7 @@ Contacts for this mockup, as on the live site, are editor@politidex.icu and corr
 - When a member has more than one FEC candidate ID, the 2025–26 weball row with the larger receipts is shown, matching the production ingest rule.
 - Detailed commercial “industry” codes are not in the current build; giver labels use the FEC interest group category and connected organization when listed.
 - Senate committee roster copies and `legislators-current.json` in the working copy did not store a retrieval date. House committee as-of dates use the Clerk publish date.
-- Subcommittees are omitted, as in the production build. Sponsored “learnset” items skip amendments.
+- Subcommittees are omitted, as in the production build. Sponsored-bill lists skip amendments.
 - Individual donors are not shown. The live people index remains off pending legal and privacy review.
 - Narrative biographical sketches and offices held before Congress are not in the current build. The Note tab restates official congressional terms only.
 - Compare is a disabled Phase 2 placeholder. This reference is not a score, rank, battle, or “power” meter.
