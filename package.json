@@ -6,22 +6,27 @@
   "scripts": {
     "dev": "next dev",
     "check:claims": "node scripts/check-claims.mjs",
-    "prebuild": "node scripts/unpack-data.mjs && python3 ingest/test_match_validation.py && python3 ingest/test_moneyflow.py && python3 ingest/moneyflow_verify.py --check && python3 ingest/test_people_index.py && python3 ingest/test_career.py && node --test lib/moneyflow-ui.test.mjs lib/moneyflow-gate.test.mjs lib/record-popover.test.mjs lib/source-href.test.mjs lib/party-mirror.test.mjs lib/reading-terms.test.mjs lib/proposed-records.test.mjs lib/page-as-of.test.mjs lib/entity-registry.test.mjs lib/career-coverage.test.mjs lib/career-rendered.test.mjs lib/source-coverage.test.mjs lib/handheld.test.mjs scripts/check-links.test.mjs scripts/check-upload.test.mjs && node scripts/check-claims.mjs",
+    "prebuild": "node scripts/unpack-data.mjs && python3 ingest/test_match_validation.py && python3 ingest/test_moneyflow.py && python3 ingest/moneyflow_verify.py --check && python3 ingest/test_people_index.py && python3 ingest/test_career.py && node --test lib/moneyflow-ui.test.mjs lib/moneyflow-gate.test.mjs lib/record-popover.test.mjs lib/source-href.test.mjs lib/party-mirror.test.mjs lib/reading-terms.test.mjs lib/proposed-records.test.mjs lib/page-as-of.test.mjs lib/entity-registry.test.mjs lib/career-coverage.test.mjs lib/career-rendered.test.mjs lib/source-coverage.test.mjs lib/handheld.test.mjs lib/auth-account.test.mjs scripts/check-links.test.mjs scripts/check-upload.test.mjs && node scripts/check-claims.mjs",
     "build": "next build && node scripts/check-rendered.mjs",
     "start": "next start",
     "check:rendered": "node scripts/check-rendered.mjs",
     "check:purposes": "python3 ingest/moneyflow_purposes.py",
-    "check:links": "node scripts/check-links.mjs"
+    "check:links": "node scripts/check-links.mjs",
+    "db:migrate": "node scripts/db-migrate.mjs"
   },
   "dependencies": {
+    "@auth/pg-adapter": "^1.11.3",
     "d3-hierarchy": "^3.1.2",
     "next": "^15.5.29",
+    "next-auth": "^5.0.0-beta.32",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
