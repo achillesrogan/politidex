@@ -9,7 +9,12 @@ export function assignNumbers(members: { slug: string; name: string; kind?: stri
 export function statMaxima(rows: { terms?: number | null; bills?: number | null; committees?: number | null; receipts?: number | null; pac?: number | null; cosponsored?: number | null }[]): { terms: number; bills: number; committees: number; receipts: number; pac: number; cosponsored: number };
 export function loadCatalog(): { members: any[]; maxima: { terms: number; bills: number; committees: number; receipts: number; pac: number; cosponsored: number }; total: number; claims: Record<string, any> };
 export function indexCards(): any[];
+export const TEASER_FIELDS: readonly string[];
+export function teaserFieldList(): readonly string[];
+export function teaserFor(slug: string): any;
+export function entryDeep(slug: string): any;
 export function entryFor(slug: string): any;
+export function withCatalog<T>(catalog: any, run: () => T): T;
 export function regionLine(person: any): string | null;
 export function categoryLine(person: any): string | null;
 export function officeLine(person: any): string | null;

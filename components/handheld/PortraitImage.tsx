@@ -10,6 +10,7 @@ export default function PortraitImage({
   backdrop,
   credit,
   fallbackCaption,
+  failedCaption = "Portrait failed to load",
 }: {
   src: string | null;
   name: string;
@@ -18,10 +19,12 @@ export default function PortraitImage({
   backdrop: string;
   credit?: React.ReactNode;
   fallbackCaption?: React.ReactNode;
+  failedCaption?: React.ReactNode;
 }) {
   const [failed, setFailed] = useState(false);
   const show = Boolean(src) && !failed;
   const alt = attribution ? name + ". " + attribution : name;
+  const caption = show ? credit : (failed ? failedCaption : fallbackCaption);
   return (
     <>
       <div className="plate">
@@ -33,7 +36,7 @@ export default function PortraitImage({
         )}
         <div className="scan-beam" aria-hidden="true" />
       </div>
-      {credit || fallbackCaption ? <p className="caption">{show ? credit : fallbackCaption}</p> : null}
+      {caption ? <p className="caption">{caption}</p> : null}
     </>
   );
 }

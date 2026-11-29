@@ -404,7 +404,16 @@
 }
 .field-app .chip[aria-pressed="true"], .field-app .chip:hover { background: #1f5a52; border-color: var(--mint); color: #fff; }
 .field-app .chip:active { transform: translateY(2px); box-shadow: none; }
-.field-app select { min-width: 10rem; }
+.field-app select {
+  min-width: 10rem;
+  color-scheme: dark;
+  background-color: #0e2326;
+  color: #d7eadc;
+}
+.field-app select option {
+  background-color: #0e2326;
+  color: #d7eadc;
+}
 .field-app .result-count { margin-left: auto; align-self: center; color: var(--phosphor-dim); }
 
 .field-app .grid {
