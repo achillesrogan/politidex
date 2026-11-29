@@ -189,7 +189,7 @@ export default function HandheldBehavior({
     const onSelect = (event: Event) => {
       const select = event.target as HTMLSelectElement;
       if (select.id === "state-filter") filters.state = select.value;
-      if (select.id === "committee-filter") filters.committee = select.value;
+      if (select.id === "committee-filter") filters.committee = select.value === "all" ? "" : select.value;
       applyFilters();
     };
     document.getElementById("filters")?.addEventListener("click", onFilter);

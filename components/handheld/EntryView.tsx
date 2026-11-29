@@ -1,7 +1,7 @@
 import Link from "next/link";
 import CareerRecord from "@/components/CareerRecord";
 import Fact from "@/components/Fact";
-import { BAR_NOTE, CONNECTION_NOTE, SEGMENTS, committeeColor, segmentsFilled } from "@/lib/handheld.mjs";
+import { BAR_NOTE, CONNECTION_NOTE, SEGMENTS, committeeColor, listedCommittees, segmentsFilled } from "@/lib/handheld.mjs";
 import type { Career } from "@/lib/career-record.mjs";
 import Shell, { ControlsBar } from "./Shell";
 import HandheldBehavior from "./HandheldBehavior";
@@ -41,7 +41,8 @@ export default function EntryView({
   };
   slugs: string[];
 }) {
-  const backdrop = committeeColor(entry.committees[0]?.name || entry.name);
+  const committees = listedCommittees(entry.committees, true);
+  const backdrop = committeeColor(committees[0]?.name || entry.name);
   const member = entry.memberHref;
   const executive = entry.chamber === "executive";
   return (
@@ -72,9 +73,9 @@ export default function EntryView({
                 <RegionFacts executive={executive} state={entry.citations.state} district={entry.citations.district} />
               </p>
               <p className="meta"><CitedFact fact={entry.citations.party} /></p>
-              {entry.committees.length ? (
+              {committees.length ? (
                 <div className="badges">
-                  {entry.committees.map((item) => {
+                  {committees.map((item) => {
                     const color = committeeColor(item.name);
                     return (
                       <Fact key={item.name} claim={item.claim} className="badge-fact">
@@ -115,9 +116,9 @@ export default function EntryView({
           <div className="tab-panel" role="tabpanel" id="panel-posts" aria-labelledby="tab-posts" hidden>
             <h2>Posts</h2>
             <p className="hint">Current full-committee roles from the production profile. Chamber leadership titles are not available in that profile.</p>
-            {entry.committees.length ? (
+            {committees.length ? (
               <ul className="posts">
-                {entry.committees.map((item) => (
+                {committees.map((item) => (
                   <li key={item.name}><Fact claim={item.claim}><strong>{item.role || "Member"}, {item.name}</strong></Fact></li>
                 ))}
               </ul>
