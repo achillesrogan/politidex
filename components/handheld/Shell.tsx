@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CONTACTS } from "@/lib/handheld.mjs";
 
-export default function Shell({ page, total, preface, children }: { page: "index" | "entry"; total: number; preface?: React.ReactNode; children: React.ReactNode }) {
+export default function Shell({ page, preface, children }: { page: "index" | "entry"; preface?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="field-app" data-page={page}>
       <a className="skip" href="#main">Skip to content</a>
@@ -11,7 +11,7 @@ export default function Shell({ page, total, preface, children }: { page: "index
             <div className="leds" aria-hidden="true"><span className="led led-power" /><span className="led led-sync" /></div>
             <Link className="brand" href="/people">Politidex<span>Record reader</span></Link>
             <div className="seen-meter" id="seen-meter" aria-live="polite" title="Viewed on this device only. Not a score.">
-              Seen —/{total}
+              Seen —
               <span className="hint">This device only, not a score</span>
             </div>
           </div>

@@ -7,7 +7,7 @@
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { congressImageUrl, stripHtml } from "../lib/handheld.mjs";
+import { cleanAttribution, congressImageUrl } from "../lib/handheld.mjs";
 
 const ROOT = process.cwd();
 const MEMBER_DIR = path.join(ROOT, "data", "raw", "congress", "member");
@@ -29,7 +29,7 @@ for (const name of readdirSync(MEMBER_DIR).sort()) {
   const bioguide = member.bioguideId || path.basename(name, ".json");
   portraits[bioguide] = {
     imageUrl: depiction.imageUrl,
-    attribution: stripHtml(depiction.attribution) || "Official congressional depiction",
+    attribution: cleanAttribution(depiction.attribution) || "Official congressional depiction",
     retrieved_at: doc._retrieved_at || null,
   };
 }

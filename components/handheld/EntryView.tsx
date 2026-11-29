@@ -5,8 +5,10 @@ import { BAR_NOTE, CONNECTION_NOTE, SEGMENTS, committeeColor, segmentsFilled } f
 import type { Career } from "@/lib/career-record.mjs";
 import Shell, { ControlsBar } from "./Shell";
 import HandheldBehavior from "./HandheldBehavior";
+import PortraitImage from "./PortraitImage";
 
-type Stat = { label: string; display: string | null; raw: number | null; max: number; claim?: string | null; source?: string | null; retrieved?: string | null; note?: string };
+type Cited = { value: string; claim: string };
+type Stat = { label: string; display: string | null; raw: number | null; max: number; claim?: string | null; source?: string | null; retrieved?: string | null; note?: string; applicable?: boolean };
 
 export default function EntryView({
   entry,
@@ -25,7 +27,8 @@ export default function EntryView({
     category: string | null;
     office: string | null;
     region: string | null;
-    portrait: { src: string; attribution: string; retrieved: string | null } | null;
+    portrait: { src: string; attribution: string; retrieved: string | null; sourceUrl?: string | null } | null;
+    citations: { office: Cited | null; party: Cited | null; state: Cited | null; district: Cited | null };
     committees: { name: string; role: string; claim: string }[];
     stats: Stat[];
     career: Career | null;
@@ -40,24 +43,28 @@ export default function EntryView({
 }) {
   const backdrop = committeeColor(entry.committees[0]?.name || entry.name);
   const member = entry.memberHref;
+  const executive = entry.chamber === "executive";
   return (
-    <Shell page="entry" total={entry.total} preface={preface}>
+    <Shell page="entry" preface={preface}>
       <HandheldBehavior mode="entry" slug={entry.slug} total={entry.total} slugs={slugs} prevHref={entry.prev ? "/p/" + entry.prev.slug : "/people"} nextHref={entry.next ? "/p/" + entry.next.slug : "/people"} />
       <div className="screens-entry is-booting" id="entry-screens">
         <section className="lcd lcd-portrait">
           <div className="lcd-body">
-            <div className="plate">
-              <div className="plate-bg" style={{ background: backdrop.bg }} />
-              {entry.portrait ? <img src={entry.portrait.src} alt={entry.portrait.attribution} /> : <div className="plate-ph">{initials(entry.name)}</div>}
-              <div className="scan-beam" aria-hidden="true" />
-            </div>
+            <PortraitImage src={entry.portrait ? entry.portrait.src : null} name={entry.name} attribution={entry.portrait ? entry.portrait.attribution : null} initials={initials(entry.name)} backdrop={backdrop.bg} />
             <div className="entry-copy-id">
               <p className="caption">{entry.portrait ? <PortraitCredit portrait={entry.portrait} /> : <>Official portrait not available. {entry.bioguide ? "Bioguide ID " + entry.bioguide + "." : ""}</>}</p>
               <p className="boot-status" id="boot-status">Scanning record…</p>
-              <div className="entry-id"><span className="num">{entry.numberLabel ? "No. " + entry.numberLabel : "No. —"}</span><span className="party-mark">{entry.party || "Party not available"}</span></div>
+              <div className="entry-id">
+                <span className="num">{entry.numberLabel ? "No. " + entry.numberLabel : "No. —"}</span>
+                <CitedFact fact={entry.citations.party} chip />
+              </div>
               <h1 className="page-title">{entry.name}</h1>
-              <p className="species">{[entry.office, entry.region].filter(Boolean).join(" · ") || "Office line not available"}</p>
-              <p className="meta">{entry.party || "Party not available"}</p>
+              <p className="species">
+                <CitedFact fact={entry.citations.office} />
+                {" · "}
+                <RegionFacts state={entry.citations.state} district={entry.citations.district} />
+              </p>
+              <p className="meta"><CitedFact fact={entry.citations.party} /></p>
               {entry.committees.length ? (
                 <div className="badges">
                   {entry.committees.map((item) => {
@@ -69,7 +76,7 @@ export default function EntryView({
                     );
                   })}
                 </div>
-              ) : <span className="na">Committee assignments not available</span>}
+              ) : <span className="na">{executive ? "Not applicable" : "Committee assignments not available"}</span>}
             </div>
           </div>
         </section>
@@ -95,7 +102,7 @@ export default function EntryView({
           <div className="tab-panel" role="tabpanel" id="panel-path" aria-labelledby="tab-path" hidden>
             <h2>Career path</h2>
             <p className="hint">Congressional terms only. Offices before Congress are not in this build. Congress.gov records a special-election or appointed start as that Congress’s start year.</p>
-            {entry.career ? <CareerRecord career={entry.career} /> : <p className="na">Career path not available</p>}
+            {entry.career ? <CareerRecord career={entry.career} /> : <p className="na">{executive ? "Not applicable" : "Career path not available"}</p>}
             {member ? <p className="cite"><a href={member} rel="noopener noreferrer">Congress.gov member page</a></p> : null}
           </div>
           <div className="tab-panel" role="tabpanel" id="panel-posts" aria-labelledby="tab-posts" hidden>
@@ -107,7 +114,7 @@ export default function EntryView({
                   <li key={item.name}><Fact claim={item.claim}><strong>{item.role || "Member"}, {item.name}</strong></Fact></li>
                 ))}
               </ul>
-            ) : <p className="na">Posts not available</p>}
+            ) : <p className="na">{executive ? "Not applicable" : "Posts not available"}</p>}
           </div>
           <div className="tab-panel" role="tabpanel" id="panel-bills" aria-labelledby="tab-bills" hidden>
             <h2>Recently listed sponsored bills, 119th Congress</h2>
@@ -120,7 +127,7 @@ export default function EntryView({
                   </li>
                 ))}
               </ul>
-            ) : <p className="na">Sponsored bills not available</p>}
+            ) : <p className="na">{executive ? "Not applicable" : "Sponsored bills not available"}</p>}
           </div>
           <div className="tab-panel" role="tabpanel" id="panel-givers" aria-labelledby="tab-givers" hidden>
             <h2>Top political-committee givers, 2025–26 cycle</h2>
@@ -159,7 +166,7 @@ function StatRow({ stat }: { stat: Stat }) {
     return (
       <div className="fact">
         <div className="fact-label">{stat.label}</div>
-        <div className="fact-value na">Not available</div>
+        <div className="fact-value na">{stat.applicable === false ? "Not applicable" : "Not available"}</div>
         {stat.note ? <p className="hint">{stat.note}</p> : null}
       </div>
     );
@@ -194,6 +201,23 @@ function PortraitCredit({ portrait }: { portrait: { src: string; attribution: st
     return <span data-career-fact="" data-source={portrait.src} data-retrieved={portrait.retrieved}>{portrait.attribution}</span>;
   }
   return <>{portrait.attribution}</>;
+}
+
+function CitedFact({ fact, chip }: { fact: Cited | null; chip?: boolean }) {
+  if (!fact) return <span className="na">Not available</span>;
+  const value = chip ? <span className="party-mark">{fact.value}</span> : fact.value;
+  return <Fact claim={fact.claim}>{value}</Fact>;
+}
+
+function RegionFacts({ state, district }: { state: Cited | null; district: Cited | null }) {
+  if (!state && !district) return <span className="na">Not available</span>;
+  return (
+    <>
+      {state ? <Fact claim={state.claim}>{state.value}</Fact> : null}
+      {state && district ? " · " : null}
+      {district ? <Fact claim={district.claim}>{district.value}</Fact> : null}
+    </>
+  );
 }
 
 function initials(name: string) {

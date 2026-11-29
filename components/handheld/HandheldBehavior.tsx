@@ -41,7 +41,7 @@ export default function HandheldBehavior({
       if (!node) return;
       node.textContent = "";
       const line = document.createElement("span");
-      line.textContent = "Seen " + count + "/" + total;
+      line.textContent = "Seen " + count;
       const hint = document.createElement("span");
       hint.className = "hint";
       hint.textContent = "This device only, not a score";

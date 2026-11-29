@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Politidex",
     short_name: "Politidex",
-    description: "A public record reader for current members of Congress.",
+    description: "A public record reader for current members of Congress and executive officeholders.",
     start_url: "/people",
     display: "standalone",
     background_color: "#0c1619",

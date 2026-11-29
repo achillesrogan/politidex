@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { entryFor } from "@/lib/handheld.mjs";
 
-/** Same record the profile page renders. A later gate can sit in front of this route. */
+/** Public entry fields. Claim ids stay on the server-rendered page and are not included here. */
 export async function GET(_request: Request, context: { params: Promise<{ slug: string }> }) {
   const { slug } = await context.params;
   const entry = entryFor(slug);

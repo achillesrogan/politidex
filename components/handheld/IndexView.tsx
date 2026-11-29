@@ -2,6 +2,7 @@ import Link from "next/link";
 import { committeeColor } from "@/lib/handheld.mjs";
 import Shell, { Controls, ControlsBar } from "./Shell";
 import HandheldBehavior from "./HandheldBehavior";
+import PortraitImage from "./PortraitImage";
 
 export type IndexCard = {
   slug: string;
@@ -22,7 +23,7 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
   const states = [...new Set(cards.map((card) => card.state).filter((state): state is string => Boolean(state)))].sort();
   const committees = [...new Set(cards.flatMap((card) => card.committees.map((item) => item.name)))].sort();
   return (
-    <Shell page="index" total={cards.length}>
+    <Shell page="index">
       <HandheldBehavior mode="index" total={cards.length} slugs={cards.map((card) => card.slug)} />
       <div className="screens-index">
         <div className="rail" role="group" aria-label="Device controls">
@@ -85,10 +86,7 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
                     <span className="card-seen" hidden>Seen</span>
                     <span className="party-mark">{card.party || "Party not available"}</span>
                   </div>
-                  <div className="plate">
-                    <div className="plate-bg" style={{ background: committeeColor(card.committees[0]?.name || card.name).bg }} />
-                    {card.portrait ? <img src={card.portrait.src} alt={card.portrait.attribution} /> : <div className="plate-ph">{initials(card.name)}</div>}
-                  </div>
+                  <PortraitImage src={card.portrait ? card.portrait.src : null} name={card.name} attribution={card.portrait ? card.portrait.attribution : null} initials={initials(card.name)} backdrop={committeeColor(card.committees[0]?.name || card.name).bg} />
                   <div className="card-body">
                     <h2>{card.name}</h2>
                     <p className="meta">{[card.office, card.region, card.party].filter(Boolean).join(" · ") || "Details not available"}</p>
