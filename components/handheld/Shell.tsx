@@ -31,10 +31,10 @@ export function Controls({ hint, backHref, aLabel, aDisabled }: { hint: string; 
   return (
     <>
       <div className="dpad">
-        <button type="button" className="dpad-btn dpad-up" data-act="tab-prev" aria-label="Up">▲</button>
-        <button type="button" className="dpad-btn dpad-left" data-act="prev" aria-label="Previous">◀</button>
-        <button type="button" className="dpad-btn dpad-right" data-act="next" aria-label="Next">▶</button>
-        <button type="button" className="dpad-btn dpad-down" data-act="tab-next" aria-label="Down">▼</button>
+        <button type="button" className="dpad-btn dpad-up" data-act="tab-prev" aria-label="Up" aria-keyshortcuts="ArrowUp">▲</button>
+        <button type="button" className="dpad-btn dpad-left" data-act="prev" aria-label="Previous" aria-keyshortcuts="ArrowLeft">◀</button>
+        <button type="button" className="dpad-btn dpad-right" data-act="next" aria-label="Next" aria-keyshortcuts="ArrowRight">▶</button>
+        <button type="button" className="dpad-btn dpad-down" data-act="tab-next" aria-label="Down" aria-keyshortcuts="ArrowDown">▼</button>
         <span className="dpad-center" aria-hidden="true" />
       </div>
       <div className="ab">

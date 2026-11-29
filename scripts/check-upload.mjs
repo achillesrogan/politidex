@@ -67,14 +67,24 @@ export function isIgnored(relPath, rules) {
   return ignored;
 }
 
+export class UploadCheckError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "UploadCheckError";
+  }
+}
+
 export function listUploadFiles(root, ignoreText) {
   const rules = parseIgnore(ignoreText);
   const files = [];
   function walk(dir, rel) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const relPath = rel ? rel + "/" + entry.name : entry.name;
-      if (entry.isSymbolicLink()) throw new Error(relPath + " is a symlink");
       if (SKIP_DIRS.has(entry.name) || entry.name === ".DS_Store") continue;
+      if (entry.isSymbolicLink()) {
+        if (isIgnored(relPath, rules)) continue;
+        throw new UploadCheckError(relPath + " is a symlink");
+      }
       if (entry.isDirectory()) {
         if (!isIgnored(relPath, rules)) walk(path.join(dir, entry.name), relPath);
         else if (rules.some((rule) => rule.negate && (rule.pattern === relPath || rule.pattern.startsWith(relPath + "/")))) {
@@ -106,7 +116,16 @@ function main() {
   const root = process.cwd();
   const ignorePath = path.join(root, ".vercelignore");
   const ignoreText = fs.existsSync(ignorePath) ? fs.readFileSync(ignorePath, "utf8") : "";
-  const files = listUploadFiles(root, ignoreText);
+  let files;
+  try {
+    files = listUploadFiles(root, ignoreText);
+  } catch (err) {
+    if (err instanceof UploadCheckError) {
+      console.error("check-upload FAILED: " + err.message);
+      process.exit(1);
+    }
+    throw err;
+  }
   const errors = evaluateUpload(files, { archiveTgz });
   const largest = files.reduce((best, file) => file.size > best.size ? file : best, { path: "", size: 0 });
   console.log("check-upload: " + files.length + " files, largest " + largest.size + " bytes" + (largest.path ? " (" + largest.path + ")" : ""));

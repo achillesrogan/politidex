@@ -88,7 +88,7 @@ export default function EntryView({
           </div>
         </section>
         <section className="lcd lcd-data">
-          <ul className="tablist" role="tablist" aria-label="Entry sections">
+          <ul className="tablist" role="tablist" aria-label="Entry sections" aria-orientation="horizontal">
             {["Record", "Path", "Posts", "Bills", "Givers", "Note"].map((label, index) => {
               const id = label.toLowerCase();
               return (

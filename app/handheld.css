@@ -374,14 +374,14 @@
 .field-app .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: .55rem .8rem;
+  gap: .75rem 1rem;
   align-items: end;
-  padding: .7rem 0;
+  padding: .85rem 0;
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
   margin-bottom: 1rem;
 }
-.field-app .filter-group { display: flex; flex-direction: column; gap: .3rem; min-width: 7rem; }
+.field-app .filter-group { display: flex; flex-direction: column; gap: .4rem; min-width: 7rem; }
 .field-app .filter-group label, .field-app .result-count {
   font-family: var(--font-micro);
   font-size: .42rem;
@@ -390,7 +390,7 @@
   color: var(--amber);
   line-height: 1.4;
 }
-.field-app .chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.field-app .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
 .field-app .chip, .field-app select {
   font-family: var(--font-sans);
   font-size: .8rem;
@@ -467,30 +467,33 @@
   line-height: 1;
 }
 .field-app .plate {
-  margin: .35rem .5rem .4rem;
+  margin: .45rem .55rem .5rem;
   aspect-ratio: 4 / 5;
+  width: calc(100% - 1.1rem);
   overflow: hidden;
   position: relative;
   border: 2px solid #061011;
-  padding: 9px 9px 0;
+  padding: 0;
   box-shadow: inset 0 0 0 1px #0006;
 }
-.field-app .plate-bg { position: absolute; inset: 0; }
-.field-app .plate img {
+.field-app .plate-bg,
+.field-app .plate img,
+.field-app .plate-ph {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+}
+.field-app .plate img {
   object-fit: cover;
   object-position: center top;
-  position: relative;
   z-index: 1;
-  mix-blend-mode: normal;
 }
 .field-app .plate-ph {
-  width: 100%; height: 100%;
-  display: grid; place-items: center;
+  display: grid;
+  place-items: center;
   font-family: var(--font-pixel);
   font-size: 2.4rem;
-  position: relative;
   z-index: 1;
 }
 .field-app .card-body { padding: .1rem .6rem .7rem; }
@@ -562,6 +565,17 @@
   white-space: nowrap;
 }
 .field-app .tablist button:hover { color: var(--phosphor); background: #102226; }
+.field-app .chip:focus-visible,
+.field-app select:focus-visible,
+.field-app .tablist button:focus-visible,
+.field-app .dpad-btn:focus-visible,
+.field-app .ab-btn:focus-visible,
+.field-app .card:focus-visible,
+.field-app .pager a:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.field-app .card:focus-visible { outline-offset: -3px; }
 .field-app .tablist button:active { transform: translateY(1px); }
 .field-app .tablist button[aria-selected="true"] {
   background: var(--lcd);
@@ -589,7 +603,7 @@
 .field-app .posts li:last-child { border-bottom: 0; }
 .field-app .role { font-size: .75rem; color: var(--phosphor-dim); }
 
-.field-app .facts { display: grid; gap: .85rem; }
+.field-app .facts { display: grid; gap: 1rem; }
 .field-app .fact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, 16rem); gap: .15rem .8rem; align-items: start; }
 .field-app .fact-label { font-size: .78rem; font-weight: 600; min-width: 0; }
 .field-app .fact-value { font-family: var(--font-pixel); font-variant-numeric: tabular-nums; font-size: 1.55rem; min-width: 0; justify-self: end; text-align: right; }

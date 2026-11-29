@@ -72,7 +72,7 @@ export default function HandheldBehavior({
     else bootTimer = window.setTimeout(finish, 750);
 
     let tab = 0;
-    const setTab = (index: number) => {
+    const setTab = (index: number, moveFocus = false) => {
       tab = (index + TABS.length) % TABS.length;
       TABS.forEach((id, n) => {
         const button = document.getElementById("tab-" + id);
@@ -81,6 +81,7 @@ export default function HandheldBehavior({
         button?.setAttribute("aria-selected", on ? "true" : "false");
         if (button) button.tabIndex = on ? 0 : -1;
         if (panel) panel.hidden = !on;
+        if (on && moveFocus) button?.focus();
       });
     };
 
@@ -131,6 +132,13 @@ export default function HandheldBehavior({
       const el = event.target as HTMLElement | null;
       const tag = el?.tagName;
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || el?.isContentEditable) return;
+      if (el?.closest(".tablist")) {
+        if (event.key === "ArrowRight" || event.key === "ArrowDown") { event.preventDefault(); setTab(tab + 1, true); }
+        else if (event.key === "ArrowLeft" || event.key === "ArrowUp") { event.preventDefault(); setTab(tab - 1, true); }
+        else if (event.key === "Home") { event.preventDefault(); setTab(0, true); }
+        else if (event.key === "End") { event.preventDefault(); setTab(TABS.length - 1, true); }
+        return;
+      }
       if (event.key === "ArrowLeft") { event.preventDefault(); acts.prev(); }
       else if (event.key === "ArrowRight") { event.preventDefault(); acts.next(); }
       else if (event.key === "ArrowUp") { event.preventDefault(); acts["tab-prev"](); }
