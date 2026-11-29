@@ -23,7 +23,9 @@ export default function EntryView({
     bioguide: string | null;
     memberHref: string | null;
     category: string | null;
+    office: string | null;
     region: string | null;
+    portrait: { src: string; attribution: string; retrieved: string | null } | null;
     committees: { name: string; role: string; claim: string }[];
     stats: Stat[];
     career: Career | null;
@@ -46,24 +48,24 @@ export default function EntryView({
           <div className="lcd-body">
             <div className="plate">
               <div className="plate-bg" style={{ background: backdrop.bg }} />
-              <div className="plate-ph">{initials(entry.name)}</div>
+              {entry.portrait ? <img src={entry.portrait.src} alt={entry.portrait.attribution} /> : <div className="plate-ph">{initials(entry.name)}</div>}
               <div className="scan-beam" aria-hidden="true" />
             </div>
             <div className="entry-copy-id">
-              <p className="caption">Official portrait not available in the production profile. {entry.bioguide ? "Bioguide ID " + entry.bioguide + "." : ""}</p>
+              <p className="caption">{entry.portrait ? <PortraitCredit portrait={entry.portrait} /> : <>Official portrait not available. {entry.bioguide ? "Bioguide ID " + entry.bioguide + "." : ""}</>}</p>
               <p className="boot-status" id="boot-status">Scanning record…</p>
               <div className="entry-id"><span className="num">{entry.numberLabel ? "No. " + entry.numberLabel : "No. —"}</span><span className="party-mark">{entry.party || "Party not available"}</span></div>
               <h1 className="page-title">{entry.name}</h1>
-              <p className="species">{[entry.category, entry.region].filter(Boolean).join(" · ") || "Office line not available"}</p>
+              <p className="species">{[entry.office, entry.region].filter(Boolean).join(" · ") || "Office line not available"}</p>
               <p className="meta">{entry.party || "Party not available"}</p>
               {entry.committees.length ? (
                 <div className="badges">
                   {entry.committees.map((item) => {
                     const color = committeeColor(item.name);
                     return (
-                      <span key={item.name} className="badge" style={{ background: color.bg, color: color.fg }}>
-                        <Fact claim={item.claim}>{item.name}</Fact>
-                      </span>
+                      <Fact key={item.name} claim={item.claim} className="badge-fact">
+                        <span className="badge" style={{ background: color.bg, color: color.fg }}>{item.name}</span>
+                      </Fact>
                     );
                   })}
                 </div>
@@ -175,6 +177,11 @@ function StatRow({ stat }: { stat: Stat }) {
       <div className="segbar" aria-hidden="true">{Array.from({ length: SEGMENTS }, (_, i) => <i key={i} className={i < on ? "on" : ""} />)}</div>
     </div>
   );
+}
+
+function PortraitCredit({ portrait }: { portrait: { src: string; attribution: string; retrieved: string | null } }) {
+  if (!portrait.retrieved) return <>{portrait.attribution}</>;
+  return <span data-career-fact="" data-source={portrait.src} data-retrieved={portrait.retrieved}>{portrait.attribution}</span>;
 }
 
 function initials(name: string) {

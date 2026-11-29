@@ -496,7 +496,9 @@
 .field-app .card-body { padding: .1rem .6rem .7rem; }
 .field-app .card-body h2 { font-size: 1.45rem; margin-bottom: .1rem; color: var(--phosphor); }
 .field-app .meta { font-size: .75rem; color: var(--phosphor-dim); margin: 0 0 .4rem; }
-.field-app .badges { display: flex; flex-wrap: wrap; gap: .28rem; }
+.field-app .badges { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .45rem .55rem; }
+.field-app .badge-fact { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; max-width: 100%; min-width: 0; }
+.field-app .badge-fact .fact-source { margin-top: 0; }
 .field-app .badge {
   font-family: var(--font-sans);
   font-size: .62rem;
@@ -588,11 +590,22 @@
 .field-app .role { font-size: .75rem; color: var(--phosphor-dim); }
 
 .field-app .facts { display: grid; gap: .85rem; }
-.field-app .fact { display: grid; grid-template-columns: 1fr auto; gap: .15rem .8rem; align-items: end; }
-.field-app .fact-label { font-size: .78rem; font-weight: 600; }
-.field-app .fact-value { font-family: var(--font-pixel); font-variant-numeric: tabular-nums; font-size: 1.55rem; }
+.field-app .fact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, 16rem); gap: .15rem .8rem; align-items: start; }
+.field-app .fact-label { font-size: .78rem; font-weight: 600; min-width: 0; }
+.field-app .fact-value { font-family: var(--font-pixel); font-variant-numeric: tabular-nums; font-size: 1.55rem; min-width: 0; justify-self: end; text-align: right; }
+.field-app .fact-source {
+  display: block;
+  margin-top: .2rem;
+  max-width: 100%;
+  font-family: var(--font-sans);
+  font-size: .68rem;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--phosphor-dim);
+}
 .field-app .cite, .field-app .as-of {
-  grid-column: 1 / -1;
   font-size: .7rem;
   color: var(--phosphor-dim);
 }
@@ -715,20 +728,21 @@
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
   }
-  .field-app[data-page="entry"] .lcd-portrait, .field-app[data-page="entry"] .lcd-data {
+  .field-app[data-page="entry"] .lcd-data {
     height: 100%;
     max-height: 100%;
     min-height: 0;
     overflow: hidden;
   }
-  .field-app[data-page="entry"] .lcd-portrait .lcd-body {
-    overflow-y: auto;
-    flex: 1;
+  .field-app[data-page="entry"] .lcd-portrait {
+    height: 100%;
+    max-height: 100%;
     min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
   .field-app[data-page="entry"] .lcd-portrait .plate {
-    max-height: 150px;
-    width: min(100%, 132px);
+    width: min(100%, 200px);
     margin: 0 auto .3rem;
   }
   .field-app[data-page="entry"] .lcd-portrait .caption { font-size: .64rem; margin-top: .2rem; }
@@ -742,6 +756,8 @@
 }
 @media (max-width: 560px) {
   .field-app .grid { grid-template-columns: 1fr; }
+  .field-app .fact { grid-template-columns: 1fr; }
+  .field-app .fact-value { justify-self: start; text-align: left; }
   .field-app .stage { width: calc(100% - .5rem); }
   .field-app .device { border-radius: 28px; padding: 10px 8px 12px; }
   .field-app .device::before { border-radius: 22px; }

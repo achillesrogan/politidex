@@ -12,3 +12,5 @@ export function indexCards(): any[];
 export function entryFor(slug: string): any;
 export function regionLine(person: any): string | null;
 export function categoryLine(person: any): string | null;
+export function officeLine(person: any): string | null;
+export function portraitFor(bioguide: string | null | undefined, profile: any): { src: string; attribution: string; retrieved: string | null } | null;

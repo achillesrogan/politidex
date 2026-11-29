@@ -12,6 +12,8 @@ export type IndexCard = {
   state: string | null;
   region: string | null;
   category: string | null;
+  office: string | null;
+  portrait: { src: string; attribution: string } | null;
   committees: { name: string; role: string }[];
 };
 
@@ -27,9 +29,9 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
           <Controls hint="Arrows move the cursor. A or Enter opens an entry." backHref="/" aLabel="Open" />
         </div>
         <div className="lcd lcd-index" id="main">
-          <p className="kicker">Catalog · {cards.length} current members</p>
+          <p className="kicker">Catalog · {cards.length} entries</p>
           <h1 className="page-title">Public record catalog</h1>
-          <p className="lede">Each card is one current member. Type pills are current full-committee assignments, colored by committee area. Party is a text label only. Arrow keys move the cursor. A or Enter opens an entry.</p>
+          <p className="lede">Each card is a current member of Congress or an executive officeholder. Type pills are current full-committee assignments, colored by committee area. Party is a text label only. Arrow keys move the cursor. A or Enter opens an entry.</p>
           <form className="filters" id="filters">
             <div className="filter-group">
               <label>Party</label>
@@ -46,6 +48,7 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
                 <button type="button" className="chip" data-filter="chamber" data-value="" aria-pressed="true">All</button>
                 <button type="button" className="chip" data-filter="chamber" data-value="senate" aria-pressed="false">Senate</button>
                 <button type="button" className="chip" data-filter="chamber" data-value="house" aria-pressed="false">House</button>
+                <button type="button" className="chip" data-filter="chamber" data-value="executive" aria-pressed="false">Executive</button>
               </div>
             </div>
             <div className="filter-group">
@@ -84,11 +87,11 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
                   </div>
                   <div className="plate">
                     <div className="plate-bg" style={{ background: committeeColor(card.committees[0]?.name || card.name).bg }} />
-                    <div className="plate-ph">{initials(card.name)}</div>
+                    {card.portrait ? <img src={card.portrait.src} alt={card.portrait.attribution} /> : <div className="plate-ph">{initials(card.name)}</div>}
                   </div>
                   <div className="card-body">
                     <h2>{card.name}</h2>
-                    <p className="meta">{[card.category, card.region, card.party].filter(Boolean).join(" · ") || "Details not available"}</p>
+                    <p className="meta">{[card.office, card.region, card.party].filter(Boolean).join(" · ") || "Details not available"}</p>
                     {card.committees.length ? (
                       <div className="badges">
                         {card.committees.map((item) => {

@@ -1,4 +1,8 @@
-data/raw/
+data/raw/**
+!data/raw/congress/
+data/raw/congress/**
+!data/raw/congress/member/
+!data/raw/congress/member/*.json
 data/verify-cache/
 ingest/__pycache__/
 screenshots/

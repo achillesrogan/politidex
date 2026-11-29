@@ -13,9 +13,11 @@ export default function Fact({ claim, children, as = "span", className }: { clai
   return (
     <Tag data-fact="" data-claim={c.id} className={className}>
       {children}
-      <a className="cite" href={href} rel="noopener noreferrer" title={`${c.source_name} — retrieved ${when} — “${c.excerpt}”`}>[source]</a>
-      {when ? <span className="cite"> retrieved {when}</span> : null}
-      <ConfidenceBadge badge={badgeForClaim(c)} />
+      <span className="fact-source">
+        <a className="cite" href={href} rel="noopener noreferrer" title={`${c.source_name} — retrieved ${when} — “${c.excerpt}”`}>[source]</a>
+        {when ? <span className="cite"> retrieved {when}</span> : null}
+        <ConfidenceBadge badge={badgeForClaim(c)} />
+      </span>
     </Tag>
   );
 }

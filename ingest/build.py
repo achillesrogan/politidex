@@ -1,7 +1,7 @@
 """Transform raw official records into site data with claim objects.
 Every rendered fact references a claim: {id, text, value, excerpt, source_name, source_url, check, retrieved_at, status}.
 status starts 'unverified'; verify.py re-fetches sources and sets 'verified' or 'blocked'."""
-import re, json, glob, hashlib, unicodedata, collections
+import re, json, glob, hashlib, unicodedata, collections, urllib.parse
 import xml.etree.ElementTree as ET
 from common import *
 
@@ -9,6 +9,20 @@ SITE = BUILD / "site"
 LEG = read_json(RAW / "legislators-current.json")
 EXEC = read_json(RAW / "executive.json")
 STATE_NAMES = {}
+
+def official_portrait(depiction, retrieved):
+    if not isinstance(depiction, dict):
+        return None
+    image = depiction.get("imageUrl")
+    if not isinstance(image, str):
+        return None
+    parsed = urllib.parse.urlparse(image)
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if parsed.scheme != "https" or not (host == "congress.gov" or host.endswith(".congress.gov")):
+        return None
+    attribution = re.sub(r"<[^>]+>", " ", str(depiction.get("attribution") or ""))
+    attribution = re.sub(r"\s+", " ", attribution).strip() or "Official congressional depiction"
+    return {"imageUrl": image, "attribution": attribution, "retrieved_at": retrieved}
 
 def slugify(s):
     s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
@@ -210,7 +224,8 @@ def main():
         people[b] = {"slug": slug, "bioguide": b, "name": name, "kind": "congress", "chamber": chamber, "role": role, "party": party,
                      "state": lt.get("stateCode"), "stateName": st, "district": lt.get("district")}
         profiles[b] = {"facts": facts, "committees": committees, "bills": bills, "bills_119_count_in_window": sp119,
-                       "cosponsors": cospons, "money": money, "money_meta": money_meta, "pacs": pacs, "api_member": api, "congress_url": human}
+                       "cosponsors": cospons, "money": money, "money_meta": money_meta, "pacs": pacs, "api_member": api, "congress_url": human,
+                       "portrait": official_portrait(m.get("depiction"), rt)}
 
     # ---------- Votes: recent + analysis ----------
     from metrics import member_metrics
