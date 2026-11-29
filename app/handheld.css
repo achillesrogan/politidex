@@ -727,6 +727,7 @@
     flex: 1 1 0;
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
   }
   .field-app[data-page="entry"] .lcd-data {
     height: 100%;
@@ -750,7 +751,15 @@
   .field-app[data-page="entry"] .tab-panel { padding: 10px 14px 12px; }
   .field-app[data-page="entry"] .tab-panel .hint { margin-bottom: .5rem; }
   .field-app[data-page="entry"] .fact { gap: .08rem .8rem; }
-  .field-app[data-page="entry"] .controls-bottom { padding: 8px 22px 4px; flex-shrink: 0; }
+  .field-app[data-page="entry"] .controls-bottom {
+    padding: 10px 22px 6px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 5;
+    isolation: isolate;
+    background: transparent;
+  }
   .field-app[data-page="entry"] .pager { padding: 4px 22px 2px; flex-shrink: 0; }
   .field-app[data-page="entry"] .device-foot { flex-shrink: 0; }
 }

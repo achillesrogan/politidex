@@ -14,8 +14,9 @@ test("the Vercel ignore list drops connection intermediates and keeps the site s
   assert.equal(isIgnored("data/people/review.json", repoIgnore), false);
   assert.equal(isIgnored("data/people/other.json", repoIgnore), true);
   assert.equal(isIgnored("data/raw/fec/cm26.zip", repoIgnore), true);
-  assert.equal(isIgnored("data/raw/congress/member/A000055.json", repoIgnore), false);
+  assert.equal(isIgnored("data/raw/congress/member/A000055.json", repoIgnore), true);
   assert.equal(isIgnored("data/raw/congress/sponsored/A000055.json", repoIgnore), true);
+  assert.equal(isIgnored("data/portraits.json", repoIgnore), false);
 });
 
 test("a file over 100000000 bytes fails even when the deploy is one archive", () => {
