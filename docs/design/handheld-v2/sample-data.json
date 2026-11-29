@@ -1,0 +1,934 @@
+{
+  "mockup": true,
+  "title": "Politidex handheld mockup v2 (sample)",
+  "note": "Visual mockup only. Not the live site and not a production deploy. Values are taken from official source files in the Politidex working copy. data/build/site was not present, so OpenFEC profile aggregates were not used; FEC figures come from the official 2025–26 weball and pas2 bulk files. The live people index remains off pending legal and privacy review.",
+  "disclaimer": "A reported contribution or committee assignment is a fact in the public record. It is not, by itself, evidence of coordination, influence, or wrongdoing.",
+  "contacts": {
+    "editor": "editor@politidex.icu",
+    "corrections": "corrections@politidex.icu"
+  },
+  "cycle": "2025–26",
+  "sources_meta": {
+    "career_congress": {
+      "file": "data/career/congress.json",
+      "retrieved": {
+        "iso": "2026-11-17T19:44:34+00:00",
+        "display": "Nov 17, 2026, 1:44 PM CST",
+        "zone": "America/Chicago"
+      },
+      "source_name": "Congress.gov",
+      "source_url": "https://www.congress.gov/",
+      "notes": [
+        "sponsored_bill_count is sponsored bills and resolutions. Amendments are not included. Public bill URLs are rebuilt with public_bill_url.",
+        "The Congress.gov API has no member committee-assignment history. This file does not include committee assignments."
+      ]
+    },
+    "congress_member_api": {
+      "file": "data/raw/congress/member/{bioguide}.json",
+      "source_name": "Congress.gov"
+    },
+    "house_committees": {
+      "file": "data/raw/committees/house-MemberData.xml",
+      "publish_date": "November 3, 2026",
+      "source_name": "Office of the Clerk, U.S. House",
+      "source_url": "https://clerk.house.gov/xml/lists/MemberData.xml"
+    },
+    "senate_committees": {
+      "file": "data/raw/committees/senate-*.xml",
+      "source_name": "U.S. Senate committee roster XML",
+      "dates_found_in_xml": []
+    },
+    "legislators": {
+      "file": "data/raw/legislators-current.json",
+      "source_name": "unitedstates/congress-legislators",
+      "source_url": "https://unitedstates.github.io/congress-legislators/legislators-current.json",
+      "retrieved": null,
+      "note": "Retrieval date is not stored in this working copy. Used for current chamber leadership titles and Senate class."
+    },
+    "fec_weball": {
+      "file": "data/raw/fec/moneyflow/weball26.zip",
+      "retrieved": {
+        "iso": "2026-11-18T02:02:29+00:00",
+        "display": "Nov 17, 2026, 8:02 PM CST",
+        "zone": "America/Chicago"
+      },
+      "last_modified": "Tue, 17 Nov 2026 06:38:34 GMT",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2026/weball26.zip",
+      "description_url": "https://www.fec.gov/campaign-finance-data/all-candidates-file-description/",
+      "note": "When a member has more than one FEC candidate ID, the 2025–26 row with the larger total receipts is shown, matching the production ingest rule."
+    },
+    "fec_pas2": {
+      "file": "data/raw/fec/unpacked/itpas2.txt",
+      "retrieved": {
+        "iso": "2026-11-18T02:02:29+00:00",
+        "display": "Nov 17, 2026, 8:02 PM CST",
+        "zone": "America/Chicago"
+      },
+      "last_modified": "Sun, 15 Nov 2026 17:10:59 GMT",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2026/pas226.zip",
+      "note": "Top PAC committees are net transaction type 24K amounts in the 2025–26 pas2 file, memo-coded rows excluded. This is a bulk-file reconstruction; production profiles use OpenFEC Schedule B-by-recipient aggregates, which were not in this working copy (data/build/fec-pac.json is missing)."
+    },
+    "fec_cm": {
+      "file": "data/raw/fec/unpacked/cm.txt",
+      "last_modified": "Tue, 17 Nov 2026 06:38:51 GMT",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2026/cm26.zip"
+    }
+  },
+  "featured_slug": "tammy-baldwin",
+  "featured_bioguide": "B001230",
+  "catalog_size_original": 24,
+  "stat_maxima": {
+    "terms": 14,
+    "bills": 619,
+    "committees": 5,
+    "receipts": 10148196.21,
+    "pac": 2860804.99,
+    "cosponsored": 10382
+  },
+  "stat_maxima_note": "Bar length uses the largest value among the original 24 members in this mockup, not among the three sample rows. Not a score or rank.",
+  "members": [
+    {
+      "number": 1,
+      "number_label": "001",
+      "bioguide": "S001185",
+      "slug": "terri-a-sewell",
+      "name": "Terri A. Sewell",
+      "party": "Democratic",
+      "party_abbr": "D",
+      "state": "AL",
+      "state_name": "Alabama",
+      "chamber": "house",
+      "chamber_label": "House",
+      "district": 7,
+      "senate_class": null,
+      "region": "Alabama's 7th district",
+      "category": "U.S. Representative",
+      "photo": "https://www.congress.gov/img/member/s001185_200.jpg",
+      "photo_url": "https://www.congress.gov/img/member/s001185_200.jpg",
+      "photo_attribution": "Image courtesy of the Member",
+      "committees": [
+        {
+          "short": "House Administration",
+          "name": "Committee on House Administration",
+          "role": "Member",
+          "code": "HA00"
+        },
+        {
+          "short": "Printing",
+          "name": "Joint Committee on Printing",
+          "role": "Member",
+          "code": "JP00"
+        },
+        {
+          "short": "Ways and Means",
+          "name": "Committee on Ways and Means",
+          "role": "Member",
+          "code": "WM00"
+        }
+      ],
+      "terms_count": 8,
+      "first_year": 2011,
+      "stages": [
+        {
+          "chamber": "House of Representatives",
+          "state": "AL",
+          "district": 7,
+          "start_year": 2011,
+          "end_year": null,
+          "congress_start": 112,
+          "congress_end": 119
+        }
+      ],
+      "leadership": [],
+      "committees_full": [
+        {
+          "name": "Committee on House Administration",
+          "short": "House Administration",
+          "code": "HA00",
+          "role": "Member",
+          "source_name": "Office of the Clerk, U.S. House (MemberData.xml)",
+          "source_url": "https://clerk.house.gov/xml/lists/MemberData.xml",
+          "as_of_label": "November 3, 2026"
+        },
+        {
+          "name": "Joint Committee on Printing",
+          "short": "Printing",
+          "code": "JP00",
+          "role": "Member",
+          "source_name": "Office of the Clerk, U.S. House (MemberData.xml)",
+          "source_url": "https://clerk.house.gov/xml/lists/MemberData.xml",
+          "as_of_label": "November 3, 2026"
+        },
+        {
+          "name": "Committee on Ways and Means",
+          "short": "Ways and Means",
+          "code": "WM00",
+          "role": "Member",
+          "source_name": "Office of the Clerk, U.S. House (MemberData.xml)",
+          "source_url": "https://clerk.house.gov/xml/lists/MemberData.xml",
+          "as_of_label": "November 3, 2026"
+        }
+      ],
+      "sponsored_bill_count": 115,
+      "cosponsored_count": 3233,
+      "bills_119": [
+        {
+          "congress": 119,
+          "type": "HR",
+          "number": "8864",
+          "label": "HR 8864",
+          "title": "LIFT Act",
+          "introduced": "2026-05-15",
+          "policy_area": "Taxation",
+          "url": "https://www.congress.gov/bill/119th-congress/house-bill/8864"
+        },
+        {
+          "congress": 119,
+          "type": "HR",
+          "number": "10374",
+          "label": "HR 10374",
+          "title": "Affordable Premiums for Seniors Act of 2026",
+          "introduced": "2026-09-14",
+          "policy_area": "Health",
+          "url": "https://www.congress.gov/bill/119th-congress/house-bill/10374"
+        },
+        {
+          "congress": 119,
+          "type": "HR",
+          "number": "10236",
+          "label": "HR 10236",
+          "title": "Protecting Student Athletes from Unexpected Tax Liability Act",
+          "introduced": "2026-09-02",
+          "policy_area": "Taxation",
+          "url": "https://www.congress.gov/bill/119th-congress/house-bill/10236"
+        },
+        {
+          "congress": 119,
+          "type": "HR",
+          "number": "4731",
+          "label": "HR 4731",
+          "title": "Resident Physician Shortage Reduction Act of 2025",
+          "introduced": "2025-07-23",
+          "policy_area": "Health",
+          "url": "https://www.congress.gov/bill/119th-congress/house-bill/4731"
+        },
+        {
+          "congress": 119,
+          "type": "HR",
+          "number": "8153",
+          "label": "HR 8153",
+          "title": "Maternal Vaccination Act",
+          "introduced": "2026-03-27",
+          "policy_area": "Health",
+          "url": "https://www.congress.gov/bill/119th-congress/house-bill/8153"
+        },
+        {
+          "congress": 119,
+          "type": "HR",
+          "number": "8024",
+          "label": "HR 8024",
+          "title": "Maternal Vaccination Act",
+          "introduced": "2026-03-19",
+          "policy_area": "Health",
+          "url": "https://www.congress.gov/bill/119th-congress/house-bill/8024"
+        },
+        {
+          "congress": 119,
+          "type": "HR",
+          "number": "7921",
+          "label": "HR 7921",
+          "title": "To amend the Consolidated Farm and Rural Development Act to modify provisions relating to rural decentralized water systems grants.",
+          "introduced": "2026-03-12",
+          "policy_area": "Water Resources Development",
+          "url": "https://www.congress.gov/bill/119th-congress/house-bill/7921"
+        },
+        {
+          "congress": 119,
+          "type": "HR",
+          "number": "6894",
+          "label": "HR 6894",
+          "title": "Increasing Access to Quality Cardiac Rehabilitation Care Act of 2025",
+          "introduced": "2025-12-18",
+          "policy_area": "Health",
+          "url": "https://www.congress.gov/bill/119th-congress/house-bill/6894"
+        }
+      ],
+      "flavor": "Terri A. Sewell is a United States Representative from Alabama's 7th congressional district, serving in the current chamber since 2011.",
+      "fec_candidate_id": "H0AL07086",
+      "receipts": 2260893.78,
+      "receipts_display": "$2,260,893.78",
+      "pac_total": 1811250.0,
+      "pac_total_display": "$1,811,250.00",
+      "fec_coverage_end": {
+        "iso": "2026-10-14T00:00:00-05:00",
+        "display": "Oct 14, 2026",
+        "zone": "America/Chicago",
+        "raw": "10/14/2026"
+      },
+      "pacs": [
+        {
+          "committee_id": "C00116020",
+          "name": "VULCAN MATERIALS COMPANY POLITICAL ACTION COMMITTEE",
+          "amount": 10000.0,
+          "amount_display": "$10,000.00",
+          "org_tp": "C",
+          "org_label": "Corporation",
+          "connected_org": "VULCAN MATERIALS COMPANY",
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=H0AL07086&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00116020/"
+        },
+        {
+          "committee_id": "C00040998",
+          "name": "NATIONAL AUTOMOBILE DEALERS ASSOCIATION POLITICAL ACTION COMMITTEE",
+          "amount": 10000.0,
+          "amount_display": "$10,000.00",
+          "org_tp": "T",
+          "org_label": "Trade association",
+          "connected_org": "NATIONAL AUTOMOBILE DEALERS ASSOCIATION",
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=H0AL07086&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00040998/"
+        },
+        {
+          "committee_id": "C00401299",
+          "name": "FRESENIUS MEDICAL CARE HOLDINGS, INC. POLITICAL ACTION COMMITTEE",
+          "amount": 10000.0,
+          "amount_display": "$10,000.00",
+          "org_tp": "C",
+          "org_label": "Corporation",
+          "connected_org": "FRESENIUS MEDICAL CARE HOLDINGS, INC.",
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=H0AL07086&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00401299/"
+        },
+        {
+          "committee_id": "C00030676",
+          "name": "UNITED STATES STEEL CORPORATION POLITICAL ACTION COMMITTEE",
+          "amount": 10000.0,
+          "amount_display": "$10,000.00",
+          "org_tp": "C",
+          "org_label": "Corporation",
+          "connected_org": "UNITED STATES STEEL CORPORATION",
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=H0AL07086&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00030676/"
+        },
+        {
+          "committee_id": "C00081414",
+          "name": "AMERICAN SUGAR CANE LEAGUE OF USA, INC PAC",
+          "amount": 10000.0,
+          "amount_display": "$10,000.00",
+          "org_tp": "M",
+          "org_label": "Membership organization",
+          "connected_org": "AMERICAN SUGAR CANE LEAGUE OF USA, INC",
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=H0AL07086&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00081414/"
+        }
+      ],
+      "sources": {
+        "member_retrieved": {
+          "iso": "2026-11-11T20:11:27+00:00",
+          "display": "Nov 11, 2026, 2:11 PM CST",
+          "zone": "America/Chicago"
+        },
+        "career_retrieved": {
+          "iso": "2026-11-17T19:44:34+00:00",
+          "display": "Nov 17, 2026, 1:44 PM CST",
+          "zone": "America/Chicago"
+        },
+        "sponsored_retrieved": {
+          "iso": "2026-11-11T20:11:33+00:00",
+          "display": "Nov 11, 2026, 2:11 PM CST",
+          "zone": "America/Chicago"
+        },
+        "fec_bulk_retrieved": {
+          "iso": "2026-11-18T02:02:29+00:00",
+          "display": "Nov 17, 2026, 8:02 PM CST",
+          "zone": "America/Chicago"
+        },
+        "congress_member_url": "https://www.congress.gov/member/terri-a-sewell/S001185",
+        "bioguide_url": "https://bioguide.congress.gov/search/bio/S001185",
+        "fec_candidate_url": "https://www.fec.gov/data/candidate/H0AL07086/"
+      }
+    },
+    {
+      "number": 23,
+      "number_label": "023",
+      "bioguide": "C001047",
+      "slug": "shelley-moore-capito",
+      "name": "Shelley Moore Capito",
+      "party": "Republican",
+      "party_abbr": "R",
+      "state": "WV",
+      "state_name": "West Virginia",
+      "chamber": "senate",
+      "chamber_label": "Senate",
+      "district": null,
+      "senate_class": 2,
+      "region": "West Virginia, Class 2",
+      "category": "U.S. Senator",
+      "photo": "https://www.congress.gov/img/member/c001047_200.jpg",
+      "photo_url": "https://www.congress.gov/img/member/c001047_200.jpg",
+      "photo_attribution": "Courtesy U.S. Senate Historical Office",
+      "committees": [
+        {
+          "short": "Appropriations",
+          "name": "Committee on Appropriations",
+          "role": "Member",
+          "code": "SSAP"
+        },
+        {
+          "short": "Commerce, Science, and Transportation",
+          "name": "Committee on Commerce, Science, and Transportation",
+          "role": "Member",
+          "code": "SSCM"
+        },
+        {
+          "short": "Environment and Public Works",
+          "name": "Committee on Environment and Public Works",
+          "role": "Chairman",
+          "code": "SSEV"
+        },
+        {
+          "short": "Rules and Administration",
+          "name": "Committee on Rules and Administration",
+          "role": "Member",
+          "code": "SSRA"
+        }
+      ],
+      "terms_count": 13,
+      "first_year": 2001,
+      "stages": [
+        {
+          "chamber": "House of Representatives",
+          "state": "WV",
+          "district": 2,
+          "start_year": 2001,
+          "end_year": 2015,
+          "congress_start": 107,
+          "congress_end": 113
+        },
+        {
+          "chamber": "Senate",
+          "state": "WV",
+          "district": null,
+          "start_year": 2015,
+          "end_year": null,
+          "congress_start": 114,
+          "congress_end": 119
+        }
+      ],
+      "leadership": [
+        {
+          "title": "Senate Republican Policy Committee Chair",
+          "chamber": "senate",
+          "start": "2025-01-03"
+        }
+      ],
+      "committees_full": [
+        {
+          "name": "Committee on Appropriations",
+          "short": "Appropriations",
+          "code": "SSAP",
+          "role": "Member",
+          "source_name": "U.S. Senate committee roster XML",
+          "source_url": "https://www.senate.gov/committees/membership.htm",
+          "as_of_label": null
+        },
+        {
+          "name": "Committee on Commerce, Science, and Transportation",
+          "short": "Commerce, Science, and Transportation",
+          "code": "SSCM",
+          "role": "Member",
+          "source_name": "U.S. Senate committee roster XML",
+          "source_url": "https://www.senate.gov/committees/membership.htm",
+          "as_of_label": null
+        },
+        {
+          "name": "Committee on Environment and Public Works",
+          "short": "Environment and Public Works",
+          "code": "SSEV",
+          "role": "Chairman",
+          "source_name": "U.S. Senate committee roster XML",
+          "source_url": "https://www.senate.gov/committees/membership.htm",
+          "as_of_label": null
+        },
+        {
+          "name": "Committee on Rules and Administration",
+          "short": "Rules and Administration",
+          "code": "SSRA",
+          "role": "Member",
+          "source_name": "U.S. Senate committee roster XML",
+          "source_url": "https://www.senate.gov/committees/membership.htm",
+          "as_of_label": null
+        }
+      ],
+      "sponsored_bill_count": 294,
+      "cosponsored_count": 4003,
+      "bills_119": [
+        {
+          "congress": 119,
+          "type": "S",
+          "number": "5653",
+          "label": "S 5653",
+          "title": "Bipartisan American Affordability and Jobs Act of 2026",
+          "introduced": "2026-09-30",
+          "policy_area": "Environmental Protection",
+          "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5653"
+        },
+        {
+          "congress": 119,
+          "type": "S",
+          "number": "5243",
+          "label": "S 5243",
+          "title": "A bill to provide for the automatic establishment of Trump accounts using information collected under the Enumeration at Birth Program of the Social Security Administration.",
+          "introduced": "2026-08-05",
+          "policy_area": "Social Welfare",
+          "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5243"
+        },
+        {
+          "congress": 119,
+          "type": "S",
+          "number": "5207",
+          "label": "S 5207",
+          "title": "RCORP Authorization Act",
+          "introduced": "2026-08-03",
+          "policy_area": "Health",
+          "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5207"
+        },
+        {
+          "congress": 119,
+          "type": "S",
+          "number": "4949",
+          "label": "S 4949",
+          "title": "Water Resources Development Act of 2026",
+          "introduced": "2026-07-13",
+          "policy_area": "Water Resources Development",
+          "url": "https://www.congress.gov/bill/119th-congress/senate-bill/4949"
+        },
+        {
+          "congress": 119,
+          "type": "SRES",
+          "number": "750",
+          "label": "SRES 750",
+          "title": "A resolution recognizing \"National Public Works Week\" and the contributions of public works professionals.",
+          "introduced": "2026-05-21",
+          "policy_area": "Transportation and Public Works",
+          "url": "https://www.congress.gov/bill/119th-congress/senate-resolution/750"
+        },
+        {
+          "congress": 119,
+          "type": "S",
+          "number": "4221",
+          "label": "S 4221",
+          "title": "Ensuring Better Interest Treatment and Deductibility Act (EBITDA)",
+          "introduced": "2026-03-26",
+          "policy_area": "Taxation",
+          "url": "https://www.congress.gov/bill/119th-congress/senate-bill/4221"
+        },
+        {
+          "congress": 119,
+          "type": "S",
+          "number": "4036",
+          "label": "S 4036",
+          "title": "AADAPT Act",
+          "introduced": "2026-03-10",
+          "policy_area": "Health",
+          "url": "https://www.congress.gov/bill/119th-congress/senate-bill/4036"
+        },
+        {
+          "congress": 119,
+          "type": "S",
+          "number": "3472",
+          "label": "S 3472",
+          "title": "National Strategy for School Security Act of 2025",
+          "introduced": "2025-12-15",
+          "policy_area": "Education",
+          "url": "https://www.congress.gov/bill/119th-congress/senate-bill/3472"
+        }
+      ],
+      "flavor": "Shelley Moore Capito is a United States Senator from West Virginia, serving in the current chamber since 2015. Previously served in the U.S. House of Representatives (WV-2, 2001–2015).",
+      "fec_candidate_id": "S4WV00159",
+      "receipts": 5449866.0,
+      "receipts_display": "$5,449,866.00",
+      "pac_total": 2047937.02,
+      "pac_total_display": "$2,047,937.02",
+      "fec_coverage_end": {
+        "iso": "2026-10-14T00:00:00-05:00",
+        "display": "Oct 14, 2026",
+        "zone": "America/Chicago",
+        "raw": "10/14/2026"
+      },
+      "pacs": [
+        {
+          "committee_id": "C00027466",
+          "name": "NRSC",
+          "amount": 62000.0,
+          "amount_display": "$62,000.00",
+          "org_tp": null,
+          "org_label": null,
+          "connected_org": "YOUNG VICTORY COMMITTEE",
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=S4WV00159&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00027466/"
+        },
+        {
+          "committee_id": "C00035006",
+          "name": "CHEVRON EMPLOYEES POLITICAL ACTION COMMITTEE - CHEVRON CORPORATION",
+          "amount": 10000.0,
+          "amount_display": "$10,000.00",
+          "org_tp": "C",
+          "org_label": "Corporation",
+          "connected_org": "CHEVRON CORPORATION",
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=S4WV00159&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00035006/"
+        },
+        {
+          "committee_id": "C00359539",
+          "name": "AMERICAN ACADEMY OF DERMATOLOGY ASSOCIATION POLITICAL ACTION COMMITTEE (SKINPAC)",
+          "amount": 10000.0,
+          "amount_display": "$10,000.00",
+          "org_tp": "T",
+          "org_label": "Trade association",
+          "connected_org": "AMERICAN ACADEMY OF DERMATOLOGY ASSOCIATION",
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=S4WV00159&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00359539/"
+        },
+        {
+          "committee_id": "C00551853",
+          "name": "OORAH! POLITICAL ACTION COMMITTEE",
+          "amount": 10000.0,
+          "amount_display": "$10,000.00",
+          "org_tp": null,
+          "org_label": null,
+          "connected_org": "YOUNG VICTORY COMMITTEE",
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=S4WV00159&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00551853/"
+        },
+        {
+          "committee_id": "C00004275",
+          "name": "AMERICAN BANKERS ASSOCIATION PAC (BANKPAC)",
+          "amount": 10000.0,
+          "amount_display": "$10,000.00",
+          "org_tp": "T",
+          "org_label": "Trade association",
+          "connected_org": "AMERICAN BANKERS ASSOCIATION (ABA)",
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=S4WV00159&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00004275/"
+        }
+      ],
+      "sources": {
+        "member_retrieved": {
+          "iso": "2026-11-11T19:57:36+00:00",
+          "display": "Nov 11, 2026, 1:57 PM CST",
+          "zone": "America/Chicago"
+        },
+        "career_retrieved": {
+          "iso": "2026-11-17T19:44:34+00:00",
+          "display": "Nov 17, 2026, 1:44 PM CST",
+          "zone": "America/Chicago"
+        },
+        "sponsored_retrieved": {
+          "iso": "2026-11-11T19:57:36+00:00",
+          "display": "Nov 11, 2026, 1:57 PM CST",
+          "zone": "America/Chicago"
+        },
+        "fec_bulk_retrieved": {
+          "iso": "2026-11-18T02:02:29+00:00",
+          "display": "Nov 17, 2026, 8:02 PM CST",
+          "zone": "America/Chicago"
+        },
+        "congress_member_url": "https://www.congress.gov/member/shelley-moore-capito/C001047",
+        "bioguide_url": "https://bioguide.congress.gov/search/bio/C001047",
+        "fec_candidate_url": "https://www.fec.gov/data/candidate/S4WV00159/"
+      }
+    },
+    {
+      "number": 24,
+      "number_label": "024",
+      "bioguide": "B001230",
+      "slug": "tammy-baldwin",
+      "name": "Tammy Baldwin",
+      "party": "Democratic",
+      "party_abbr": "D",
+      "state": "WI",
+      "state_name": "Wisconsin",
+      "chamber": "senate",
+      "chamber_label": "Senate",
+      "district": null,
+      "senate_class": 1,
+      "region": "Wisconsin, Class 1",
+      "category": "U.S. Senator",
+      "photo": "https://www.congress.gov/img/member/b001230_200.jpg",
+      "photo_url": "https://www.congress.gov/img/member/b001230_200.jpg",
+      "photo_attribution": "Courtesy U.S. Senate Historical Office",
+      "committees": [
+        {
+          "short": "Appropriations",
+          "name": "Committee on Appropriations",
+          "role": "Member",
+          "code": "SSAP"
+        },
+        {
+          "short": "Commerce, Science, and Transportation",
+          "name": "Committee on Commerce, Science, and Transportation",
+          "role": "Member",
+          "code": "SSCM"
+        },
+        {
+          "short": "Health, Education, Labor, and Pensions",
+          "name": "Committee on Health, Education, Labor, and Pensions",
+          "role": "Member",
+          "code": "SSHR"
+        }
+      ],
+      "terms_count": 14,
+      "first_year": 1999,
+      "stages": [
+        {
+          "chamber": "House of Representatives",
+          "state": "WI",
+          "district": 2,
+          "start_year": 1999,
+          "end_year": 2013,
+          "congress_start": 106,
+          "congress_end": 112
+        },
+        {
+          "chamber": "Senate",
+          "state": "WI",
+          "district": null,
+          "start_year": 2013,
+          "end_year": null,
+          "congress_start": 113,
+          "congress_end": 119
+        }
+      ],
+      "leadership": [
+        {
+          "title": "Senate Democratic Conference Secretary",
+          "chamber": "senate",
+          "start": "2025-01-03"
+        }
+      ],
+      "committees_full": [
+        {
+          "name": "Committee on Appropriations",
+          "short": "Appropriations",
+          "code": "SSAP",
+          "role": "Member",
+          "source_name": "U.S. Senate committee roster XML",
+          "source_url": "https://www.senate.gov/committees/membership.htm",
+          "as_of_label": null
+        },
+        {
+          "name": "Committee on Commerce, Science, and Transportation",
+          "short": "Commerce, Science, and Transportation",
+          "code": "SSCM",
+          "role": "Member",
+          "source_name": "U.S. Senate committee roster XML",
+          "source_url": "https://www.senate.gov/committees/membership.htm",
+          "as_of_label": null
+        },
+        {
+          "name": "Committee on Health, Education, Labor, and Pensions",
+          "short": "Health, Education, Labor, and Pensions",
+          "code": "SSHR",
+          "role": "Member",
+          "source_name": "U.S. Senate committee roster XML",
+          "source_url": "https://www.senate.gov/committees/membership.htm",
+          "as_of_label": null
+        }
+      ],
+      "sponsored_bill_count": 530,
+      "cosponsored_count": 6918,
+      "bills_119": [
+        {
+          "congress": 119,
+          "type": "S",
+          "number": "5700",
+          "label": "S 5700",
+          "title": "A bill to amend title XVIII of the Social Security Act to provide for an option for any citizen or permanent resident of the United States age 50 to 64 to buy into Medicare.",
+          "introduced": "2026-11-10",
+          "policy_area": null,
+          "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5700"
+        },
+        {
+          "congress": 119,
+          "type": "S",
+          "number": "5699",
+          "label": "S 5699",
+          "title": "A bill to provide greater support for grandfamilies and older caregiver relatives.",
+          "introduced": "2026-11-10",
+          "policy_area": null,
+          "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5699"
+        },
+        {
+          "congress": 119,
+          "type": "S",
+          "number": "5665",
+          "label": "S 5665",
+          "title": "America’s College Promise Act of 2026",
+          "introduced": "2026-09-30",
+          "policy_area": "Education",
+          "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5665"
+        },
+        {
+          "congress": 119,
+          "type": "SRES",
+          "number": "949",
+          "label": "SRES 949",
+          "title": "A resolution designating October 12, 2026, as \"National Loggers Day\".",
+          "introduced": "2026-09-30",
+          "policy_area": "Public Lands and Natural Resources",
+          "url": "https://www.congress.gov/bill/119th-congress/senate-resolution/949"
+        },
+        {
+          "congress": 119,
+          "type": "SRES",
+          "number": "935",
+          "label": "SRES 935",
+          "title": "A resolution designating October 23, 2026, as \"National Marine Sanctuary Day\".",
+          "introduced": "2026-09-30",
+          "policy_area": "Public Lands and Natural Resources",
+          "url": "https://www.congress.gov/bill/119th-congress/senate-resolution/935"
+        },
+        {
+          "congress": 119,
+          "type": "S",
+          "number": "5519",
+          "label": "S 5519",
+          "title": "Northern Great Lakes Wolf Recovery Act",
+          "introduced": "2026-09-24",
+          "policy_area": "Environmental Protection",
+          "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5519"
+        },
+        {
+          "congress": 119,
+          "type": "S",
+          "number": "5474",
+          "label": "S 5474",
+          "title": "Safe Access to the Polls Act",
+          "introduced": "2026-09-23",
+          "policy_area": "Government Operations and Politics",
+          "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5474"
+        },
+        {
+          "congress": 119,
+          "type": "S",
+          "number": "5151",
+          "label": "S 5151",
+          "title": "MRRRI Act",
+          "introduced": "2026-07-28",
+          "policy_area": "Water Resources Development",
+          "url": "https://www.congress.gov/bill/119th-congress/senate-bill/5151"
+        }
+      ],
+      "flavor": "Tammy Baldwin is a United States Senator from Wisconsin, serving in the current chamber since 2013. Previously served in the U.S. House of Representatives (WI-2, 1999–2013).",
+      "fec_candidate_id": "S2WI00219",
+      "receipts": 3479827.95,
+      "receipts_display": "$3,479,827.95",
+      "pac_total": 230658.4,
+      "pac_total_display": "$230,658.40",
+      "fec_coverage_end": {
+        "iso": "2026-09-30T00:00:00-05:00",
+        "display": "Sep 30, 2026",
+        "zone": "America/Chicago",
+        "raw": "09/30/2026"
+      },
+      "pacs": [
+        {
+          "committee_id": "C00213819",
+          "name": "DELTA DENTAL PLANS ASSOCIATION PAC",
+          "amount": 10000.0,
+          "amount_display": "$10,000.00",
+          "org_tp": "T",
+          "org_label": "Trade association",
+          "connected_org": null,
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=S2WI00219&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00213819/"
+        },
+        {
+          "committee_id": "C00000885",
+          "name": "INTERNATIONAL UNION OF PAINTERS AND ALLIED TRADES POLITICAL ACTION TOGETHER POLITICAL COMMITTEE",
+          "amount": 7500.0,
+          "amount_display": "$7,500.00",
+          "org_tp": "L",
+          "org_label": "Labor organization",
+          "connected_org": "INTERNATIONAL UNION OF PAINTERS AND ALLIED TRADES",
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=S2WI00219&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00000885/"
+        },
+        {
+          "committee_id": "C00364471",
+          "name": "INGRAM BARGE COMPANY POLITICAL ACTION COMMITTEE",
+          "amount": 7000.0,
+          "amount_display": "$7,000.00",
+          "org_tp": "C",
+          "org_label": "Corporation",
+          "connected_org": "INGRAM BARGE COMPANY",
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=S2WI00219&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00364471/"
+        },
+        {
+          "committee_id": "C00267849",
+          "name": "ALLIED PILOTS ASSOCIATION POLITICAL ACTION COMMITTEE",
+          "amount": 6000.0,
+          "amount_display": "$6,000.00",
+          "org_tp": "L",
+          "org_label": "Labor organization",
+          "connected_org": null,
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=S2WI00219&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00267849/"
+        },
+        {
+          "committee_id": "C00424143",
+          "name": "ALLIANCE FOR PHARMACY COMPOUNDING PAC (COMP PAC)",
+          "amount": 5000.0,
+          "amount_display": "$5,000.00",
+          "org_tp": "M",
+          "org_label": "Membership organization",
+          "connected_org": null,
+          "source_name": "Federal Election Commission (pas2 committee-to-candidate contributions, type 24K, memo rows excluded)",
+          "source_url": "https://www.fec.gov/data/receipts/pac-party/?recipient_committee_id=&candidate_id=S2WI00219&two_year_transaction_period=2026",
+          "fec_committee_url": "https://www.fec.gov/data/committee/C00424143/"
+        }
+      ],
+      "sources": {
+        "member_retrieved": {
+          "iso": "2026-11-11T19:56:48+00:00",
+          "display": "Nov 11, 2026, 1:56 PM CST",
+          "zone": "America/Chicago"
+        },
+        "career_retrieved": {
+          "iso": "2026-11-17T19:44:34+00:00",
+          "display": "Nov 17, 2026, 1:44 PM CST",
+          "zone": "America/Chicago"
+        },
+        "sponsored_retrieved": {
+          "iso": "2026-11-11T19:56:49+00:00",
+          "display": "Nov 11, 2026, 1:56 PM CST",
+          "zone": "America/Chicago"
+        },
+        "fec_bulk_retrieved": {
+          "iso": "2026-11-18T02:02:29+00:00",
+          "display": "Nov 17, 2026, 8:02 PM CST",
+          "zone": "America/Chicago"
+        },
+        "congress_member_url": "https://www.congress.gov/member/tammy-baldwin/B001230",
+        "bioguide_url": "https://bioguide.congress.gov/search/bio/B001230",
+        "fec_candidate_url": "https://www.fec.gov/data/candidate/S2WI00219/"
+      }
+    }
+  ]
+}
