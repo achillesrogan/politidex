@@ -8,6 +8,7 @@ next-env.d.ts
 # Secrets and private OPSEC denylist (never commit)
 .env
 .env*
+!.env.example
 *.local
 .opsec-denylist
 
