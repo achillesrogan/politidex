@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { evaluateUpload, isIgnored, listUploadFiles, MAX_FILE_BYTES, MAX_FILES_WITHOUT_ARCHIVE, parseIgnore } from "./check-upload.mjs";
+import { UploadCheckError, evaluateUpload, isIgnored, listUploadFiles, MAX_FILE_BYTES, MAX_FILES_WITHOUT_ARCHIVE, parseIgnore } from "./check-upload.mjs";
 
 const repoIgnore = parseIgnore(readFileSync(new URL("../.vercelignore", import.meta.url), "utf8"));
 
@@ -14,6 +14,9 @@ test("the Vercel ignore list drops connection intermediates and keeps the site s
   assert.equal(isIgnored("data/people/review.json", repoIgnore), false);
   assert.equal(isIgnored("data/people/other.json", repoIgnore), true);
   assert.equal(isIgnored("data/raw/fec/cm26.zip", repoIgnore), true);
+  assert.equal(isIgnored("data/raw/congress/member/A000055.json", repoIgnore), true);
+  assert.equal(isIgnored("data/raw/congress/sponsored/A000055.json", repoIgnore), true);
+  assert.equal(isIgnored("data/portraits.json", repoIgnore), false);
 });
 
 test("a file over 100000000 bytes fails even when the deploy is one archive", () => {
@@ -44,5 +47,18 @@ test("a fixture upload honors .vercelignore", () => {
   const files = listUploadFiles(root, readFileSync(path.join(root, ".vercelignore"), "utf8"));
   assert.deepEqual(files.map((file) => file.path).sort(), [".vercelignore", "data/build/site/claims.json"]);
   symlinkSync("claims.json", path.join(root, "data/build/site/alias.json"));
-  assert.throws(() => listUploadFiles(root, readFileSync(path.join(root, ".vercelignore"), "utf8")), /symlink/);
+  assert.throws(
+    () => listUploadFiles(root, readFileSync(path.join(root, ".vercelignore"), "utf8")),
+    (err) => err instanceof UploadCheckError && err.message === "data/build/site/alias.json is a symlink",
+  );
+});
+
+test("a symlink excluded by .vercelignore is not a failure", () => {
+  const root = mkdtempSync(path.join(tmpdir(), "upload-link-"));
+  mkdirSync(path.join(root, "data/build"), { recursive: true });
+  writeFileSync(path.join(root, ".vercelignore"), "data/build/connections-*.json\n");
+  writeFileSync(path.join(root, "data/build/kept.json"), "{}");
+  symlinkSync("kept.json", path.join(root, "data/build/connections-fec.json"));
+  const files = listUploadFiles(root, readFileSync(path.join(root, ".vercelignore"), "utf8"));
+  assert.deepEqual(files.map((file) => file.path).sort(), [".vercelignore", "data/build/kept.json"]);
 });

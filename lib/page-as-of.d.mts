@@ -1,6 +1,7 @@
 export function newestRetrieved(values?: Array<string | null | undefined>): string | null;
 export const RETRIEVAL_FLOOR: string;
 export const MONEY_FLOW_CYCLES: readonly number[];
+export function verifiedMoneyFlowView(manifest: { cycle?: number | string | null; not_in_web_bundle?: boolean; pilot?: Array<{ committee_id?: string; name?: string; party?: string | null; official_total_out?: string | null; coverage_end?: string | null; selection_rule?: string } | null> } | null): { cycle: number; rows: Array<{ committee_id?: string; name?: string; party?: string | null; official_total_out?: string | null; coverage_end?: string | null; selection_rule?: string }> } | null;
 export function retrievalFloorMs(cycle?: number | string | null): number;
 export const MONEY_FLOW_SKEW_MS: number;
 export function moneyFlowTimestamp(value: string | null | undefined, now?: number): number | null;

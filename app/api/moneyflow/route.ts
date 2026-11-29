@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { MONEYFLOW_CACHE, MONEYFLOW_ERROR, moneyflowFixture, moneyflowPublished } from "@/lib/moneyflow-http.mjs";
+import { verifiedMoneyFlowView } from "@/lib/page-as-of.mjs";
 
 /** Slim index. Shard files are not imported into the client bundle. */
 export function GET(_req: Request) {
@@ -15,8 +16,8 @@ export function GET(_req: Request) {
     for (const entry of purposeDoc.committees || []) {
       if (entry && entry.review_status === "approved" && entry.committee_id) purposes[entry.committee_id] = entry;
     }
-    const shown = moneyflowPublished(manifest);
-    const committees = shown ? (manifest.pilot || []).map((row: { committee_id?: string; name?: string; party?: string | null; official_total_out?: string; coverage_end?: string | null; selection_rule?: string }) => ({
+    const view = moneyflowPublished(manifest) ? verifiedMoneyFlowView(manifest) : null;
+    const committees = view ? view.rows.map((row) => ({
       committee_id: row.committee_id,
       name: row.name,
       party: row.party || null,
@@ -26,7 +27,7 @@ export function GET(_req: Request) {
     })) : [];
     return NextResponse.json(
       {
-        cycle: manifest.cycle,
+        cycle: view ? view.cycle : null,
         fungibility_note: manifest.fungibility_note,
         committees,
         purposes,

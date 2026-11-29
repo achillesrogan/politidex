@@ -24,6 +24,27 @@ Before that command, run `node scripts/check-upload.mjs --archive=tgz`. It reads
 
 Remote builds do not load the OPSEC denylist. Run `node scripts/check-rendered.mjs` locally with the denylist (`.opsec-denylist` or `OPSEC_DENYLIST`) before every promote.
 
+`data/raw/` is ignored by the CLI upload, including Congress.gov member JSON. Official portrait URLs are committed in `data/portraits.json` and do not require that raw tree.
+
+## Service worker kill switch
+
+`public/sw.js` caches page navigations for `/people` and `/p/`. It does not cache `/api/`, Next.js RSC responses, or `_rsc` requests. On activate it deletes every cache whose name is not the current shell or viewed cache, then calls `skipWaiting` (during install) and `clients.claim`.
+
+To turn the worker off, replace `public/sw.js` with the script below and deploy. The replacement unregisters itself and deletes every cache, then reloads open windows.
+
+```js
+self.addEventListener("install", () => { self.skipWaiting(); });
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((key) => caches.delete(key)));
+    await self.registration.unregister();
+    const windows = await self.clients.matchAll({ type: "window" });
+    await Promise.all(windows.map((client) => client.navigate(client.url)));
+  })());
+});
+```
+
 ## Money-flow verification
 
 `python3 ingest/moneyflow_verify.py --check` does not download the FEC bulk files. On Vercel and in CI those zips are not in the tree, so `--check` only confirms that each served fact already has `status` `verified` plus a source, a retrieval date, and an excerpt. That is not a new read of the filings.

@@ -26,3 +26,4 @@ attic/
 data/review/
 deploy-bundle-*.json.gz
 app/on-the-record/
+docs/design/

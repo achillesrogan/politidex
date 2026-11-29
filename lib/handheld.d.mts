@@ -1,0 +1,18 @@
+export const SEGMENTS: number;
+export const CONTACTS: { editor: string; corrections: string };
+export const CONNECTION_NOTE: string;
+export const BAR_NOTE: string;
+export function committeeColor(name: string): { bg: string; fg: string };
+export function segmentsFilled(value: number | null | undefined, max: number): number;
+export function compareMembers(a: { name?: string; chamber?: string; stateName?: string | null; state?: string | null }, b: { name?: string; chamber?: string; stateName?: string | null; state?: string | null }): number;
+export function assignNumbers(members: { slug: string; name: string; kind?: string; chamber?: string; stateName?: string | null; state?: string | null }[]): Map<string, { number: number; numberLabel: string }>;
+export function statMaxima(rows: { terms?: number | null; bills?: number | null; committees?: number | null; receipts?: number | null; pac?: number | null; cosponsored?: number | null }[]): { terms: number; bills: number; committees: number; receipts: number; pac: number; cosponsored: number };
+export function loadCatalog(): { members: any[]; maxima: { terms: number; bills: number; committees: number; receipts: number; pac: number; cosponsored: number }; total: number; claims: Record<string, any> };
+export function indexCards(): any[];
+export function entryFor(slug: string): any;
+export function regionLine(person: any): string | null;
+export function categoryLine(person: any): string | null;
+export function officeLine(person: any): string | null;
+export function officialImageUrl(url: string): boolean;
+export function congressImageUrl(url: string): boolean;
+export function portraitFor(bioguide: string | null | undefined, profile: any, slug?: string | null): { src: string; attribution: string; retrieved: string | null; sourceUrl?: string | null } | null;
