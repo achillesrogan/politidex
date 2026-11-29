@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
  * Build data/portraits.json from local Congress.gov member records.
- * Only official https://*.congress.gov depiction URLs are kept.
+ * Only official https://*.congress.gov depiction URLs are kept in `portraits`.
+ * Existing `executives` entries (White House or department .gov portraits) are preserved.
  * Run from the repo root: node scripts/build-portraits.mjs
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { officialImageUrl, stripHtml } from "../lib/handheld.mjs";
+import { congressImageUrl, stripHtml } from "../lib/handheld.mjs";
 
 const ROOT = process.cwd();
 const MEMBER_DIR = path.join(ROOT, "data", "raw", "congress", "member");
@@ -24,7 +25,7 @@ for (const name of readdirSync(MEMBER_DIR).sort()) {
   const member = doc && (doc.member || doc);
   if (!member) continue;
   const depiction = member.depiction || {};
-  if (!officialImageUrl(depiction.imageUrl)) continue;
+  if (!congressImageUrl(depiction.imageUrl)) continue;
   const bioguide = member.bioguideId || path.basename(name, ".json");
   portraits[bioguide] = {
     imageUrl: depiction.imageUrl,
@@ -33,9 +34,17 @@ for (const name of readdirSync(MEMBER_DIR).sort()) {
   };
 }
 
+let executives = {};
+try {
+  const existing = JSON.parse(readFileSync(OUT, "utf8"));
+  if (existing && existing.executives && typeof existing.executives === "object") executives = existing.executives;
+} catch {
+  // no existing file
+}
 const payload = {
   source: "data/raw/congress/member",
   portraits,
+  executives,
 };
 writeFileSync(OUT, JSON.stringify(payload, null, 2) + "\n");
-process.stdout.write(Object.keys(portraits).length + " official portraits written to data/portraits.json\n");
+process.stdout.write(Object.keys(portraits).length + " congressional and " + Object.keys(executives).length + " executive portraits written to data/portraits.json\n");

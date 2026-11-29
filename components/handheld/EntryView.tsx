@@ -179,9 +179,21 @@ function StatRow({ stat }: { stat: Stat }) {
   );
 }
 
-function PortraitCredit({ portrait }: { portrait: { src: string; attribution: string; retrieved: string | null } }) {
-  if (!portrait.retrieved) return <>{portrait.attribution}</>;
-  return <span data-career-fact="" data-source={portrait.src} data-retrieved={portrait.retrieved}>{portrait.attribution}</span>;
+function isCongressSource(url: string) {
+  try {
+    const host = new URL(url).hostname.toLowerCase().replace(/\.$/, "");
+    return host === "congress.gov" || host.endsWith(".congress.gov");
+  } catch {
+    return false;
+  }
+}
+
+function PortraitCredit({ portrait }: { portrait: { src: string; attribution: string; retrieved: string | null; sourceUrl?: string | null } }) {
+  // Only congress.gov depiction credits go through the career-fact checker (congress.gov / fec.gov / lda.gov).
+  if (portrait.retrieved && isCongressSource(portrait.src)) {
+    return <span data-career-fact="" data-source={portrait.src} data-retrieved={portrait.retrieved}>{portrait.attribution}</span>;
+  }
+  return <>{portrait.attribution}</>;
 }
 
 function initials(name: string) {

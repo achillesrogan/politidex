@@ -2691,5 +2691,145 @@
       "attribution": "Collection of the U.S. House of Representatives",
       "retrieved_at": "2026-11-11T20:04:30+00:00"
     }
+  },
+  "executives": {
+    "brooke-rollins": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Brooke-Rollins.jpeg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "chris-wright": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Chris-Wright.jpeg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "donald-j-trump": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2025/06/President-Donald-J.-Trump.png",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "doug-burgum": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Doug-Burgum.jpeg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "doug-collins": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Doug-Collins.jpeg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "howard-lutnick": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Howard-Lutnick.jpeg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "jamieson-greer": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Jamieson-Greer.jpg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "jay-clayton": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/08/Jay-Clayton.jpg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "jd-vance": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/03/Vice-President-JD-Vance-4.jpg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "john-ratcliffe": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/John-Ratcliffe.jpeg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "keith-sonderling": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/04/Keith-Sonderling.jpg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "kelly-loeffler": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Kelly-Loeffler.jpeg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "lee-zeldin": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Lee-Zeldin.jpg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "linda-mcmahon": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Linda-McMahon.jpg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "marco-rubio": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Marco-Rubio.jpeg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "markwayne-mullin": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/03/Markwayne-Mullin.jpg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "pete-hegseth": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Pete-Hegseth.jpeg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "robert-f-kennedy-jr": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Robert-F-Kennedy-Jr.jpeg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "russ-vought": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Russ-Vought.jpg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "scott-bessent": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Scott-Bessent.jpeg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "scott-turner": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Scott-Turner.jpeg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "sean-duffy": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Sean-Duffy.jpeg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    },
+    "todd-blanche": {
+      "imageUrl": "https://www.whitehouse.gov/wp-content/uploads/2026/04/Todd-Blanche.jpg",
+      "attribution": "Official portrait, The White House",
+      "sourceUrl": "https://www.whitehouse.gov/administration/cabinet/",
+      "retrieved_at": "2026-11-29T18:27:15Z"
+    }
   }
 }
