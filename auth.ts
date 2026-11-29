@@ -44,6 +44,7 @@ export function getAuth() {
   }
   cached = NextAuth({
     adapter: PostgresAdapter(pool),
+    secret: process.env.AUTH_SECRET,
     session: { strategy: "database" },
     trustHost: true,
     pages: {
