@@ -1,6 +1,6 @@
 -- Accounts database only.
--- Auth.js session tables, a newsletter flag, and the empty saved and seen lists.
--- Campaign-finance identifiers and contributor lists are not stored here.
+-- Auth.js session tables and a newsletter flag.
+-- No page history, saved entries, campaign-finance identifiers, or contributor lists.
 
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
@@ -46,18 +46,4 @@ CREATE TABLE IF NOT EXISTS verification_token (
   expires TIMESTAMPTZ NOT NULL,
   token TEXT NOT NULL,
   PRIMARY KEY (identifier, token)
-);
-
-CREATE TABLE IF NOT EXISTS seen_entries (
-  user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  slug TEXT NOT NULL,
-  first_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY (user_id, slug)
-);
-
-CREATE TABLE IF NOT EXISTS saved_members (
-  user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  slug TEXT NOT NULL,
-  saved_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY (user_id, slug)
 );

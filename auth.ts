@@ -2,7 +2,7 @@ import NextAuth, { type NextAuthConfig } from "next-auth";
 import Resend from "next-auth/providers/resend";
 import PostgresAdapter from "@auth/pg-adapter";
 import { getPool } from "@/lib/accounts-db.mjs";
-import { emailFrom, newsletterOptIn, sessionReady, signInReady } from "@/lib/auth-account.mjs";
+import { MAGIC_LINK_MAX_AGE_SECONDS, emailFrom, newsletterOptIn, sessionReady, signInReady } from "@/lib/auth-account.mjs";
 
 function escapeHtml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -22,6 +22,7 @@ export function getAuth() {
     providers.push(Resend({
       apiKey: process.env.AUTH_RESEND_KEY,
       from: emailFrom(process.env),
+      maxAge: MAGIC_LINK_MAX_AGE_SECONDS,
       async sendVerificationRequest({ identifier, url, provider }) {
         const href = escapeHtml(url);
         const response = await fetch("https://api.resend.com/emails", {

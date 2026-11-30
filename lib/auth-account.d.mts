@@ -1,5 +1,6 @@
 export const SIGN_IN_FROM_DEFAULT: string;
 export function emailFrom(env?: Record<string, string | undefined>): string;
+export const MAGIC_LINK_MAX_AGE_SECONDS: number;
 export const SEND_LINK_WINDOW_MS: number;
 export const SEND_LINK_EMAIL_LIMIT: number;
 export const SEND_LINK_IP_LIMIT: number;
