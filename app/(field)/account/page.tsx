@@ -43,20 +43,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <form className="auth-form" action={signOutAccount}>
             <button type="submit">Sign out</button>
           </form>
-          <div className="auth-lists">
-            <section aria-labelledby="saved-heading">
-              <h2 id="saved-heading">Saved members</h2>
-              <ul className="posts">
-                <li className="na">No saved members yet.</li>
-              </ul>
-            </section>
-            <section aria-labelledby="seen-heading">
-              <h2 id="seen-heading">Seen entries</h2>
-              <ul className="posts">
-                <li className="na">No entries seen on this account yet.</li>
-              </ul>
-            </section>
-          </div>
           <p className="lede"><a href="/people">Back to the catalog</a> · <a href="/privacy">Privacy</a></p>
         </div>
       </div>

@@ -249,8 +249,6 @@
   outline: 2px solid var(--amber);
   outline-offset: 2px;
 }
-.field-app .auth-lists { display: grid; gap: .9rem; margin: .4rem 0 1rem; }
-.field-app .auth-lists h2 { font-size: 1.35rem; margin-bottom: .25rem; color: var(--phosphor); }
 .field-app .screens-index {
   display: grid;
   grid-template-columns: 150px 1fr;
