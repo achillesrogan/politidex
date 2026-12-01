@@ -92,7 +92,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ slu
   }
   if (ipKey && decision.ipHashes) {
     try {
-      await writeTasteEntries(ipKey, decision.ipHashes);
+      await writeTasteEntries(ipKey, decision.ipHashes, ipHashes || []);
     } catch {
       return NextResponse.json(unavailableBody(), { status: 503, headers: { "Cache-Control": "private, no-store" } });
     }

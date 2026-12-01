@@ -6,4 +6,7 @@ export function deleteAccount(userId: string | number, email: string): Promise<b
 export function clearNewsletterById(userId: string | number): Promise<boolean>;
 export function deleteExpiredAuthRows(): Promise<boolean>;
 export function readTasteEntries(ipHash: string | null | undefined): Promise<string[]>;
-export function writeTasteEntries(ipHash: string, hashes: string[]): Promise<boolean>;
+export const TASTE_INSERT_SQL: string;
+export function newTasteHashes(existing: string[] | null | undefined, next: string[] | null | undefined): string[];
+export function writeTasteRows(db: { query(sql: string, params?: unknown[]): Promise<unknown> } | null, ipHash: string, hashes: string[] | null | undefined, existing?: string[] | null): Promise<string[]>;
+export function writeTasteEntries(ipHash: string, hashes: string[] | null | undefined, existing?: string[] | null): Promise<boolean>;
