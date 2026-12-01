@@ -1,3 +1,5 @@
+import { teaserCacheRoutes } from "./lib/bot-limit.mjs";
+
 const dataOn = process.env.POLITIDEX_DATA !== "0";
 /** @type {import('next').NextConfig} */
 export default {
@@ -11,7 +13,9 @@ export default {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-    ]}];
+    ]},
+    ...teaserCacheRoutes(),
+    ];
   },
   async redirects() {
     return [
