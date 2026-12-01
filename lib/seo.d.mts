@@ -3,7 +3,7 @@ export const AI_CRAWLERS: string[];
 export const DEEP_SEO_MARKERS: string[];
 export function officialCardImage(url: string): boolean;
 export const PRIVATE_ROBOT_PATHS: string[];
-export function robotsRules(): { userAgent: string; allow?: string; disallow?: string | string[] }[];
+export function robotsRules(): { userAgent: string; allow?: string | string[]; disallow?: string | string[] }[];
 export function jsonLdScript(data: unknown): string;
 export function reviewRobots(text: string): string[];
 export function sitemapPaths(slugs: string[]): string[];

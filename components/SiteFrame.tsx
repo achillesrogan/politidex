@@ -1,6 +1,7 @@
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import PageTrust from "@/components/PageTrust";
+import DisplayPrefs from "@/components/DisplayPrefs";
 
 export default function SiteFrame({ children }: { children: React.ReactNode }) {
   return (
@@ -11,6 +12,7 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
       </div>
       <div className="border-b border-[var(--color-rule)] text-center px-4 py-2">
         <PageTrust />
+        <DisplayPrefs />
       </div>
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-8">{children}</main>
       <Footer />

@@ -3,6 +3,7 @@
 import fs from "node:fs"; import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { moneyflowPublished, moneyflowSourceHost, moneyflowSourceReady, moneyflowSources } from "../lib/moneyflow-http.mjs";
+import { feedHasDeepMarker } from "../lib/headlines.mjs";
 import { jsonLdDeepLeak, reviewRobots, reviewSitemap } from "../lib/seo.mjs";
 
 /** Career facts on profile HTML. A page with no bioguide id may omit the section; any fact it does render is still checked. */
@@ -176,6 +177,14 @@ if (!fs.existsSync(robotsBody)) errors.push("robots.txt.body missing");
 else errors.push(...reviewRobots(fs.readFileSync(robotsBody, "utf8")));
 if (!fs.existsSync(sitemapBody)) errors.push("sitemap.xml.body missing");
 else errors.push(...reviewSitemap(fs.readFileSync(sitemapBody, "utf8")));
+const feeds = files.filter((file) => file.endsWith("headlines.xml.body") || file.endsWith(`${path.sep}headlines.xml`));
+if (!feeds.length) errors.push("headlines feed missing from the build");
+for (const feed of feeds) {
+  const xml = fs.readFileSync(feed, "utf8");
+  if (!xml.includes("<rss")) errors.push(`${path.relative(root, feed)}: not an RSS document`);
+  if (feedHasDeepMarker(xml)) errors.push(`${path.relative(root, feed)}: deep marker in headline feed`);
+  if (xml.includes("<item>") && !xml.includes("/p/")) errors.push(`${path.relative(root, feed)}: headline item is not a teaser link`);
+}
 console.log(`check-rendered: ${html.length} HTML pages, ${facts} rendered facts checked, ${PRIVATE.length} private denylist terms`);
 if (errors.length) { console.error(errors.slice(0, 60).join("\n")); console.error(`check-rendered FAILED: ${errors.length} problems`); process.exit(1); }
 console.log("check-rendered: OK — every rendered fact has a verified source; OPSEC patterns clean; noindex present");
