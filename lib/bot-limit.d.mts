@@ -6,8 +6,10 @@ export const BOT_PEOPLE_KIND: string;
 export const TEASER_CACHE_CONTROL: string;
 export const BOT_DENIED: { error: string };
 export const BOT_UNAVAILABLE: { error: string };
-export function botLimitMode(env?: Record<string, string | undefined>): "idle" | "db" | "memory";
-export function peopleLimitMode(env?: Record<string, string | undefined>): "idle" | "memory";
+export const REQUEST_LIMIT_FLAG: string;
+export function botLimitMode(env?: Record<string, string | undefined>): "idle" | "db" | "misconfigured";
+export function peopleLimitMode(env?: Record<string, string | undefined>): "idle" | "memory" | "misconfigured";
+export function limitAddress(ip: string | null | undefined): string;
 export function createBotMemoryStore(): {
   rows: { kind: string; hash: string; at: number }[];
   prune(kind: string, cutoffMs: number): Promise<void>;
@@ -33,5 +35,6 @@ export function enforceBotLimit(input: {
   kind: string;
   limit: number;
   now?: number;
+  signedIn?: boolean;
 }): Promise<{ status: number; body: { error: string } | null }>;
 export function teaserCacheRoutes(): { source: string; headers: { key: string; value: string }[] }[];
