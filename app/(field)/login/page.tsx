@@ -40,7 +40,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <button type="submit">Send sign-in link</button>
             </form>
           ) : <p className="na">Sign-in is not available yet</p>}
-          <p className="lede"><a href="/people">Back to the catalog</a> · <a href="/privacy">Privacy</a></p>
+          <p className="lede"><a href="/people">Back to the catalog</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
         </div>
       </div>
     </Shell>
