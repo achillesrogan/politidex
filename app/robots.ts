@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
-// Pre-launch: block all crawlers. Replace only after the maintainer approves a public launch.
+import { robotsRules } from "@/lib/seo.mjs";
+
+// noindex stays on every page. Search engines may fetch so they can see that tag.
+// Known AI crawlers are blocked here.
 export default function robots(): MetadataRoute.Robots {
-  return { rules: [{ userAgent: "*", disallow: "/" }] };
+  return { rules: robotsRules() };
 }
