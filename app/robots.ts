@@ -1,8 +1,12 @@
 import type { MetadataRoute } from "next";
-import { robotsRules } from "@/lib/seo.mjs";
+import { indexingAllowed, robotsRules } from "@/lib/seo.mjs";
+import { SITE } from "@/lib/site";
 
-// noindex stays on every page. Search engines may fetch so they can see that tag.
-// Known AI crawlers are blocked here.
+// noindex stays on every page. robots.txt stays block-all until indexing is explicitly allowed.
 export default function robots(): MetadataRoute.Robots {
-  return { rules: robotsRules() };
+  if (!indexingAllowed(process.env)) return { rules: robotsRules(process.env) };
+  return {
+    rules: robotsRules(process.env),
+    sitemap: SITE.url.replace(/\/$/, "") + "/sitemap.xml",
+  };
 }
