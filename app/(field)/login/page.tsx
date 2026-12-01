@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   await connection();
   const params = await searchParams;
   const ready = signInReady(process.env);
-  const limited = one(params.limited) === "1";
+  const limited = one(params.limited) === "1" || one(params.error) === "AccessDenied";
   const invalid = one(params.invalid) === "1";
   const sent = one(params.sent) === "1";
   const failed = Boolean(one(params.error));

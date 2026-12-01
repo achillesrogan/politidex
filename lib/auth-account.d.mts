@@ -19,6 +19,12 @@ export function consentRecord(optIn: boolean, now?: number): { newsletter_opt_in
 export function limitSubjectHash(secret: string, kind: string, value: string): string;
 export function trustedIpFromHeaders(headers: { get(name: string): string | null } | Record<string, string | undefined> | null | undefined): string | null;
 export function trustedRequestIp(headers: { get(name: string): string | null } | null | undefined): Promise<string | null>;
+export function readSignInEmail(request: Request | null | undefined): Promise<string>;
+export function limitSignInRequest(request: Request | null | undefined, input?: { store: {
+  prune(cutoffMs: number): Promise<void>;
+  count(kind: string, hash: string, cutoffMs: number): Promise<number>;
+  insert(kind: string, hash: string, at: number): Promise<void>;
+}; secret?: string; email?: string; now?: number }): Promise<{ ok: boolean; reason?: string }>;
 export function emailLooksValid(value: unknown): boolean;
 export function createMemoryLimitStore(): {
   rows: { kind: string; hash: string; at: number }[];
