@@ -8,6 +8,10 @@ export default function Methodology() {
       <PageHead kicker="Methodology" title="The Verification Standard" dek="Zero unsourced claims. If a statement cannot be traced to a credible primary source and re-checked automatically, it does not appear on Politidex." />
       <HowToRead />
       <div className="prose-news">
+        <h2>What is published</h2>
+        <p>There is no public open-data API. This page is the published method. The profiles and the other pages are the published record. A few routes exist only so the site’s own screens can load a teaser, a deep record, or a money-flow figure. Those routes are not a bulk data service, and they are not offered for reuse.</p>
+        <p>An entry is checked as a claim. Each published fact carries a source URL, a retrieval time, and a supporting excerpt or total. Before a build, an automated check re-fetches sources it can reach and blocks a fact that fails. A match the automated rules hold back is not published. A person reviews a correction report, and reviews matches that were held back. A match that passes the automated rules is published by the build. There is no separate human approval of every passing match.</p>
+        <p>To report an error, email <a href={`mailto:${SITE.correctionsEmail}`}>{SITE.correctionsEmail}</a>. The <a href="/corrections">corrections page</a> lists dated changes. Editorial questions go to <a href={`mailto:${SITE.editorEmail}`}>{SITE.editorEmail}</a>.</p>
         <h2>1. Every claim is an object with proof attached</h2>
         <p>Each fact shown on the site — a party affiliation, a vote position, a dollar figure, a committee seat, a connection — is stored as a <em>claim object</em> with:</p>
         <ul>
