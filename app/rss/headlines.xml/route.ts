@@ -1,9 +1,9 @@
-import { headlinesFeed } from "@/lib/headlines.mjs";
+import { HEADLINE_ITEMS, headlinesFeed } from "@/lib/headlines.mjs";
 
 export const dynamic = "force-static";
 
 export function GET() {
-  const xml = headlinesFeed({ siteUrl: "https://www.politidex.icu", items: [] });
+  const xml = headlinesFeed({ siteUrl: "https://www.politidex.icu", items: HEADLINE_ITEMS });
   return new Response(xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
