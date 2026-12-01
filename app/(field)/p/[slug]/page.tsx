@@ -7,7 +7,7 @@ import { committeeSite } from "@/lib/committees";
 import { ldaClaimDates, profileAsOf } from "@/lib/page-as-of.mjs";
 import { memberFirstYear } from "@/lib/career-record.mjs";
 import { profile, verified } from "@/lib/data";
-import { entryFor, loadCatalog } from "@/lib/handheld.mjs";
+import { loadCatalog, teaserFor } from "@/lib/handheld.mjs";
 
 export const dynamicParams = false;
 
@@ -18,7 +18,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const entry = entryFor(slug);
+  const entry = teaserFor(slug);
   return { title: entry ? entry.name : "Profile", alternates: { canonical: "/p/" + slug } };
 }
 
@@ -41,15 +41,43 @@ function pageAsOf(pr: any) {
 
 export default async function ProfilePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const entry = entryFor(slug);
+  const entry = teaserFor(slug);
   const pr = profile(slug);
   if (!entry || !pr || !verified(pr.facts?.[0]?.claim)) notFound();
+  const members = loadCatalog().members;
+  const index = members.findIndex((row) => row.person.slug === slug);
+  const at = (offset: number) => members[(index + offset + members.length) % members.length];
+  const card = (row: (typeof members)[number]) => ({ slug: row.person.slug, numberLabel: row.numberLabel, name: row.person.name });
   const bioguide = entry.bioguide;
   return (
     <>
       <EntryView
-        entry={entry}
-        slugs={entry.slugs}
+        entry={{
+          slug: entry.slug,
+          numberLabel: entry.numberLabel,
+          name: entry.name,
+          party: entry.values.party ? entry.values.party.value : null,
+          chamber: entry.chamber,
+          bioguide: entry.bioguide,
+          memberHref: entry.memberHref,
+          category: null,
+          office: entry.values.office ? entry.values.office.value : null,
+          region: null,
+          portrait: entry.values.portrait,
+          citations: {
+            office: entry.values.office,
+            party: entry.values.party,
+            state: entry.values.state,
+            district: entry.values.district,
+          },
+          committees: entry.values.committees,
+          terms: entry.values.terms,
+          receipts: entry.values.receipts,
+          prev: members.length > 1 ? card(at(-1)) : null,
+          next: members.length > 1 ? card(at(1)) : null,
+          total: members.length,
+        }}
+        slugs={members.map((row) => row.person.slug)}
         preface={
           <>
             <PageTrust retrieved={pageAsOf(pr)} />

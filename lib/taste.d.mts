@@ -1,0 +1,23 @@
+export const TASTE_COOKIE: string;
+export const TASTE_LIMIT: number;
+export const DEEP_GATE_FLAG: string;
+export const DEEP_DENIED: { error: string };
+export const DEEP_BODY_KEYS: string[];
+export function deepGateEnabled(env?: Record<string, string | undefined>): boolean;
+export function trustedIp(headers: { get(name: string): string | null } | Record<string, string | undefined> | null | undefined): string | null;
+export function slugHash(secret: string, slug: string): string;
+export function signTaste(secret: string, hashes: string[]): string;
+export function readTaste(secret: string, token: string | null | undefined): string[] | null;
+export function gateResult(input: {
+  env?: Record<string, string | undefined>;
+  signedIn?: boolean;
+  cookie?: string | null;
+  slug: string;
+  ip?: string | null;
+  ipHashes?: string[] | null;
+}): { allow: boolean; cookie: string | null; ipHashes: string[] | null };
+export function ipViews(ip: string | null | undefined): string[] | null;
+export function noteIpView(ip: string | null | undefined, hashes: string[] | null | undefined): void;
+export function resetIpBuckets(): void;
+export function deniedBody(): { error: string };
+export function hasDeepBody(body: unknown): boolean;

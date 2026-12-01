@@ -9,14 +9,11 @@ export function reviewCareerPages(pages, peopleBySlug) {
   const errors = [];
   let facts = 0;
   for (const page of pages) {
-    const person = peopleBySlug.get(page.slug) || null;
     const html = page.html;
     const where = page.file || page.slug;
     const tags = [...html.matchAll(/<[a-z]+[^>]*data-career-fact=""[^>]*>/g)];
     // Skip only the missing-section rule. Executive profiles have no bioguide id.
-    if (person && person.bioguide && !html.includes("data-career-section")) {
-      errors.push(`${where}: profile is missing the career record`);
-    }
+    // Teaser pages omit the career path. A rendered career fact is still checked.
     for (const m of tags) {
       facts++;
       const tag = m[0];
@@ -32,6 +29,25 @@ export function reviewCareerPages(pages, peopleBySlug) {
     }
   }
   return { errors, facts };
+}
+
+const DEEP_PANEL_MARKERS = [
+  'id="panel-record"',
+  'id="panel-path"',
+  'id="panel-posts"',
+  'id="panel-bills"',
+  'id="panel-givers"',
+  'id="panel-note"',
+  "data-career-section",
+  "Top political-committee givers",
+  'class="pac"',
+  'class="bills"',
+  'class="segbar"',
+];
+
+export function profileDeepLeak(html) {
+  const visible = String(html || "").replace(/<script[\s\S]*?<\/script>/gi, "");
+  return DEEP_PANEL_MARKERS.filter((marker) => visible.includes(marker));
 }
 function main() {
 const root = path.join(process.cwd(), ".next");
@@ -130,6 +146,11 @@ for (const f of html) {
 const career = reviewCareerPages(careerPages, peopleBySlug);
 errors.push(...career.errors);
 facts += career.facts;
+for (const page of careerPages) {
+  for (const marker of profileDeepLeak(page.html)) {
+    errors.push(`${page.file}: deep panel in profile HTML (${marker})`);
+  }
+}
 console.log(`check-rendered: ${html.length} HTML pages, ${facts} rendered facts checked, ${PRIVATE.length} private denylist terms`);
 if (errors.length) { console.error(errors.slice(0, 60).join("\n")); console.error(`check-rendered FAILED: ${errors.length} problems`); process.exit(1); }
 console.log("check-rendered: OK — every rendered fact has a verified source; OPSEC patterns clean; noindex present");
