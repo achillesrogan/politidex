@@ -4,7 +4,7 @@ import fs from "node:fs"; import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { moneyflowPublished, moneyflowSourceHost, moneyflowSourceReady, moneyflowSources } from "../lib/moneyflow-http.mjs";
 import { feedHasDeepMarker } from "../lib/headlines.mjs";
-import { jsonLdDeepLeak, reviewRobots, reviewSitemap } from "../lib/seo.mjs";
+import { indexingAllowed, jsonLdDeepLeak, reviewRobots, reviewRobotsClosed, reviewSitemap } from "../lib/seo.mjs";
 
 /** Career facts on profile HTML. A page with no bioguide id may omit the section; any fact it does render is still checked. */
 export function reviewCareerPages(pages, peopleBySlug) {
@@ -174,9 +174,16 @@ for (const f of files) {
 const robotsBody = path.join(root, "server/app/robots.txt.body");
 const sitemapBody = path.join(root, "server/app/sitemap.xml.body");
 if (!fs.existsSync(robotsBody)) errors.push("robots.txt.body missing");
-else errors.push(...reviewRobots(fs.readFileSync(robotsBody, "utf8")));
-if (!fs.existsSync(sitemapBody)) errors.push("sitemap.xml.body missing");
-else errors.push(...reviewSitemap(fs.readFileSync(sitemapBody, "utf8")));
+else {
+  const robotsText = fs.readFileSync(robotsBody, "utf8");
+  errors.push(...(indexingAllowed(process.env) ? reviewRobots(robotsText) : reviewRobotsClosed(robotsText)));
+}
+if (indexingAllowed(process.env)) {
+  if (!fs.existsSync(sitemapBody)) errors.push("sitemap.xml.body missing");
+  else errors.push(...reviewSitemap(fs.readFileSync(sitemapBody, "utf8")));
+} else if (fs.existsSync(sitemapBody) && fs.readFileSync(sitemapBody, "utf8").includes("<loc>")) {
+  errors.push("sitemap lists pages while indexing is off");
+}
 const feeds = files.filter((file) => file.endsWith("headlines.xml.body") || file.endsWith(`${path.sep}headlines.xml`));
 if (!feeds.length) errors.push("headlines feed missing from the build");
 for (const feed of feeds) {

@@ -38,8 +38,8 @@ export default function Home() {
           <h2 className="font-display text-2xl font-bold mt-1">Zero unsourced claims</h2>
           <ul className="prose-news mt-3">
             <li>Every claim carries a source link, a retrieval time, and the exact value it relies on.</li>
-            <li>An automated verifier re-checks each source. Anything it cannot confirm is not published.</li>
-            <li>AI may only restate verified records. Automated checks gate every fact. Humans spot-check.</li>
+            <li>The build checks stored claims and rendered pages. It does not re-fetch each source. A fact that fails those checks is not published.</li>
+            <li>AI may only restate stored claims. The build does not run a second pass over those sentences. Automated checks gate every fact. Humans spot-check.</li>
           </ul>
           <Link className="link" href="/methodology">The Verification Standard →</Link>
         </aside>
