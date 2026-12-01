@@ -66,7 +66,7 @@ export default function SourceCard({ card, children }: { card: SourceCardInfo; c
         <details className="conn-check mt-3">
           <summary>How this was checked</summary>
           <p className="mt-2 text-sm text-[var(--color-muted)]">
-            Politidex re-fetches the official source and compares it with this machine check stored on the claim:
+            This is the excerpt stored on the claim. The build checks that the claim is verified. It does not re-fetch the source:
           </p>
           <blockquote className="mt-2 text-sm leading-relaxed border-l-2 border-[var(--color-rule)] pl-3 font-sans">
             {card.excerpt}
