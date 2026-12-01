@@ -14,6 +14,16 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE UNIQUE INDEX IF NOT EXISTS users_email_key ON users (email);
 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS newsletter_opt_in BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS newsletter_consent_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS newsletter_consent_version TEXT;
+
+CREATE TABLE IF NOT EXISTS sign_in_limits (
+  kind TEXT NOT NULL,
+  subject_hash TEXT NOT NULL,
+  requested_at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sign_in_limits_lookup ON sign_in_limits (kind, subject_hash, requested_at);
+CREATE INDEX IF NOT EXISTS sign_in_limits_expiry ON sign_in_limits (requested_at);
 
 CREATE TABLE IF NOT EXISTS accounts (
   id SERIAL PRIMARY KEY,

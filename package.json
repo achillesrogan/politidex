@@ -12,10 +12,12 @@
     "check:rendered": "node scripts/check-rendered.mjs",
     "check:purposes": "python3 ingest/moneyflow_purposes.py",
     "check:links": "node scripts/check-links.mjs",
-    "db:migrate": "node scripts/db-migrate.mjs"
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "db:cleanup-tokens": "node scripts/cleanup-auth-tokens.mjs"
   },
   "dependencies": {
     "@auth/pg-adapter": "^1.11.3",
+    "@vercel/functions": "^3.12.0",
     "d3-hierarchy": "^3.1.2",
     "next": "^15.5.29",
     "next-auth": "^5.0.0-beta.32",

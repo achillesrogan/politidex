@@ -2,7 +2,7 @@ import NextAuth, { type NextAuthConfig } from "next-auth";
 import Resend from "next-auth/providers/resend";
 import PostgresAdapter from "@auth/pg-adapter";
 import { getPool } from "@/lib/accounts-db.mjs";
-import { MAGIC_LINK_MAX_AGE_SECONDS, emailFrom, newsletterOptIn, sessionReady, signInReady } from "@/lib/auth-account.mjs";
+import { MAGIC_LINK_MAX_AGE_SECONDS, SESSION_MAX_AGE_SECONDS, authEnabled, emailFrom, newsletterOptIn, signInReady } from "@/lib/auth-account.mjs";
 
 function escapeHtml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -13,7 +13,7 @@ type BuiltAuth = ReturnType<typeof NextAuth>;
 let cached: BuiltAuth | null = null;
 
 export function getAuth() {
-  if (!sessionReady(process.env)) return null;
+  if (!authEnabled(process.env)) return null;
   if (cached) return cached;
   const pool = getPool();
   if (!pool) return null;
@@ -46,7 +46,7 @@ export function getAuth() {
   cached = NextAuth({
     adapter: PostgresAdapter(pool),
     secret: process.env.AUTH_SECRET,
-    session: { strategy: "database" },
+    session: { strategy: "database", maxAge: SESSION_MAX_AGE_SECONDS },
     trustHost: true,
     pages: {
       signIn: "/login",

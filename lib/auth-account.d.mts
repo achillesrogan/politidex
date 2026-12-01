@@ -4,16 +4,33 @@ export const MAGIC_LINK_MAX_AGE_SECONDS: number;
 export const SEND_LINK_WINDOW_MS: number;
 export const SEND_LINK_EMAIL_LIMIT: number;
 export const SEND_LINK_IP_LIMIT: number;
+export const CONSENT_VERSION: string;
+export const SESSION_MAX_AGE_SECONDS: number;
+export const DELETE_ACCOUNT_SQL: string[];
+export const EXPIRED_TOKEN_SQL: string[];
 export function newsletterOptIn(value: unknown): boolean;
 export function sessionReady(env?: Record<string, string | undefined>): boolean;
+export function productionNeedsAuthUrl(env?: Record<string, string | undefined>): boolean;
+export function authEnabled(env?: Record<string, string | undefined>): boolean;
 export function signInReady(env?: Record<string, string | undefined>): boolean;
 export function accountDestination(session: { user?: { email?: string | null } } | null | undefined): "/login" | null;
 export function normalizeEmail(value: unknown): string;
+export function consentRecord(optIn: boolean, now?: number): { newsletter_opt_in: boolean; newsletter_consent_at: string | null; newsletter_consent_version: string | null };
+export function limitSubjectHash(secret: string, kind: string, value: string): string;
+export function trustedIpFromHeaders(headers: { get(name: string): string | null } | Record<string, string | undefined> | null | undefined): string | null;
+export function trustedRequestIp(headers: { get(name: string): string | null } | null | undefined): Promise<string | null>;
 export function emailLooksValid(value: unknown): boolean;
-export function clientIp(forwardedFor: string | null | undefined): string;
-export function createSendLinkLimiter(options?: { windowMs?: number; emailLimit?: number; ipLimit?: number }): {
-  check(input: { email: string; ip?: string; now?: number }): { ok: boolean };
+export function createMemoryLimitStore(): {
+  rows: { kind: string; hash: string; at: number }[];
+  prune(cutoffMs: number): Promise<void>;
+  count(kind: string, hash: string, cutoffMs: number): Promise<number>;
+  insert(kind: string, hash: string, at: number): Promise<void>;
 };
-export const sendLinkLimiter: {
-  check(input: { email: string; ip?: string; now?: number }): { ok: boolean };
-};
+export function consumeSignInLimit(store: {
+  prune(cutoffMs: number): Promise<void>;
+  count(kind: string, hash: string, cutoffMs: number): Promise<number>;
+  insert(kind: string, hash: string, at: number): Promise<void>;
+}, input: { email: string; ip?: string | null; now?: number; secret?: string; windowMs?: number; emailLimit?: number; ipLimit?: number }): Promise<{ ok: boolean; reason?: string }>;
+export function signUnsubscribe(secret: string, userId: string, exp: number): string;
+export function readUnsubscribe(secret: string, token: string | null | undefined, now?: number): string | null;
+export function unsubscribeUrl(origin: string, secret: string, userId: string, now?: number): string;

@@ -18,8 +18,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const invalid = one(params.invalid) === "1";
   const sent = one(params.sent) === "1";
   const failed = Boolean(one(params.error));
+  const deleted = one(params.deleted) === "1";
   let notice = "";
-  if (limited) notice = "Too many sign-in emails were requested. Wait and try again.";
+  if (deleted) notice = "The account has been deleted.";
+  else if (limited) notice = "Too many sign-in emails were requested. Wait and try again.";
   else if (invalid) notice = "Enter an email address.";
   else if (failed) notice = "The sign-in link could not be sent.";
   else if (sent) notice = "Check your email for a sign-in link.";

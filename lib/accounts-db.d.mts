@@ -1,3 +1,7 @@
 export function getPool(): import("pg").Pool | null;
 export function readNewsletterOptIn(userId: string | number | null | undefined): Promise<boolean>;
-export function writeNewsletterOptIn(userId: string | number, optIn: boolean): Promise<boolean>;
+export function writeNewsletterOptIn(userId: string | number, optIn: boolean, now?: number): Promise<boolean>;
+export function consumeDbSignInLimit(input: { email: string; ip?: string | null; now?: number }): Promise<{ ok: boolean; reason?: string }>;
+export function deleteAccount(userId: string | number, email: string): Promise<boolean>;
+export function clearNewsletterById(userId: string | number): Promise<boolean>;
+export function deleteExpiredAuthRows(): Promise<boolean>;
