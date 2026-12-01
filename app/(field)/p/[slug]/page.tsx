@@ -8,7 +8,7 @@ import { ldaClaimDates, profileAsOf } from "@/lib/page-as-of.mjs";
 import { memberFirstYear } from "@/lib/career-record.mjs";
 import { profile, verified } from "@/lib/data";
 import { loadCatalog, teaserFor } from "@/lib/handheld.mjs";
-import { memberSeo } from "@/lib/seo.mjs";
+import { jsonLdScript, memberSeo } from "@/lib/seo.mjs";
 import { SITE } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -88,7 +88,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
   }, SITE.url);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(seo.jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(seo.jsonLd) }} />
       <EntryView
         entry={{
           slug: entry.slug,
