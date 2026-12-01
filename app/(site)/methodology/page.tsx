@@ -10,7 +10,7 @@ export default function Methodology() {
       <div className="prose-news">
         <h2>What is published</h2>
         <p>There is no public open-data API. This page is the published method. The profiles and the other pages are the published record. A few routes exist only so the site’s own screens can load a teaser, a deep record, or a money-flow figure. Those routes are not a bulk data service, and they are not offered for reuse.</p>
-        <p>An entry is checked as a claim. Each published fact carries a source URL, a retrieval time, and a supporting excerpt or total. Before a build, an automated check re-fetches sources it can reach and blocks a fact that fails. A match the automated rules hold back is not published. A person reviews a correction report, and reviews matches that were held back. A match that passes the automated rules is published by the build. There is no separate human approval of every passing match.</p>
+        <p>An entry is checked as a claim. Each published fact carries a source URL, a retrieval time, and a supporting excerpt or total. Automated checks gate every fact. Before a build, an automated check re-fetches sources it can reach and blocks a fact that fails. A match the automated rules hold back is not published. Humans spot-check. They do not approve every fact or every AI-drafted summary. A reported correction is checked against the cited source.</p>
         <p>To report an error, email <a href={`mailto:${SITE.correctionsEmail}`}>{SITE.correctionsEmail}</a>. The <a href="/corrections">corrections page</a> lists dated changes. Editorial questions go to <a href={`mailto:${SITE.editorEmail}`}>{SITE.editorEmail}</a>.</p>
         <h2>1. Every claim is an object with proof attached</h2>
         <p>Each fact shown on the site — a party affiliation, a vote position, a dollar figure, a committee seat, a connection — is stored as a <em>claim object</em> with:</p>
@@ -25,7 +25,7 @@ export default function Methodology() {
         <h2>3. AI may only restate verified claims</h2>
         <p>Where AI helps draft a short summary, it is given only verified claim objects and must attach a claim ID to every sentence. A second automated pass rejects any sentence that has no claim ID behind it, or that introduces names, numbers, dates, or assertions that are not in the cited claims. AI is never used as a source of facts.</p>
         <h2>4. What is published, and what is held</h2>
-        <p>A fact is published only when automated match rules accept it and the verifier can re-fetch the source and confirm the cited excerpt or total. Ambiguous matches are not published: they are written to a local review queue for later inspection. There is no human-editor approval step between a passing automated match and a passing build. Until launch, the entire site is excluded from search engines.</p>
+        <p>A fact is published only when automated match rules accept it and the verifier can re-fetch the source and confirm the cited excerpt or total. Ambiguous matches are not published. Automated checks gate publication. Humans spot-check. There is no human approval of every passing match. Until launch, the entire site is excluded from search engines.</p>
         <h2>5. Public corrections log</h2>
         <p>Errors are corrected openly and dated on the <a href="/corrections">corrections page</a>. Report a problem to <a href={`mailto:${SITE.correctionsEmail}`}>{SITE.correctionsEmail}</a>.</p>
         <h2>6. Build-time enforcement</h2>
