@@ -38,8 +38,9 @@ No summary, fact, connection, or edge may exist without verifiable proof from a 
    sentence with no claim tag, an unverified claim, or a number, name, date, or quote that is not in the cited
    claims, and flags loaded characterizations (e.g. "corrupt", "influence", "controlled") unless the cited record
    itself contains them.
-4. **Nothing auto-publishes.** Everything that passes lands in `data/review-queue/` as `pending_review`.
-   Only items the editor moves to `approved` can render. Deploys require the maintainer's explicit approval.
+4. **Automated checks gate publication.** A match that fails those checks is not published.
+   Humans spot-check. They do not approve every fact or every AI-drafted summary before it renders.
+   Deploys require the maintainer's explicit approval.
 5. **Public corrections log** at `/corrections` (`data/manual/corrections-log.json`), dated entries with source.
 6. **CI gates.** `npm run build` runs:
    - `ingest/test_match_validation.py` (prebuild): lobbying name/bill match rules and IE notice dedupe.
@@ -53,7 +54,7 @@ No summary, fact, connection, or edge may exist without verifiable proof from a 
    - Templates only render through `<Fact claim=…>`, which returns nothing for unverified claims.
 
 Known limits: the second pass catches unsupported names/numbers/quotes and loaded words, not every possible
-unsupported nuance in phrasing — which is why human review (step 4) is mandatory, not optional.
+unsupported nuance in phrasing. Humans spot-check. They do not approve every fact before it renders.
 
 ---
 
