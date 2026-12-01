@@ -1,0 +1,12 @@
+export const NOINDEX: { index: false; follow: false; nocache: true; googleBot: { index: false; follow: false } };
+export const AI_CRAWLERS: string[];
+export const DEEP_SEO_MARKERS: string[];
+export function officialCardImage(url: string): boolean;
+export function robotsRules(): { userAgent: string; allow?: string; disallow?: string }[];
+export function sitemapPaths(slugs: string[]): string[];
+export function memberTitle(entry: any): string;
+export function memberDescription(entry: any): string;
+export function governmentBody(chamber: string | null | undefined): string | null;
+export function memberJsonLd(entry: any, canonical: string): Record<string, unknown>;
+export function memberSeo(entry: any, siteUrl: string): any;
+export function seoHasDeepMarker(value: unknown): boolean;
