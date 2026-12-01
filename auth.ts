@@ -1,7 +1,8 @@
 import NextAuth, { type NextAuthConfig } from "next-auth";
+import { AccessDenied } from "@auth/core/errors";
 import Resend from "next-auth/providers/resend";
 import PostgresAdapter from "@auth/pg-adapter";
-import { getPool } from "@/lib/accounts-db.mjs";
+import { allowSignInEmail, getPool } from "@/lib/accounts-db.mjs";
 import { MAGIC_LINK_MAX_AGE_SECONDS, SESSION_MAX_AGE_SECONDS, authEnabled, emailFrom, newsletterOptIn, signInReady } from "@/lib/auth-account.mjs";
 
 function escapeHtml(value: string) {
@@ -23,7 +24,10 @@ export function getAuth() {
       apiKey: process.env.AUTH_RESEND_KEY,
       from: emailFrom(process.env),
       maxAge: MAGIC_LINK_MAX_AGE_SECONDS,
-      async sendVerificationRequest({ identifier, url, provider }) {
+      async sendVerificationRequest({ identifier, url, provider, request }) {
+        const decision = await allowSignInEmail({ request, email: identifier });
+        if (!decision.ok && decision.reason === "unavailable") throw new Error("Sign-in email could not be sent");
+        if (!decision.ok) throw new AccessDenied("Sign-in email limit");
         const href = escapeHtml(url);
         const response = await fetch("https://api.resend.com/emails", {
           method: "POST",
