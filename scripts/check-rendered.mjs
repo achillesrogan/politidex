@@ -49,6 +49,10 @@ export function profileDeepLeak(html) {
   const visible = String(html || "").replace(/<script[\s\S]*?<\/script>/gi, "");
   return DEEP_PANEL_MARKERS.filter((marker) => visible.includes(marker));
 }
+
+export function profilePayloadLeak(payload) {
+  return DEEP_PANEL_MARKERS.filter((marker) => String(payload || "").includes(marker));
+}
 function main() {
 const root = path.join(process.cwd(), ".next");
 const claimsPath = process.env.CLAIMS_PATH || path.join(process.cwd(), "data", "build", "site", "claims.json");
@@ -149,6 +153,17 @@ facts += career.facts;
 for (const page of careerPages) {
   for (const marker of profileDeepLeak(page.html)) {
     errors.push(`${page.file}: deep panel in profile HTML (${marker})`);
+  }
+  for (const marker of profilePayloadLeak(page.html)) {
+    errors.push(`${page.file}: deep field in profile payload (${marker})`);
+  }
+}
+for (const f of files) {
+  const profilePayload = f.includes(`${path.sep}p${path.sep}`) && !f.includes(`${path.sep}_none`) && (f.endsWith(".rsc") || f.endsWith(".body") || f.includes(".rsc"));
+  if (!profilePayload) continue;
+  const text = fs.readFileSync(f, "utf8");
+  for (const marker of profilePayloadLeak(text)) {
+    errors.push(`${path.relative(root, f)}: deep field in profile payload (${marker})`);
   }
 }
 console.log(`check-rendered: ${html.length} HTML pages, ${facts} rendered facts checked, ${PRIVATE.length} private denylist terms`);

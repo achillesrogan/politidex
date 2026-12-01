@@ -3,7 +3,9 @@ import { getAuth } from "@/auth";
 import { verified } from "@/lib/data";
 import { entryDeep } from "@/lib/handheld.mjs";
 import { renderedSourceHref } from "@/lib/source-href.mjs";
-import { TASTE_COOKIE, deepGateEnabled, deniedBody, gateResult, ipViews, noteIpView, trustedIp } from "@/lib/taste.mjs";
+import { trustedRequestIp } from "@/lib/auth-account.mjs";
+import { readTasteEntries, writeTasteEntries } from "@/lib/accounts-db.mjs";
+import { TASTE_COOKIE, TASTE_COOKIE_MAX_AGE_SECONDS, deepGateMode, deniedBody, gateResult, tasteIpHash, unavailableBody } from "@/lib/taste.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -53,25 +55,48 @@ function deepJson(slug: string) {
 export async function GET(request: NextRequest, context: { params: Promise<{ slug: string }> }) {
   const { slug } = await context.params;
   if (!entryDeep(slug)) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const mode = deepGateMode(process.env);
+  if (mode === "misconfigured") {
+    return NextResponse.json(unavailableBody(), { status: 503, headers: { "Cache-Control": "private, no-store" } });
+  }
   let signedIn = false;
-  if (deepGateEnabled(process.env)) {
+  let ipHashes = null;
+  let ipKey = null;
+  if (mode === "on") {
     const next = getAuth();
     const session = next ? await next.auth() : null;
     signedIn = Boolean(session?.user?.email);
+    const ip = await trustedRequestIp(request.headers);
+    ipKey = ip ? tasteIpHash(String(process.env.TASTE_COOKIE_SECRET || ""), ip) : null;
+    if (ipKey) {
+      try {
+        ipHashes = await readTasteEntries(ipKey);
+      } catch {
+        return NextResponse.json(unavailableBody(), { status: 503, headers: { "Cache-Control": "private, no-store" } });
+      }
+    }
   }
-  const ip = trustedIp(request.headers);
   const decision = gateResult({
     env: process.env,
     signedIn,
     cookie: request.cookies.get(TASTE_COOKIE)?.value || null,
     slug,
-    ip,
-    ipHashes: ipViews(ip),
+    ip: ipKey,
+    ipHashes,
   });
+  if (decision.status === 503) {
+    return NextResponse.json(unavailableBody(), { status: 503, headers: { "Cache-Control": "private, no-store" } });
+  }
   if (!decision.allow) {
     return NextResponse.json(deniedBody(), { status: 401, headers: { "Cache-Control": "private, no-store" } });
   }
-  if (decision.ipHashes) noteIpView(ip, decision.ipHashes);
+  if (ipKey && decision.ipHashes) {
+    try {
+      await writeTasteEntries(ipKey, decision.ipHashes);
+    } catch {
+      return NextResponse.json(unavailableBody(), { status: 503, headers: { "Cache-Control": "private, no-store" } });
+    }
+  }
   const body = deepJson(slug);
   const response = NextResponse.json(body, { headers: { "Cache-Control": "private, no-store" } });
   if (decision.cookie) {
@@ -80,7 +105,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ slu
       sameSite: "lax",
       secure: request.nextUrl.protocol === "https:",
       path: "/",
-      maxAge: 60 * 60 * 24 * 30,
+      maxAge: TASTE_COOKIE_MAX_AGE_SECONDS,
     });
   }
   return response;

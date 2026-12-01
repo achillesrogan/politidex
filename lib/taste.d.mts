@@ -1,9 +1,14 @@
 export const TASTE_COOKIE: string;
 export const TASTE_LIMIT: number;
+export const TASTE_IP_LIMIT: number;
+export const TASTE_COOKIE_MAX_AGE_SECONDS: number;
 export const DEEP_GATE_FLAG: string;
 export const DEEP_DENIED: { error: string };
+export const DEEP_UNAVAILABLE: { error: string };
 export const DEEP_BODY_KEYS: string[];
+export function deepGateMode(env?: Record<string, string | undefined>): "off" | "misconfigured" | "on";
 export function deepGateEnabled(env?: Record<string, string | undefined>): boolean;
+export function tasteIpHash(secret: string, ip: string): string;
 export function trustedIp(headers: { get(name: string): string | null } | Record<string, string | undefined> | null | undefined): string | null;
 export function slugHash(secret: string, slug: string): string;
 export function signTaste(secret: string, hashes: string[]): string;
@@ -15,9 +20,8 @@ export function gateResult(input: {
   slug: string;
   ip?: string | null;
   ipHashes?: string[] | null;
-}): { allow: boolean; cookie: string | null; ipHashes: string[] | null };
-export function ipViews(ip: string | null | undefined): string[] | null;
-export function noteIpView(ip: string | null | undefined, hashes: string[] | null | undefined): void;
-export function resetIpBuckets(): void;
+  ipLimit?: number;
+}): { status: number; allow: boolean; cookie: string | null; ipHashes: string[] | null };
 export function deniedBody(): { error: string };
+export function unavailableBody(): { error: string };
 export function hasDeepBody(body: unknown): boolean;

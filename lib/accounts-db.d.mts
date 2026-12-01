@@ -5,3 +5,5 @@ export function consumeDbSignInLimit(input: { email: string; ip?: string | null;
 export function deleteAccount(userId: string | number, email: string): Promise<boolean>;
 export function clearNewsletterById(userId: string | number): Promise<boolean>;
 export function deleteExpiredAuthRows(): Promise<boolean>;
+export function readTasteEntries(ipHash: string | null | undefined): Promise<string[]>;
+export function writeTasteEntries(ipHash: string, hashes: string[]): Promise<boolean>;
