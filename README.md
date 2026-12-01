@@ -14,8 +14,9 @@ expenditures, and covered-position (revolving-door) records, and there are
 pages for organizations that appear in those records. **Election results are
 not part of the site.**
 
-The live site is [https://www.politidex.icu](https://www.politidex.icu).
-Search indexing is off (`noindex`) until a public launch is approved.
+Politidex is in development. A pre-launch site is available at
+[https://www.politidex.icu](https://www.politidex.icu), and search indexing is off
+(`noindex`) until a public launch is approved.
 
 ## Verification standard
 
