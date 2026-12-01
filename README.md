@@ -26,8 +26,9 @@ source and **fails** if a rendered fact is missing a verified source.
 
 AI may help find, organize, and draft plain-language restatements, but it
 never publishes on its own. A draft may only restate already-verified claims,
-a second automated pass rejects unsupported sentences, and a human editor
-approves every AI-drafted summary before it renders. See `PLAN.md` and `/methodology`.
+and a second automated pass rejects unsupported sentences. Automated checks
+gate every fact. Humans spot-check. They do not approve every AI-drafted
+summary before it renders. See `/methodology`.
 
 CI gates:
 
