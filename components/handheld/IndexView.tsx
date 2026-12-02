@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { committeeColor } from "@/lib/handheld.mjs";
+import { committeeColor, committeeFilterOptions, listedCommittees } from "@/lib/handheld.mjs";
 import Shell, { Controls, ControlsBar } from "./Shell";
 import HandheldBehavior from "./HandheldBehavior";
 import PortraitImage from "./PortraitImage";
@@ -21,7 +21,7 @@ export type IndexCard = {
 export default function IndexView({ cards }: { cards: IndexCard[] }) {
   const parties = [...new Set(cards.map((card) => card.party).filter((party): party is string => Boolean(party)))].sort();
   const states = [...new Set(cards.map((card) => card.state).filter((state): state is string => Boolean(state)))].sort();
-  const committees = [...new Set(cards.flatMap((card) => card.committees.map((item) => item.name)))].sort();
+  const committeeOptions = committeeFilterOptions(cards);
   return (
     <Shell page="index">
       <HandheldBehavior mode="index" total={cards.length} slugs={cards.map((card) => card.slug)} />
@@ -61,16 +61,17 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
             </div>
             <div className="filter-group">
               <label htmlFor="committee-filter">Committee</label>
-              <select id="committee-filter" defaultValue="">
-                <option value="">All committees</option>
-                {committees.map((name) => <option key={name} value={name}>{name}</option>)}
+              <select id="committee-filter" defaultValue="all">
+                {committeeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </div>
             <p className="result-count" id="result-count">Showing {cards.length} of {cards.length} entries</p>
           </form>
           {cards.length === 0 ? <p className="na">Member profiles are not in this checkout.</p> : (
             <div className="grid" id="grid">
-              {cards.map((card) => (
+              {cards.map((card) => {
+                const committees = listedCommittees(card.committees);
+                return (
                 <Link
                   key={card.slug}
                   className="card"
@@ -78,7 +79,7 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
                   data-party={card.party || ""}
                   data-chamber={card.chamber}
                   data-state={card.state || ""}
-                  data-committees={card.committees.map((item) => item.name).join("|")}
+                  data-committees={committees.map((item) => item.name).join("|")}
                   href={"/p/" + card.slug}
                 >
                   <div className="card-top">
@@ -86,13 +87,13 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
                     <span className="card-seen" hidden>Seen</span>
                     <span className="party-mark">{card.party || "Party not available"}</span>
                   </div>
-                  <PortraitImage src={card.portrait ? card.portrait.src : null} name={card.name} attribution={card.portrait ? card.portrait.attribution : null} initials={initials(card.name)} backdrop={committeeColor(card.committees[0]?.name || card.name).bg} />
+                  <PortraitImage src={card.portrait ? card.portrait.src : null} name={card.name} attribution={card.portrait ? card.portrait.attribution : null} initials={initials(card.name)} backdrop={committeeColor(committees[0]?.name || card.name).bg} />
                   <div className="card-body">
                     <h2>{card.name}</h2>
                     <p className="meta">{[card.office, card.region, card.party].filter(Boolean).join(" · ") || "Details not available"}</p>
-                    {card.committees.length ? (
+                    {committees.length ? (
                       <div className="badges">
-                        {card.committees.map((item) => {
+                        {committees.map((item) => {
                           const color = committeeColor(item.name);
                           return <span key={item.name} className="badge" style={{ background: color.bg, color: color.fg }} title={item.role && item.role !== "Member" ? item.name + " · " + item.role : item.name}>{item.name}</span>;
                         })}
@@ -100,7 +101,8 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
                     ) : <span className="na">Committee assignments not available</span>}
                   </div>
                 </Link>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
