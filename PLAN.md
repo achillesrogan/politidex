@@ -29,17 +29,13 @@ No summary, fact, connection, or edge may exist without verifiable proof from a 
 1. **Claim objects.** Every fact is a claim object with: stable ID, plain-language text, value, **source URL**,
    **retrieved-at time (UTC)**, the **exact supporting excerpt or field value**, and a machine `check` spec
    describing how to re-confirm it. (`ingest/build.py` → `data/build/site/claims.json`)
-2. **Automated verifier.** `ingest/verify.py` re-fetches every source live (not from the ingest cache) and checks
-   the cited value is really there — numbers exactly, names, vote positions, dates, list membership. Derived
-   metrics (missed votes, party-line rate, procedural/passage splits) are recomputed from a fresh download of
-   every roll call. Anything that fails **or cannot be checked** is marked `blocked` and never renders.
-3. **LLM drafts restate verified claims only.** Drafters receive only verified claim objects and must tag every
-   sentence `[claim:ID]`. A second deterministic pass (`ingest/summaries.py::sentence_check`) rejects any
-   sentence with no claim tag, an unverified claim, or a number, name, date, or quote that is not in the cited
-   claims, and flags loaded characterizations (e.g. "corrupt", "influence", "controlled") unless the cited record
-   itself contains them.
-4. **Nothing auto-publishes.** Everything that passes lands in `data/review-queue/` as `pending_review`.
-   Only items the editor moves to `approved` can render. Deploys require the maintainer's explicit approval.
+2. **Live re-fetch is not part of the build.** `ingest/verify.py` can re-fetch sources. It is not run by
+   `npm run build`. The build checks claims that are already stored.
+3. **LLM drafts are not given a second pass by the build.** A draft is meant only to restate stored claims.
+   `ingest/summaries.py` is not run by `npm run build`. There is no second automated pass in that build.
+4. **Automated checks gate publication.** A match that fails those checks is not published.
+   Humans spot-check. They do not approve every fact or every AI-drafted summary before it renders.
+   Deploys require the maintainer's explicit approval.
 5. **Public corrections log** at `/corrections` (`data/manual/corrections-log.json`), dated entries with source.
 6. **CI gates.** `npm run build` runs:
    - `ingest/test_match_validation.py` (prebuild): lobbying name/bill match rules and IE notice dedupe.
@@ -52,8 +48,8 @@ No summary, fact, connection, or edge may exist without verifiable proof from a 
      `.opsec-denylist` file or the `OPSEC_DENYLIST` environment variable.
    - Templates only render through `<Fact claim=…>`, which returns nothing for unverified claims.
 
-Known limits: the second pass catches unsupported names/numbers/quotes and loaded words, not every possible
-unsupported nuance in phrasing — which is why human review (step 4) is mandatory, not optional.
+Known limits: the build does not re-read the live filings and does not scan drafted sentences for unsupported
+phrasing. Humans spot-check. They do not approve every fact before it renders.
 
 ---
 
@@ -118,11 +114,10 @@ Never primary: unsourced social media, leaks, paywalled opposition research, scr
 ```
 official sources ──ingest──▶ raw snapshots (data/raw, gitignored)
                    build.py ─▶ claim objects (unverified)
-                  verify.py ─▶ verified | blocked   (live re-fetch of every source)
-             summaries.py   ─▶ draft (LLM or template) using ONLY verified claims, each sentence [claim:ID]
-                            ─▶ second pass sentence_check ─▶ rejected | pending_review
-                 editor     ─▶ approved  ─▶ next build renders it
-                 build CI   ─▶ check-claims (pre) + check-rendered (post) ─▶ fail on any unverified fact
+                  verify.py ─▶ optional live re-fetch; not run by npm run build
+             summaries.py   ─▶ optional draft; not run by npm run build
+                 build      ─▶ check-claims + check-rendered ─▶ fail on a missing or unverified fact
+                 humans     ─▶ spot-check only; they do not approve every fact
 ```
 LLM use is optional and narrow: short source summaries and *suggested* connections (which become claims only
 after a primary record is found and verified). Cost is controlled by drafting once per change, not per view.

@@ -23,7 +23,7 @@ export default function About() {
           <li>Contact details or addresses of private individuals, including individual campaign contributors. Federal law restricts the use of individual contributor information from FEC reports, and we only publish committee-level figures.</li>
         </ul>
         <h2>How AI is used</h2>
-        <p>AI helps us find, organize, and summarize records. It never publishes on its own. An AI-drafted sentence may only restate a claim that our verifier has already confirmed against its source, a second automated pass rejects anything unsupported, and a human editor approves every AI-drafted summary before it renders. See the <a href="/methodology">Verification Standard</a>.</p>
+        <p>AI helps us find, organize, and summarize records. It never publishes on its own. An AI-drafted sentence is meant only to restate a stored claim. The build does not re-fetch sources and does not run a second pass over those sentences. It checks that each referenced claim has its source fields, and that each rendered fact uses a verified claim. Automated checks gate every fact. Humans spot-check. They do not approve every AI-drafted summary. See the <a href="/methodology">Verification Standard</a>.</p>
         <h2>Open source and non-profit</h2>
         <p>Politidex is a public-good, open-source project, not a commercial product. The code is released under the GNU AGPL-3.0, and our original data compilations under CC BY 4.0 where the underlying source terms allow. Coverage starts with the federal government and will expand to state and local officials. <a className="link" href="https://github.com/achillesrogan/politidex" rel="noopener noreferrer">Source code on GitHub</a>.</p>
         <h2>Contact</h2>

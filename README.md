@@ -25,9 +25,12 @@ that can re-confirm it. The build re-checks each claim against its official
 source and **fails** if a rendered fact is missing a verified source.
 
 AI may help find, organize, and draft plain-language restatements, but it
-never publishes on its own. A draft may only restate already-verified claims,
-a second automated pass rejects unsupported sentences, and a human editor
-approves every AI-drafted summary before it renders. See `PLAN.md` and `/methodology`.
+never publishes on its own. A draft is meant only to restate stored claims.
+`npm run build` does not re-fetch sources and does not run a second pass over
+those sentences. It checks that each referenced claim has a source URL, a
+retrieval time, an excerpt, a check spec, and a status, and that each rendered
+fact uses a verified claim. Automated checks gate every fact. Humans
+spot-check. They do not approve every AI-drafted summary. See `/methodology`.
 
 CI gates:
 
@@ -91,11 +94,11 @@ python3 connections_fec.py  # official FEC bulk 24K + independent expenditures
 python3 connections_lda.py --crawl   # official LDA quarterly filings (resumable)
 python3 connections_lda.py --match
 python3 connections_build.py         # merge connection claims; does not wipe existing claims
-python3 verify.py           # live re-check of every claim (blocks failures)
+python3 verify.py           # optional live re-check; not part of npm run build
 python3 moneyflow.py fetch             # official FEC bulk files for the 2026 cycle (no API key)
 python3 moneyflow.py build             # pilot money-flow shards; fails if a shard does not reconcile
 python3 verify.py --stage connections
-python3 summaries.py        # optional drafts -> data/review-queue (pending_review)
+python3 summaries.py        # optional drafts; not part of npm run build
 cd ..
 npm run build               # prebuild runs match tests; build fails if any rendered fact lacks a verified claim
 ```

@@ -28,7 +28,7 @@ export default function Home() {
             </p>
           ) : (
             <p className="mt-4 flex flex-wrap items-center gap-3 font-sans text-sm text-[var(--color-muted)]">
-              <span>Profiles are being built and verified. They will appear here after review.</span>
+              <span>Profiles are being built and verified. They will appear here after the automated checks pass.</span>
               <Link href="/money-flow" className="inline-block border border-[var(--color-ink)] px-5 py-2 font-sans text-sm font-semibold text-[var(--color-ink)]">Reported money out</Link>
             </p>
           )}
@@ -38,8 +38,8 @@ export default function Home() {
           <h2 className="font-display text-2xl font-bold mt-1">Zero unsourced claims</h2>
           <ul className="prose-news mt-3">
             <li>Every claim carries a source link, a retrieval time, and the exact value it relies on.</li>
-            <li>An automated verifier re-checks each source. Anything it cannot confirm is not published.</li>
-            <li>AI may only restate verified records, and a human editor approves every AI-drafted summary before it renders.</li>
+            <li>The build checks stored claims and rendered pages. It does not re-fetch each source. A fact that fails those checks is not published.</li>
+            <li>AI may only restate stored claims. The build does not run a second pass over those sentences. Automated checks gate every fact. Humans spot-check.</li>
           </ul>
           <Link className="link" href="/methodology">The Verification Standard →</Link>
         </aside>
