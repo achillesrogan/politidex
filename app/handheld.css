@@ -186,6 +186,69 @@
 }
 .field-app .lcd-body { position: relative; z-index: 1; }
 
+.field-app .screens-plain {
+  display: block;
+  padding: 0 10px 8px;
+  position: relative;
+  z-index: 1;
+}
+.field-app .auth-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .65rem;
+  max-width: 28rem;
+  margin: .8rem 0;
+}
+.field-app .auth-form label:not(.auth-check) {
+  font-family: var(--font-micro);
+  font-size: .42rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.field-app .auth-form input[type="email"] {
+  width: 100%;
+  min-height: 44px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  background: #0e2326;
+  border: 1px solid #2c555c;
+  color: #d7eadc;
+  padding: .55rem .7rem;
+  border-radius: 4px;
+}
+.field-app .auth-check {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font-family: var(--font-sans);
+  font-size: .95rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--phosphor);
+}
+.field-app .auth-check input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: #7fd1b0;
+}
+.field-app .auth-form button {
+  min-height: 44px;
+  font-family: var(--font-sans);
+  font-size: .85rem;
+  background: #1f5a52;
+  border: 1px solid var(--mint);
+  color: #fff;
+  padding: .4rem .85rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.field-app .auth-form input:focus-visible,
+.field-app .auth-form button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
 .field-app .screens-index {
   display: grid;
   grid-template-columns: 150px 1fr;
