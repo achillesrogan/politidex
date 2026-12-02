@@ -8,6 +8,8 @@ import { ldaClaimDates, profileAsOf } from "@/lib/page-as-of.mjs";
 import { memberFirstYear } from "@/lib/career-record.mjs";
 import { profile, verified } from "@/lib/data";
 import { loadCatalog, teaserFor } from "@/lib/handheld.mjs";
+import { jsonLdScript, memberSeo } from "@/lib/seo.mjs";
+import { SITE } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -19,7 +21,30 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const entry = teaserFor(slug);
-  return { title: entry ? entry.name : "Profile", alternates: { canonical: "/p/" + slug } };
+  if (!entry) return { title: "Profile", robots: { index: false, follow: false } };
+  const region = entry.values.state
+    ? entry.values.state.value + (entry.values.district ? " " + entry.values.district.value : "")
+    : null;
+  const seo = memberSeo({
+    slug: entry.slug,
+    name: entry.name,
+    office: entry.values.office ? entry.values.office.value : null,
+    chamber: entry.chamber,
+    region,
+    party: entry.values.party ? entry.values.party.value : null,
+    terms: entry.values.terms && entry.values.terms.display ? entry.values.terms.display : null,
+    receipts: entry.values.receipts && entry.values.receipts.display ? entry.values.receipts.display : null,
+    committees: (entry.values.committees || []).map((item: { name: string }) => item.name),
+    image: entry.values.portrait ? entry.values.portrait.src : null,
+  }, SITE.url);
+  return {
+    title: seo.title,
+    description: seo.description,
+    robots: seo.robots,
+    alternates: seo.alternates,
+    openGraph: seo.openGraph,
+    twitter: seo.twitter,
+  };
 }
 
 function pageAsOf(pr: any) {
@@ -49,8 +74,21 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
   const at = (offset: number) => members[(index + offset + members.length) % members.length];
   const card = (row: (typeof members)[number]) => ({ slug: row.person.slug, numberLabel: row.numberLabel, name: row.person.name });
   const bioguide = entry.bioguide;
+  const seo = memberSeo({
+    slug: entry.slug,
+    name: entry.name,
+    office: entry.values.office ? entry.values.office.value : null,
+    chamber: entry.chamber,
+    region: entry.values.state ? entry.values.state.value : null,
+    party: entry.values.party ? entry.values.party.value : null,
+    terms: entry.values.terms && entry.values.terms.display ? entry.values.terms.display : null,
+    receipts: entry.values.receipts && entry.values.receipts.display ? entry.values.receipts.display : null,
+    committees: (entry.values.committees || []).map((item: { name: string }) => item.name),
+    image: entry.values.portrait ? entry.values.portrait.src : null,
+  }, SITE.url);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(seo.jsonLd) }} />
       <EntryView
         entry={{
           slug: entry.slug,

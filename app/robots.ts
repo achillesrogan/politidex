@@ -1,5 +1,12 @@
 import type { MetadataRoute } from "next";
-// Pre-launch: block all crawlers. Replace only after the maintainer approves a public launch.
+import { indexingAllowed, robotsRules } from "@/lib/seo.mjs";
+import { SITE } from "@/lib/site";
+
+// noindex stays on every page. robots.txt stays block-all until indexing is explicitly allowed.
 export default function robots(): MetadataRoute.Robots {
-  return { rules: [{ userAgent: "*", disallow: "/" }] };
+  if (!indexingAllowed(process.env)) return { rules: robotsRules(process.env) };
+  return {
+    rules: robotsRules(process.env),
+    sitemap: SITE.url.replace(/\/$/, "") + "/sitemap.xml",
+  };
 }
