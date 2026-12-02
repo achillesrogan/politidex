@@ -1,5 +1,5 @@
-const SHELL = "politidex-shell-v2";
-const VIEWED = "politidex-viewed-v2";
+const SHELL = "politidex-shell-v3";
+const VIEWED = "politidex-viewed-v3";
 const KEEP = new Set([SHELL, VIEWED]);
 
 function isPageNavigation(request) {
@@ -11,6 +11,7 @@ function isPageNavigation(request) {
   const url = new URL(request.url);
   if (url.searchParams.has("_rsc")) return false;
   if (url.pathname.startsWith("/api/")) return false;
+  if (url.pathname.startsWith("/api/entry/")) return false;
   return url.pathname === "/people" || url.pathname.startsWith("/p/");
 }
 
@@ -32,7 +33,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith("/api/") || url.pathname.includes("/deep")) return;
   if (!isPageNavigation(request)) return;
   event.respondWith((async () => {
     try {

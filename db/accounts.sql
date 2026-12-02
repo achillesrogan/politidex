@@ -25,6 +25,14 @@ CREATE TABLE IF NOT EXISTS sign_in_limits (
 CREATE INDEX IF NOT EXISTS sign_in_limits_lookup ON sign_in_limits (kind, subject_hash, requested_at);
 CREATE INDEX IF NOT EXISTS sign_in_limits_expiry ON sign_in_limits (requested_at);
 
+CREATE TABLE IF NOT EXISTS taste_views (
+  ip_hash TEXT NOT NULL,
+  entry_hash TEXT NOT NULL,
+  seen_at TIMESTAMPTZ NOT NULL,
+  PRIMARY KEY (ip_hash, entry_hash)
+);
+CREATE INDEX IF NOT EXISTS taste_views_expiry ON taste_views (seen_at);
+
 CREATE TABLE IF NOT EXISTS accounts (
   id SERIAL PRIMARY KEY,
   "userId" INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
