@@ -3,7 +3,7 @@
 import fs from "node:fs"; import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { moneyflowPublished, moneyflowSourceHost, moneyflowSourceReady, moneyflowSources } from "../lib/moneyflow-http.mjs";
-import { indexingAllowed, reviewRobots, reviewRobotsClosed } from "../lib/seo.mjs";
+import { indexingAllowed, jsonLdDeepLeak, reviewRobots, reviewRobotsClosed, reviewSitemap } from "../lib/seo.mjs";
 
 /** Career facts on profile HTML. A page with no bioguide id may omit the section; any fact it does render is still checked. */
 export function reviewCareerPages(pages, peopleBySlug) {
@@ -152,6 +152,9 @@ const career = reviewCareerPages(careerPages, peopleBySlug);
 errors.push(...career.errors);
 facts += career.facts;
 for (const page of careerPages) {
+  for (const marker of jsonLdDeepLeak(page.html)) {
+    errors.push(`${page.file}: deep marker in search metadata (${marker})`);
+  }
   for (const marker of profileDeepLeak(page.html)) {
     errors.push(`${page.file}: deep panel in profile HTML (${marker})`);
   }
@@ -168,15 +171,17 @@ for (const f of files) {
   }
 }
 const robotsBody = path.join(root, "server/app/robots.txt.body");
+const sitemapBody = path.join(root, "server/app/sitemap.xml.body");
 if (!fs.existsSync(robotsBody)) errors.push("robots.txt.body missing");
 else {
   const robotsText = fs.readFileSync(robotsBody, "utf8");
   errors.push(...(indexingAllowed(process.env) ? reviewRobots(robotsText) : reviewRobotsClosed(robotsText)));
 }
-const sitemapBody = path.join(root, "server/app/sitemap.xml.body");
-if (!indexingAllowed(process.env) && fs.existsSync(sitemapBody)) {
-  const xml = fs.readFileSync(sitemapBody, "utf8");
-  if (xml.includes("<loc>")) errors.push("sitemap lists pages while indexing is off");
+if (indexingAllowed(process.env)) {
+  if (!fs.existsSync(sitemapBody)) errors.push("sitemap.xml.body missing");
+  else errors.push(...reviewSitemap(fs.readFileSync(sitemapBody, "utf8")));
+} else if (fs.existsSync(sitemapBody) && fs.readFileSync(sitemapBody, "utf8").includes("<loc>")) {
+  errors.push("sitemap lists pages while indexing is off");
 }
 console.log(`check-rendered: ${html.length} HTML pages, ${facts} rendered facts checked, ${PRIVATE.length} private denylist terms`);
 if (errors.length) { console.error(errors.slice(0, 60).join("\n")); console.error(`check-rendered FAILED: ${errors.length} problems`); process.exit(1); }

@@ -3,8 +3,9 @@ import { getAuth } from "@/auth";
 import { verified } from "@/lib/data";
 import { entryDeep } from "@/lib/handheld.mjs";
 import { renderedSourceHref } from "@/lib/source-href.mjs";
-import { trustedRequestIp } from "@/lib/auth-account.mjs";
-import { readTasteEntries, writeTasteEntries } from "@/lib/accounts-db.mjs";
+import { trustedRequestIp } from "@/lib/request-ip.mjs";
+import { consumeDbBotLimit, readTasteEntries, writeTasteEntries } from "@/lib/accounts-db.mjs";
+import { BOT_DEEP_KIND, BOT_DEEP_LIMIT, BOT_DENIED, BOT_UNAVAILABLE, botLimitMode } from "@/lib/bot-limit.mjs";
 import { TASTE_COOKIE, TASTE_COOKIE_MAX_AGE_SECONDS, deepGateMode, deniedBody, gateResult, tasteIpHash, unavailableBody } from "@/lib/taste.mjs";
 
 export const runtime = "nodejs";
@@ -54,6 +55,25 @@ function deepJson(slug: string) {
 
 export async function GET(request: NextRequest, context: { params: Promise<{ slug: string }> }) {
   const { slug } = await context.params;
+  const limitMode = botLimitMode(process.env);
+  if (limitMode === "misconfigured") {
+    return NextResponse.json(BOT_UNAVAILABLE, { status: 503, headers: { "Cache-Control": "private, no-store" } });
+  }
+  if (limitMode === "db") {
+    const next = getAuth();
+    const session = next ? await next.auth() : null;
+    if (!session?.user?.email) {
+      const decision = await consumeDbBotLimit({
+        ip: await trustedRequestIp(request.headers),
+        kind: BOT_DEEP_KIND,
+        limit: BOT_DEEP_LIMIT,
+      });
+      if (!decision.ok) {
+        const status = decision.reason === "limit" ? 429 : 503;
+        return NextResponse.json(status === 429 ? BOT_DENIED : BOT_UNAVAILABLE, { status, headers: { "Cache-Control": "private, no-store" } });
+      }
+    }
+  }
   if (!entryDeep(slug)) return NextResponse.json({ error: "not found" }, { status: 404 });
   const mode = deepGateMode(process.env);
   if (mode === "misconfigured") {

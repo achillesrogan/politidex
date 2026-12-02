@@ -18,3 +18,5 @@ export function governmentBody(chamber: string | null | undefined): string | nul
 export function memberJsonLd(entry: any, canonical: string): Record<string, unknown>;
 export function memberSeo(entry: any, siteUrl: string): any;
 export function seoHasDeepMarker(value: unknown): boolean;
+export function jsonLdDeepLeak(html: string): string[];
+export function reviewSitemap(text: string): string[];

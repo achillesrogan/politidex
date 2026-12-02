@@ -17,6 +17,9 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS newsletter_opt_in BOOLEAN NOT NULL DE
 ALTER TABLE users ADD COLUMN IF NOT EXISTS newsletter_consent_at TIMESTAMPTZ;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS newsletter_consent_version TEXT;
 
+-- kind "ip" and "email" are the sign-in limit.
+-- kind "bot-deep" is the deep-record request limit. Those checks delete only that kind after 10 minutes.
+-- The people catalog limit stays in server memory and does not use this table.
 CREATE TABLE IF NOT EXISTS sign_in_limits (
   kind TEXT NOT NULL,
   subject_hash TEXT NOT NULL,
