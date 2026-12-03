@@ -24,7 +24,7 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
           <div className="screens-plain">
-            <div className="lcd lcd-doc" id="main">
+            <div className="lcd lcd-doc" id="main" tabIndex={-1}>
               <PageTrust />
               {children}
               <Footer />
