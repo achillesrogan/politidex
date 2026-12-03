@@ -27,12 +27,12 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
       <HandheldBehavior mode="index" total={cards.length} slugs={cards.map((card) => card.slug)} />
       <div className="screens-index">
         <div className="rail" role="group" aria-label="Device controls">
-          <Controls hint="Arrows move the cursor. A or Enter opens an entry." backHref="/" aLabel="Open" />
+          <Controls hint="Tap a card to open it. Filters narrow the list." backHref="/" aLabel="Open" />
         </div>
         <div className="lcd lcd-index" id="main">
           <p className="kicker">Catalog · {cards.length} entries</p>
           <h1 className="page-title">Public record catalog</h1>
-          <p className="lede">Each card is a current member of Congress or an executive officeholder. Type pills are current full-committee assignments, colored by committee area. Party is a text label only. Arrow keys move the cursor. A or Enter opens an entry.</p>
+          <p className="lede">Each card is a current member of Congress or an executive officeholder. Type pills are current full-committee assignments, colored by committee area. Party is a text label only. Tap a card to open an entry. Filters narrow the list.</p>
           <form className="filters" id="filters">
             <div className="filter-group">
               <label>Party</label>
@@ -107,7 +107,7 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
           )}
         </div>
       </div>
-      <ControlsBar hint="Arrows move the cursor. A or Enter opens an entry. B returns home." backHref="/" aLabel="Open" />
+      <ControlsBar hint="Tap a card to open it. Filters narrow the list." backHref="/" aLabel="Open" />
     </Shell>
   );
 }

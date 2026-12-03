@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Fact from "@/components/Fact";
 import { committeeColor, listedCommittees } from "@/lib/handheld.mjs";
-import Shell, { ControlsBar } from "./Shell";
+import Shell from "./Shell";
 import HandheldBehavior from "./HandheldBehavior";
 import PortraitImage from "./PortraitImage";
 import DeepRecord from "./DeepRecord";
@@ -87,10 +87,9 @@ export default function EntryView({
         </section>
         <DeepRecord slug={entry.slug} />
       </div>
-      <ControlsBar hint="Left and right change entry. Up and down change tab. B returns to the index. Compare is not part of this version." backHref="/people" aLabel="Compare" aDisabled />
       <nav className="pager" aria-label="Adjacent entries">
-        {entry.prev ? <Link href={"/p/" + entry.prev.slug}><div className="dir">Previous</div><strong>{entry.prev.numberLabel ? "No. " + entry.prev.numberLabel + " · " : ""}{entry.prev.name}</strong></Link> : <span />}
-        {entry.next ? <Link href={"/p/" + entry.next.slug} style={{ textAlign: "right" }}><div className="dir">Next</div><strong>{entry.next.numberLabel ? "No. " + entry.next.numberLabel + " · " : ""}{entry.next.name}</strong></Link> : <span />}
+        {entry.prev ? <Link className="console-btn" href={"/p/" + entry.prev.slug}>Previous<span>{entry.prev.numberLabel ? "No. " + entry.prev.numberLabel + " · " : ""}{entry.prev.name}</span></Link> : <span />}
+        {entry.next ? <Link className="console-btn" href={"/p/" + entry.next.slug}>Next<span>{entry.next.numberLabel ? "No. " + entry.next.numberLabel + " · " : ""}{entry.next.name}</span></Link> : <span />}
       </nav>
     </Shell>
   );
