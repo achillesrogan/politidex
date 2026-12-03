@@ -47,7 +47,7 @@ jobs:
           changed = report.get("changed") or []
           dead = report.get("dead_links") or []
           if not changed and not dead:
-              print("no findings; no issue opened")
+              print("no findings; no issue opened; claims_present", report.get("claims_present"))
               raise SystemExit(0)
           lines = [
               "Read-only re-check. No claim file was written and nothing was published.",

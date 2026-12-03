@@ -1,4 +1,6 @@
 """The weekly report reads claims and does not write them."""
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -46,6 +48,15 @@ class ReportTests(unittest.TestCase):
     def test_report_cannot_replace_claims(self):
         with self.assertRaises(RuntimeError):
             reverify_report.write_report({}, reverify_report.DEFAULT_CLAIMS)
+
+    def test_main_prints_when_the_snapshot_is_absent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "report.json"
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                code = reverify_report.main(["--claims", str(Path(tmp) / "missing.json"), "--out", str(out)])
+            self.assertEqual(code, 0)
+            self.assertIn("claims_present False", buf.getvalue())
 
     def test_default_checkout_has_no_snapshot(self):
         report = reverify_report.build_report(reverify_report.DEFAULT_CLAIMS, check_fn=lambda claim, votes: (_ for _ in ()).throw(AssertionError("should not fetch")))

@@ -142,7 +142,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     report = build_report(args.claims)
     write_report(report, args.out)
-    print("reverify report", args.out, "checked", report["checked"], "changed", len(report["changed"]), "dead", len(report["dead_links"]))
+    print("reverify report", args.out, "claims_present", report["claims_present"], "checked", report["checked"], "changed", len(report["changed"]), "dead", len(report["dead_links"]))
     return 0
 
 
