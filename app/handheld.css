@@ -834,7 +834,7 @@
   }
   .field-app[data-page="entry"] .lcd-portrait .caption { font-size: .64rem; margin-top: .2rem; }
   .field-app[data-page="entry"] .lcd-portrait .page-title { font-size: 2rem; margin-bottom: .15rem; }
-  .field-app[data-page="entry"] .tab-panel { padding: 10px 14px 12px; }
+.field-app[data-page="entry"] .tab-panel { padding: 10px 14px 12px; }
   .field-app[data-page="entry"] .tab-panel .hint { margin-bottom: .5rem; }
   .field-app[data-page="entry"] .fact { gap: .08rem .8rem; }
   .field-app[data-page="entry"] .controls-bottom {
@@ -894,3 +894,119 @@
 body:has(.field-app) { background: #0c1619; color: #d7eadc; }
 .field-app .record-preface { padding: 0 8px 8px; font-family: var(--font-sans); font-size: 13px; }
 .field-app .record-preface p, .field-app .record-preface a { color: var(--phosphor-dim) !important; font-family: var(--font-sans); }
+
+/* Document pages share the handheld shell. */
+  .field-app[data-page="doc"] {
+  --color-paper: #071112;
+  --color-paper-2: #0b1a1c;
+  --color-ink: #d7eadc;
+  --color-muted: #8aa396;
+  --color-rule: #1e3d40;
+  --color-record: #7fd1b0;
+  --color-analysis: #e6c56e;
+  --font-display: var(--font-pixel), "VT323", monospace;
+  --font-serif: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.field-app .doc-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .85rem;
+  padding: 0 18px 10px;
+  position: relative;
+  z-index: 1;
+  font-size: .92rem;
+}
+.field-app .doc-nav a { text-decoration: none; }
+.field-app .doc-nav a:hover { color: var(--amber); }
+.field-app .lcd-doc { padding: 16px 18px 8px; }
+.field-app[data-page="doc"] .font-display {
+  font-family: var(--font-pixel), "VT323", monospace;
+  font-style: normal;
+  font-weight: 400;
+}
+.field-app[data-page="doc"] h1 {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  line-height: 1.15;
+  margin: .15rem 0 .4rem;
+}
+.field-app[data-page="doc"] h2 { margin: 1.35rem 0 .55rem; font-size: 1.65rem; }
+.field-app[data-page="doc"] h3 { margin: 1rem 0 .4rem; font-size: 1.3rem; }
+.field-app[data-page="doc"] .prose-news p,
+.field-app[data-page="doc"] .prose-news li { color: var(--phosphor); }
+.field-app[data-page="doc"] .newspaper-card {
+  background: #0b1a1c;
+  border: 1px solid #1e3d40;
+  color: var(--phosphor);
+  box-shadow: none;
+}
+.field-app[data-page="doc"] .paper-crease::before { display: none; }
+.field-app[data-page="doc"] .masthead-shadow { text-shadow: none; }
+.field-app[data-page="doc"] [class*="bg-white"],
+.field-app[data-page="doc"] [class*="fdf6ec"] {
+  background: #102326;
+  color: var(--phosphor);
+}
+.field-app[data-page="doc"] a[class*="px-5"] {
+  background: #1f5a52;
+  color: #fff;
+  border: 1px solid var(--mint);
+  text-decoration: none;
+}
+.field-app[data-page="doc"] code {
+  font-family: ui-monospace, monospace;
+  font-size: .92em;
+  color: var(--amber);
+}
+.field-app[data-page="doc"] table { color: var(--phosphor); }
+.field-app[data-page="doc"] footer {
+  margin-top: 2rem;
+  border-top: 1px solid #1e3d40;
+  background: transparent;
+  color: var(--phosphor-dim);
+}
+.field-app .display-prefs {
+  font-family: var(--font-sans);
+  color: #b7d0cc;
+  font-size: .75rem;
+}
+.field-app .display-prefs button {
+  background: transparent;
+  border: 1px solid #2c555c;
+  color: #d7eadc;
+  min-height: 32px;
+  padding: .1rem .45rem;
+  cursor: pointer;
+}
+.field-app .display-prefs button[aria-pressed="true"] {
+  border-color: var(--mint);
+  color: var(--mint);
+  text-decoration: none;
+}
+.field-app .display-prefs button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.field-app .moneyflow-note,
+.field-app .moneyflow-filters input,
+.field-app .moneyflow-filters select,
+.field-app .moneyflow-start,
+.field-app .moneyflow-graph,
+.field-app .moneyflow-node,
+.field-app .moneyflow-node-btn,
+.field-app .moneyflow-record,
+.field-app .moneyflow-text-btn,
+.field-app .record-popover,
+.field-app .record-popover-bar,
+.field-app .record-popover-handle,
+.field-app .record-popover-close,
+.field-app .conn-card-btn {
+  background: #0e2326;
+  color: var(--phosphor);
+  border-color: #1e3d40;
+}
+.field-app .moneyflow a.link,
+.field-app .record-popover a.link,
+.field-app .moneyflow-kicker { color: var(--mint); }
+.field-app .moneyflow-key li,
+.field-app .moneyflow-start,
+.field-app .moneyflow-node-btn { color: var(--phosphor); }
+.field-app .moneyflow-bar { background: #1e3d40; }
+.field-app .moneyflow-filters input,
+.field-app .moneyflow-filters select { font-family: var(--font-sans); }
