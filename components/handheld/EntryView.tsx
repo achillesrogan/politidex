@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Fact from "@/components/Fact";
+import { missingFactLabel } from "@/lib/fact-gap.mjs";
 import { committeeColor, listedCommittees } from "@/lib/handheld.mjs";
 import Shell, { ControlsBar } from "./Shell";
 import HandheldBehavior from "./HandheldBehavior";
@@ -97,8 +98,8 @@ export default function EntryView({
 }
 
 function MeterValue({ fact, executive }: { fact: MeterFact | null; executive: boolean }) {
-  if (fact && fact.applicable === false) return <span className="na">Not applicable</span>;
-  if (!fact || !fact.display) return <span className="na">{executive ? "Not applicable" : "Not available"}</span>;
+  if (fact && fact.applicable === false) return <span className="na">{missingFactLabel(false)}</span>;
+  if (!fact || !fact.display) return <span className="na">{missingFactLabel(executive ? false : undefined)}</span>;
   if (fact.claim) return <Fact claim={fact.claim}>{fact.display}</Fact>;
   if (fact.source && fact.retrieved) return <span data-career-fact="" data-source={fact.source} data-retrieved={fact.retrieved}>{fact.display}</span>;
   return <span>{fact.display}</span>;
@@ -122,14 +123,14 @@ function PortraitCredit({ portrait }: { portrait: { src: string; attribution: st
 }
 
 function CitedFact({ fact, chip }: { fact: Cited | null; chip?: boolean }) {
-  if (!fact) return <span className="na">Not available</span>;
+  if (!fact) return <span className="na">{missingFactLabel(undefined)}</span>;
   const value = chip ? <span className="party-mark">{fact.value}</span> : fact.value;
   return <Fact claim={fact.claim}>{value}</Fact>;
 }
 
 function RegionFacts({ executive, state, district }: { executive: boolean; state: Cited | null; district: Cited | null }) {
   if (executive) return <span className="na">Not applicable</span>;
-  if (!state && !district) return <span className="na">Not available</span>;
+  if (!state && !district) return <span className="na">{missingFactLabel(undefined)}</span>;
   return (
     <>
       {state ? <Fact claim={state.claim}>{state.value}</Fact> : null}

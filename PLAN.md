@@ -46,7 +46,7 @@ No summary, fact, connection, or edge may exist without verifiable proof from a 
      if a key/secret pattern appears in client JS, or if banned strings appear (politidex.com,
      555 numbers, fake addresses) or a private denylist term loaded from the gitignored
      `.opsec-denylist` file or the `OPSEC_DENYLIST` environment variable.
-   - Templates only render through `<Fact claim=…>`, which returns nothing for unverified claims.
+   - Templates render a verified fact through `<Fact claim=…>`. An unverified claim shows “Not yet verified” and does not show the claim’s value.
 
 Known limits: the build does not re-read the live filings and does not scan drafted sentences for unsupported
 phrasing. Humans spot-check. They do not approve every fact before it renders.
