@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { hasHeadlineItems } from "@/lib/headlines.mjs";
 import { NAV, SITE } from "@/lib/site";
 export default function Footer() {
   return (
@@ -15,6 +16,7 @@ export default function Footer() {
             {NAV.map((n) => <li key={n.href}><Link className="hover:underline" href={n.href}>{n.label}</Link></li>)}
             <li><Link className="hover:underline" href="/privacy">Privacy</Link></li>
             <li><Link className="hover:underline" href="/terms">Terms</Link></li>
+            {hasHeadlineItems() ? <li><Link className="hover:underline" href="/rss/headlines.xml">Headlines</Link></li> : null}
             <li><Link className="hover:underline" href="/definitions">Definitions</Link></li>
           </ul>
         </div>

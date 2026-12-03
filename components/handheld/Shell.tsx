@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DisplayPrefs from "@/components/DisplayPrefs";
 import { CONTACTS } from "@/lib/handheld.mjs";
 
 export default function Shell({ page, preface, children }: { page: "index" | "entry"; preface?: React.ReactNode; children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export default function Shell({ page, preface, children }: { page: "index" | "en
           <div className="device-foot">
             <span className="grille" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i key={i} />)}</span>
             <span>Editorial: <a href={"mailto:" + CONTACTS.editor}>{CONTACTS.editor}</a> · Corrections: <a href={"mailto:" + CONTACTS.corrections}>{CONTACTS.corrections}</a></span>
+            <DisplayPrefs />
           </div>
         </div>
       </div>
