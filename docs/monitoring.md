@@ -2,7 +2,7 @@
 
 `GET /api/health` returns `{"status":"ok"}` and nothing else. It does not read the database, the environment, or a claim file. The response sets `X-Robots-Tag: noindex, nofollow` and `Cache-Control: no-store`. The same noindex header is already set for every path in `next.config.mjs`.
 
-This document does not create an account or turn a product on. David does the steps below.
+This document does not create an account or turn a product on. The maintainer does the steps below.
 
 ## Vercel logs
 
