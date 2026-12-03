@@ -48,8 +48,8 @@ CI gates:
   official repository URL (`https://github.com/achillesrogan/politidex`) is
   ignored by the denylist scan so it can appear in the footer and About page.
 
-Templates render facts only through `<Fact claim=…>`, which returns nothing
-for unverified claims.
+Templates render a verified fact through `<Fact claim=…>`. An unverified claim
+shows “Not yet verified” and does not show the claim’s value.
 
 ## Setup
 
