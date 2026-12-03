@@ -1010,3 +1010,21 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
 .field-app .moneyflow-bar { background: #1e3d40; }
 .field-app .moneyflow-filters input,
 .field-app .moneyflow-filters select { font-family: var(--font-sans); }
+
+.field-app a:focus-visible,
+.field-app button:focus-visible,
+.field-app input:focus-visible,
+.field-app select:focus-visible,
+.field-app summary:focus-visible {
+  outline: 3px solid #e6c56e;
+  outline-offset: 3px;
+}
+.field-app .doc-nav a,
+.field-app .display-prefs button,
+.field-app .cite {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
