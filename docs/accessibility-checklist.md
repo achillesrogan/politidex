@@ -1,6 +1,6 @@
 # Accessibility checklist
 
-Automated checks live in `tests/a11y.spec.ts`. Run them with `npm run test:a11y`. They are not part of `npm run build`. David still has to try the site on a phone with VoiceOver and with TalkBack. This file does not record that he has done so.
+Automated checks live in `tests/a11y.spec.ts`. Run them with `npm run test:a11y`. They are not part of `npm run build`. The maintainer still has to try the site on a phone with VoiceOver and with TalkBack. This file does not record that the maintainer has done so.
 
 ## Before the phone pass
 
