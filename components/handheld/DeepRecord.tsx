@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { missingFactLabel } from "@/lib/fact-gap.mjs";
+
 const SEGMENTS = 12;
 
 function segmentsFilled(value: number | null, max: number) {
@@ -97,7 +99,7 @@ export default function DeepRecord({ slug }: { slug: string }) {
               <li key={term.text} data-career-fact="" data-source={term.href} data-retrieved={term.retrieved}>{term.text}</li>
             ))}
           </ul>
-        ) : <p className="na">Career path not available</p>}
+        ) : <p className="na">{missingFactLabel(undefined)}</p>}
       </div>
       <div className="tab-panel" role="tabpanel" id="panel-posts" aria-labelledby="tab-posts" hidden>
         <h2>Posts</h2>
@@ -105,7 +107,7 @@ export default function DeepRecord({ slug }: { slug: string }) {
           <ul className="posts">
             {data.posts.map((item) => <li key={item.name}><Cited cite={item.cite}>{item.role || "Member"}, {item.name}</Cited></li>)}
           </ul>
-        ) : <p className="na">Posts not available</p>}
+        ) : <p className="na">{missingFactLabel(undefined)}</p>}
       </div>
       <div className="tab-panel" role="tabpanel" id="panel-bills" aria-labelledby="tab-bills" hidden>
         <h2>Recently listed sponsored bills, 119th Congress</h2>
@@ -155,7 +157,7 @@ function StatRow({ stat }: { stat: DeepPayload["stats"][number] }) {
     return (
       <div className="fact">
         <div className="fact-label">{stat.label}</div>
-        <div className="fact-value na">{stat.applicable === false ? "Not applicable" : "Not available"}</div>
+        <div className="fact-value na">{missingFactLabel(stat.applicable)}</div>
       </div>
     );
   }
