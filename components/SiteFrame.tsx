@@ -1,21 +1,42 @@
-import Nav from "@/components/Nav";
+import Link from "next/link";
 import Footer from "@/components/Footer";
 import PageTrust from "@/components/PageTrust";
 import DisplayPrefs from "@/components/DisplayPrefs";
+import { NAV, SITE } from "@/lib/site";
+import "../app/handheld.css";
 
 export default function SiteFrame({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <Nav />
-      <div className="border-b border-[var(--color-rule)] bg-[#fff8e1] text-center px-4 py-2 text-sm font-sans text-[#5c4400]">
+    <div className="field-app" data-page="doc">
+      <a className="skip" href="#main">Skip to content</a>
+      <div className="banner">
         <strong>In development.</strong> Politidex is an early, unlaunched build. Coverage is incomplete, and every fact shown links to its public source.
       </div>
-      <div className="border-b border-[var(--color-rule)] text-center px-4 py-2">
-        <PageTrust />
-        <DisplayPrefs />
+      <div className="stage">
+        <div className="device">
+          <div className="device-top">
+            <div className="leds" aria-hidden="true"><span className="led led-power" /><span className="led led-sync" /></div>
+            <Link className="brand" href="/">Politidex<span>Record reader</span></Link>
+          </div>
+          <nav className="doc-nav" aria-label="Main">
+            {NAV.map((item) => (
+              <Link key={item.href} href={item.href}>{item.label}</Link>
+            ))}
+          </nav>
+          <div className="screens-plain">
+            <div className="lcd lcd-doc" id="main">
+              <PageTrust />
+              {children}
+              <Footer />
+            </div>
+          </div>
+          <div className="device-foot">
+            <span className="grille" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i key={i} />)}</span>
+            <span>Editorial: <a href={"mailto:" + SITE.editorEmail}>{SITE.editorEmail}</a> · Corrections: <a href={"mailto:" + SITE.correctionsEmail}>{SITE.correctionsEmail}</a></span>
+            <DisplayPrefs />
+          </div>
+        </div>
       </div>
-      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-8">{children}</main>
-      <Footer />
-    </>
+    </div>
   );
 }
