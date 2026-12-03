@@ -1,4 +1,5 @@
 import { verified } from "@/lib/data";
+import { factAnchor } from "@/lib/fact-anchor.mjs";
 import { fmtDate } from "@/lib/dates";
 import { badgeForClaim } from "@/lib/entity-registry.mjs";
 import { renderedSourceHref } from "@/lib/source-href.mjs";
@@ -11,7 +12,7 @@ export default function Fact({ claim, children, as = "span", className }: { clai
   const Tag = as as any;
   const when = fmtDate(c.retrieved_at);
   return (
-    <Tag data-fact="" data-claim={c.id} className={className}>
+    <Tag id={factAnchor(c.id)} data-fact="" data-claim={c.id} className={className}>
       {children}
       <span className="fact-source">
         <a className="cite" href={href} rel="noopener noreferrer" title={`${c.source_name} — retrieved ${when} — “${c.excerpt}”`}>[source]</a>
