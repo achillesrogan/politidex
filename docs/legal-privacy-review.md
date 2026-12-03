@@ -1,6 +1,6 @@
 # Privacy and legal review brief
 
-This note is not legal advice. It is a description of what the code and the published pages do, plus questions for a lawyer. David commissions that review. Nothing here changes `/privacy`, `/terms`, `/methodology`, or `/about`. Those pages keep the wording he already approved.
+This note is not legal advice. It is a description of what the code and the published pages do, plus questions for a lawyer. The maintainer commissions that review. Nothing here changes `/privacy`, `/terms`, `/methodology`, or `/about`. Those pages keep the wording already published there.
 
 Contacts used by the site are `editor@politidex.icu` and `corrections@politidex.icu`.
 
@@ -8,7 +8,7 @@ Contacts used by the site are `editor@politidex.icu` and `corrections@politidex.
 
 `/people` is the public catalog of officeholders. A card shows a current member of Congress or an executive officeholder: name, office, chamber, state, district when the record has one, party as a text label, current full-committee assignments, and an official portrait when the stored source is a `.gov` image. It is not a donor list. With no data snapshot in the checkout, the page says member profiles are not in that checkout.
 
-`ingest/people_index.py` is a separate donor index. It is not a page on the site. It is written to publish a person only when itemized FEC rows that match on last name, first name, middle name, suffix, city, and state total at least $10,000.00. Name alone does not join two rows. A published record in that design would show name, city, and state. Street and ZIP are in a hidden-field list and are not stored for publication. The module states that the 2026 individual-contributions file was not downloaded for this checkpoint and that no real person is published from it. `data/people/review.json` is the scope note. The live site does not serve that index.
+`ingest/people_index.py` is a separate donor index. It is not a page on the site. It is written to publish a person only when itemized FEC rows that match on last name, first name, middle name, suffix, city, and state total at least $10,000.00. Name alone does not join two rows. A published record in that design would show name, city, state, employer, and occupation, and one row for each gift with its date, amount, committee id, and source. Street, ZIP, phone, and email are in a hidden-field list and are not stored for publication. The module states that the 2026 individual-contributions file was not downloaded for this checkpoint and that no real person is published from it. `data/people/review.json` is the scope note. The live site does not serve that index.
 
 ## What an account holds
 
@@ -24,6 +24,8 @@ The accounts database is described in `db/accounts.sql` and `lib/auth-account.mj
 The browser cookie `px_taste` is httpOnly, lasts 30 days, and holds short hashes of up to three entry slugs. It does not hold an email address or a raw IP address. `/privacy` says those hashes can be matched back to the public list of about 562 politicians.
 
 `px_display` is localStorage in the browser for text size and density. `/privacy` says it is not a cookie and is not sent to the server.
+
+`politidex.seen` is localStorage in the browser. It holds the slugs of entries opened on that device and a count of those slugs. It is not a cookie, it is not sent to the server, and it is not a score. The accounts database does not store it.
 
 There is no saved-member list and no seen-entry list in the accounts database.
 
@@ -70,7 +72,7 @@ These are questions, not conclusions.
 - Account data (email, session, newsletter choice) is separate from the public record. A lawyer should say which privacy law applies to that database, including deletion of `taste_views`, which account deletion does not remove.
 - `/privacy` and `/terms` are drafts in the sense that `/terms` says the words may change. A lawyer should say whether they are fit to leave up, and what to add. Do not treat this brief as that review.
 
-## Open questions for the lawyer David hires
+## Open questions for the lawyer the maintainer hires
 
 1. Does § 230 apply to pages Politidex writes from official records?
 2. Is the liability sentence on `/terms` the sentence the project should use?
