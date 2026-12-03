@@ -2,7 +2,7 @@
 
 Planning note only. It matches `main` at `07eddb110546d595eff86ad1ea745abc75a4e564` (PR #31 merged). It does not change pages, copy, flags, or `noindex`. Nothing here is a merge, a deploy, or an approval to build.
 
-David wants large buttons instead of “click this word” links, and a device look: casing, screen, LEDs, bezel. He then decided the site does **not** need an on-screen d-pad, A, B, Start, or Select. Phones already provide touch, swipe, native scroll, and back. This note is that touch-first plan.
+The maintainer wants large buttons instead of “click this word” links, and a device look: casing, screen, LEDs, bezel. The maintainer then decided the site does **not** need an on-screen d-pad, A, B, Start, or Select. Phones already provide touch, swipe, native scroll, and back. This note is that touch-first plan.
 
 ## This replaces the earlier key scheme
 
