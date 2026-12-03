@@ -53,7 +53,8 @@ for unverified claims.
 
 GitHub Actions runs a `checks` job on every pull request. The job uses Node.js 22 and Python 3.11. It runs
 `npm ci`, then `npm run build` (the node tests, the Next.js build, and
-`check-rendered`), then the OPSEC scan, then gitleaks. The OPSEC scan reads
+`check-rendered`), then the OPSEC scan, then gitleaks. CI has no data snapshot,
+so it builds about 20 pages. The OPSEC scan reads
 `.opsec-denylist`. If the `OPSEC_DENYLIST` repository secret is set, the job
 uses that comma-separated list and does not print it. Otherwise it uses
 `.opsec-denylist.example`.
