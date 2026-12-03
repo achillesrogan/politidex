@@ -122,7 +122,7 @@ $10,000.00. Rows are not joined on a name alone. The 2026 file is about 2.42 GB
 compressed, so this checkpoint does not download it and does not publish any
 real person. `data/people/review.json` is the scope note for that decision.
 
-`data/manual/` in this repository holds the public corrections log.
+The public corrections log is `data/corrections.json`.
 Editor-approved summaries live in `data/review-queue/` (gitignored) and
 render only when their status is `approved`.
 
