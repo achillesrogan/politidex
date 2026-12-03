@@ -22,8 +22,10 @@ Politidex is in development. A pre-launch site is available at
 
 No unverified claim reaches the site. Every rendered fact is a claim object
 with a source URL, a retrieval time, a supporting excerpt, and a machine check
-that can re-confirm it. The build re-checks each claim against its official
-source and **fails** if a rendered fact is missing a verified source.
+that can re-confirm it. The build checks that each referenced claim has a
+source URL, a retrieval time, an excerpt, a check spec, and a status, and it
+fails if a rendered fact lacks a verified source. It does not re-fetch the
+official source.
 
 AI may help find, organize, and draft plain-language restatements, but it
 never publishes on its own. A draft may only restate already-verified claims,
