@@ -20,7 +20,7 @@ export default function Shell({ page, preface, children }: { page: "index" | "en
           {children}
           <div className="device-foot">
             <span className="grille" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i key={i} />)}</span>
-            <span>Editorial: <a href={"mailto:" + CONTACTS.editor}>{CONTACTS.editor}</a> · Corrections: <a href={"mailto:" + CONTACTS.corrections}>{CONTACTS.corrections}</a></span>
+            <span>Editorial: <a href={"mailto:" + CONTACTS.editor}>{CONTACTS.editor}</a> · Corrections: <a href={"mailto:" + CONTACTS.corrections}>{CONTACTS.corrections}</a> · <Link href="/corrections">Corrections log</Link></span>
             <DisplayPrefs />
           </div>
         </div>

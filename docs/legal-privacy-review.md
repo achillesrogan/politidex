@@ -45,7 +45,7 @@ The accounts migration is a SQL file. This brief does not run it.
 
 ## Corrections
 
-`/corrections` renders `data/manual/corrections-log.json`. That file’s `entries` array is empty and `updated` is `2026-11-11`. The page says no corrections have been logged yet. A reader reports an error to `corrections@politidex.icu`. The page says a report is checked against the cited source.
+`/corrections` renders `data/corrections.json`. That file’s `entries` array is empty. The page says no corrections have been logged. A reader reports an error to `corrections@politidex.icu`. The page says a report is checked against the cited source.
 
 ## Source terms already stated on the site
 
