@@ -88,8 +88,8 @@ export default function EntryView({
         <DeepRecord slug={entry.slug} />
       </div>
       <nav className="pager" aria-label="Adjacent entries">
-        {entry.prev ? <Link href={"/p/" + entry.prev.slug}><div className="dir">Previous</div><strong>{entry.prev.numberLabel ? "No. " + entry.prev.numberLabel + " · " : ""}{entry.prev.name}</strong></Link> : <span />}
-        {entry.next ? <Link href={"/p/" + entry.next.slug} style={{ textAlign: "right" }}><div className="dir">Next</div><strong>{entry.next.numberLabel ? "No. " + entry.next.numberLabel + " · " : ""}{entry.next.name}</strong></Link> : <span />}
+        {entry.prev ? <Link className="console-btn" href={"/p/" + entry.prev.slug}>Previous<span>{entry.prev.numberLabel ? "No. " + entry.prev.numberLabel + " · " : ""}{entry.prev.name}</span></Link> : <span />}
+        {entry.next ? <Link className="console-btn" href={"/p/" + entry.next.slug}>Next<span>{entry.next.numberLabel ? "No. " + entry.next.numberLabel + " · " : ""}{entry.next.name}</span></Link> : <span />}
       </nav>
     </Shell>
   );
