@@ -22,14 +22,14 @@ export default function Home() {
           </div>
           {SITE.dataEnabled && s.people > 0 ? (
             <p className="mt-4 flex flex-wrap gap-3">
-              <Link href="/people" className="inline-block bg-[var(--color-ink)] text-white px-5 py-2 font-sans text-sm font-semibold">Browse {s.people.toLocaleString()} profiles</Link>
-              <Link href="/connections" className="inline-block border border-[var(--color-ink)] px-5 py-2 font-sans text-sm font-semibold">See record-based connections</Link>
-              <Link href="/money-flow" className="inline-block border border-[var(--color-ink)] px-5 py-2 font-sans text-sm font-semibold">Reported money out</Link>
+              <Link href="/people" className="console-btn">Browse {s.people.toLocaleString()} profiles</Link>
+              <Link href="/connections" className="console-btn">See record-based connections</Link>
+              <Link href="/money-flow" className="console-btn">Reported money out</Link>
             </p>
           ) : (
             <p className="mt-4 flex flex-wrap items-center gap-3 font-sans text-sm text-[var(--color-muted)]">
               <span>Profiles are being built and verified. They will appear here after the automated checks pass.</span>
-              <Link href="/money-flow" className="inline-block border border-[var(--color-ink)] px-5 py-2 font-sans text-sm font-semibold text-[var(--color-ink)]">Reported money out</Link>
+              <Link href="/money-flow" className="console-btn">Reported money out</Link>
             </p>
           )}
         </article>
@@ -41,7 +41,7 @@ export default function Home() {
             <li>The build checks stored claims and rendered pages. It does not re-fetch each source. A fact that fails those checks is not published.</li>
             <li>AI may only restate stored claims. The build does not run a second pass over those sentences. Automated checks gate every fact. Humans spot-check.</li>
           </ul>
-          <Link className="link" href="/methodology">The Verification Standard →</Link>
+          <Link className="console-btn" href="/methodology">The Verification Standard</Link>
         </aside>
       </section>
 
@@ -53,7 +53,7 @@ export default function Home() {
               <div className="tag text-[var(--color-muted)] mt-1">{k}</div>
             </div>
           ))}
-          <p className="col-span-2 md:col-span-4 text-sm text-[var(--color-muted)] font-sans">Counts from the current data snapshot (retrieved {s.retrieved || "—"}). See <Link className="link" href="/data-sources">data sources</Link>.</p>
+          <p className="col-span-2 md:col-span-4 text-sm text-[var(--color-muted)] font-sans">Counts from the current data snapshot (retrieved {s.retrieved || "—"}). See <Link className="console-btn" href="/data-sources">data sources</Link>.</p>
         </section>
       )}
 
@@ -62,7 +62,7 @@ export default function Home() {
           <div className="tag text-[var(--color-muted)]">Why</div>
           <h2 className="font-display text-2xl font-bold mt-1">The other edge of the sword</h2>
           <p className="prose-news mt-3">Artificial intelligence is a double-edged tool. It can concentrate power in the hands of those who control it — and it can also help ordinary people read thousands of public records quickly and see patterns that would otherwise take years of work. Politidex aims to be the public-interest edge: accountability backed by evidence anyone can check.</p>
-          <Link className="link" href="/about">About Politidex →</Link>
+          <Link className="console-btn" href="/about">About Politidex</Link>
         </article>
         <article className="newspaper-card p-6">
           <div className="tag text-[var(--color-muted)]">Coming next</div>

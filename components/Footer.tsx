@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { LegalRow } from "@/components/handheld/ActionBar";
 import { hasHeadlineItems } from "@/lib/headlines.mjs";
 import { NAV, SITE } from "@/lib/site";
 export default function Footer() {
   return (
     <footer className="mt-16 border-t-4 border-double border-[var(--color-ink)] bg-[var(--color-paper-2)]">
+      <LegalRow />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 grid gap-8 sm:grid-cols-3">
         <div>
           <div className="font-display text-2xl font-black masthead-shadow">POLITIDEX</div>
