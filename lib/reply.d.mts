@@ -16,6 +16,7 @@ export type ReplyStore = {
   countLimit(kind: string, hash: string, cutoffMs: number): Promise<number>;
   insertLimit(kind: string, hash: string, at: number): Promise<void>;
   insertSubmission(row: Record<string, unknown>): Promise<void>;
+  pruneUnconfirmed(nowMs: number): Promise<void>;
   deleteSubmission(id: string): Promise<void>;
   findByTokenHash(hash: string): Promise<{ id: string; verifyExpires: string } | null>;
   markVerified(id: string, at: string): Promise<boolean>;

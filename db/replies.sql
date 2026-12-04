@@ -1,5 +1,9 @@
 -- Right of reply. Not applied by npm run build or db:migrate.
--- Submitter fields stay in reply_submissions. The public log reads reply_public only.
+-- The email address and the statement stay only until a person reviews the row.
+-- Accept and reject blank email, email_hash, and statement on that row.
+-- reply_public keeps the date, page, what the record said, what it says now, and the source link.
+-- An unconfirmed row is deleted once verify_expires has passed (24 hours).
+-- The app runs that delete when it reads or confirms a submission.
 
 CREATE TABLE IF NOT EXISTS reply_limits (
   kind TEXT NOT NULL,
