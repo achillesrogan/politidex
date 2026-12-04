@@ -1010,7 +1010,22 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
 .field-app .moneyflow-bar { background: #1e3d40; }
 .field-app .moneyflow-filters input,
 .field-app .moneyflow-filters select { font-family: var(--font-sans); }
-.field-app .console-btn {
+
+.field-app .screens-index { grid-template-columns: 1fr; }
+.field-app .action-bar,
+.field-app .site-menu,
+.field-app .legal-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: 8px 18px 0;
+  position: relative;
+  z-index: 2;
+}
+.field-app .console-btn,
+.field-app .action-bar a,
+.field-app .site-menu a,
+.field-app .legal-row a {
   min-height: 44px;
   min-width: 44px;
   display: inline-flex;
@@ -1024,9 +1039,24 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
   color: #fff;
   text-decoration: none;
   font-family: var(--font-sans);
+  font-size: .95rem;
 }
-.field-app .console-btn:focus-visible { outline: 3px solid #e6c56e; outline-offset: 3px; }
-.field-app .console-btn:active { filter: brightness(.85); }
+.field-app .console-btn:focus-visible,
+.field-app .action-bar a:focus-visible,
+.field-app .site-menu a:focus-visible,
+.field-app .legal-row a:focus-visible {
+  outline: 3px solid #e6c56e;
+  outline-offset: 3px;
+}
+.field-app .console-btn:active,
+.field-app .action-bar a:active,
+.field-app .site-menu a:active,
+.field-app .legal-row a:active {
+  filter: brightness(.85);
+}
 @media (prefers-reduced-motion: reduce) {
-  .field-app .console-btn:active { filter: none; }
+  .field-app .console-btn:active,
+  .field-app .action-bar a:active,
+  .field-app .site-menu a:active,
+  .field-app .legal-row a:active { filter: none; }
 }

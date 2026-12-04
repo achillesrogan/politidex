@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { committeeColor, committeeFilterOptions, listedCommittees } from "@/lib/handheld.mjs";
-import Shell, { Controls, ControlsBar } from "./Shell";
+import Shell from "./Shell";
 import HandheldBehavior from "./HandheldBehavior";
 import PortraitImage from "./PortraitImage";
 
@@ -26,9 +26,6 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
     <Shell page="index">
       <HandheldBehavior mode="index" total={cards.length} slugs={cards.map((card) => card.slug)} />
       <div className="screens-index">
-        <div className="rail" role="group" aria-label="Device controls">
-          <Controls hint="Tap a card to open it. Filters narrow the list." backHref="/" aLabel="Open" />
-        </div>
         <div className="lcd lcd-index" id="main">
           <p className="kicker">Catalog · {cards.length} entries</p>
           <h1 className="page-title">Public record catalog</h1>
@@ -107,7 +104,6 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
           )}
         </div>
       </div>
-      <ControlsBar hint="Tap a card to open it. Filters narrow the list." backHref="/" aLabel="Open" />
     </Shell>
   );
 }
