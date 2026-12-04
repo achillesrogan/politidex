@@ -5,7 +5,7 @@ import ReplyForm from "@/components/ReplyForm";
 import { replyDb } from "@/lib/reply-db.mjs";
 import { replyFormReady, replyPublicReady } from "@/lib/reply.mjs";
 import { SITE } from "@/lib/site";
-import log from "@/data/manual/corrections-log.json";
+import log from "@/data/corrections.json";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Corrections" };
@@ -42,9 +42,9 @@ export default async function Corrections({ searchParams }: { searchParams: Prom
         <p>Politidex is maintained by a small volunteer team; we do not promise a fixed response time, but corrections take priority over new features.</p>
         <h2>Corrections log</h2>
       </div>
-      <ReplyForm ready={ready} siteKey={ready ? process.env.TURNSTILE_SITE_KEY : ""} notice={params.reply === "sent" || params.reply === "unavailable" ? params.reply : null} />
+<ReplyForm ready={ready} siteKey={ready ? process.env.TURNSTILE_SITE_KEY : ""} notice={params.reply === "sent" || params.reply === "unavailable" ? params.reply : null} />
       {shown.length === 0 ? (
-        <p className="newspaper-card p-5 text-[var(--color-muted)]">No corrections have been logged yet. Log last updated {log.updated}.</p>
+        <p className="newspaper-card p-5 text-[var(--color-muted)]">No corrections have been logged.</p>
       ) : (
         <ul className="grid gap-3">{shown.map((e, i) => (
           <li key={i} className="newspaper-card p-4"><strong>{e.date}</strong> — {e.page}: “{e.was}” → “{e.now}” (<a className="link" href={e.source}>source</a>)</li>
