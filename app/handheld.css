@@ -1031,6 +1031,7 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: .35rem;
   padding: .45rem .9rem;
   border: 1px solid var(--mint);
   border-radius: 8px;
