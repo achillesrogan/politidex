@@ -63,7 +63,7 @@ export default function DeepRecord({ slug }: { slug: string }) {
       <section className="lcd lcd-data" aria-labelledby="deep-signin">
         <h2 id="deep-signin">Sign in to continue</h2>
         <p className="hint">Three records can be opened before an account is needed. Sign in to open more. This is not a score.</p>
-        <p className="lede"><a href="/login">Sign in</a></p>
+        <p className="lede"><a className="console-btn" href="/login">Sign in</a></p>
       </section>
     );
   }
