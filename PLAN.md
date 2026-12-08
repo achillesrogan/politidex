@@ -36,7 +36,7 @@ No summary, fact, connection, or edge may exist without verifiable proof from a 
 4. **Automated checks gate publication.** A match that fails those checks is not published.
    Humans spot-check. They do not approve every fact or every AI-drafted summary before it renders.
    Deploys require the maintainer's explicit approval.
-5. **Public corrections log** at `/corrections` (`data/manual/corrections-log.json`), dated entries with source.
+5. **Public corrections log** at `/corrections` (`data/corrections.json`), dated entries with source.
 6. **CI gates.** `npm run build` runs:
    - `ingest/test_match_validation.py` (prebuild): lobbying name/bill match rules and IE notice dedupe.
    - `scripts/check-claims.mjs` (prebuild): every referenced claim exists and has source URL, retrieved-at,

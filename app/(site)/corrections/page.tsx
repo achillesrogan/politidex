@@ -1,7 +1,7 @@
 import PageHead from "@/components/PageHead";
 import PageTrust from "@/components/PageTrust";
 import { SITE } from "@/lib/site";
-import log from "@/data/manual/corrections-log.json";
+import log from "@/data/corrections.json";
 export const metadata = { title: "Corrections" };
 type Entry = { date: string; page: string; was: string; now: string; source: string };
 export default function Corrections() {
@@ -23,7 +23,7 @@ export default function Corrections() {
         <h2>Corrections log</h2>
       </div>
       {entries.length === 0 ? (
-        <p className="newspaper-card p-5 text-[var(--color-muted)]">No corrections have been logged yet. Log last updated {log.updated}.</p>
+        <p className="newspaper-card p-5 text-[var(--color-muted)]">No corrections have been logged.</p>
       ) : (
         <ul className="grid gap-3">{entries.map((e, i) => (
           <li key={i} className="newspaper-card p-4"><strong>{e.date}</strong> — {e.page}: “{e.was}” → “{e.now}” (<a className="link" href={e.source}>source</a>)</li>
