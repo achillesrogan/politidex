@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Fact from "@/components/Fact";
+import { fmtDate } from "@/lib/dates";
 import { committeeColor, listedCommittees } from "@/lib/handheld.mjs";
 import Shell from "./Shell";
 import HandheldBehavior from "./HandheldBehavior";
@@ -99,7 +100,7 @@ function MeterValue({ fact, executive }: { fact: MeterFact | null; executive: bo
   if (fact && fact.applicable === false) return <span className="na">Not applicable</span>;
   if (!fact || !fact.display) return <span className="na">{executive ? "Not applicable" : "Not available"}</span>;
   if (fact.claim) return <Fact claim={fact.claim}>{fact.display}</Fact>;
-  if (fact.source && fact.retrieved) return <span data-career-fact="" data-source={fact.source} data-retrieved={fact.retrieved}>{fact.display}</span>;
+  if (fact.source && fact.retrieved) return <span data-career-fact="" data-source={fact.source} data-retrieved={fact.retrieved}>{fact.display} <a className="cite" href={fact.source} rel="noopener noreferrer">source</a> <span className="cite">retrieved {fmtDate(fact.retrieved)}</span></span>;
   return <span>{fact.display}</span>;
 }
 
@@ -115,7 +116,7 @@ function isCongressSource(url: string) {
 function PortraitCredit({ portrait }: { portrait: { src: string; attribution: string; retrieved: string | null; sourceUrl?: string | null } }) {
   // Only congress.gov depiction credits go through the career-fact checker (congress.gov / fec.gov / lda.gov).
   if (portrait.retrieved && isCongressSource(portrait.src)) {
-    return <span data-career-fact="" data-source={portrait.src} data-retrieved={portrait.retrieved}>{portrait.attribution}</span>;
+    return <span data-career-fact="" data-source={portrait.src} data-retrieved={portrait.retrieved}>{portrait.attribution} <a className="cite" href={portrait.src} rel="noopener noreferrer">source</a> <span className="cite">retrieved {fmtDate(portrait.retrieved)}</span></span>;
   }
   return <>{portrait.attribution}</>;
 }
