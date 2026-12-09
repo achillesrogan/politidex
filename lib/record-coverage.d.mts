@@ -13,4 +13,4 @@ export function recordCoverage(
     statements?: { claim?: string }[] | null;
   } | null | undefined,
   claims: Record<string, { status?: string; source_url?: string; retrieved_at?: string; excerpt?: string }> | null | undefined,
-): { id: string; label: string; status: string }[];
+): { id: string; label: string; status: string }[] | null;
