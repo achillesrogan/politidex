@@ -6,13 +6,14 @@
   "scripts": {
     "dev": "next dev",
     "check:claims": "node scripts/check-claims.mjs",
-    "prebuild": "node scripts/unpack-data.mjs && python3 ingest/test_match_validation.py && python3 ingest/test_moneyflow.py && python3 ingest/moneyflow_verify.py --check && python3 ingest/test_people_index.py && python3 ingest/test_career.py && node --test lib/moneyflow-ui.test.mjs lib/moneyflow-gate.test.mjs lib/record-popover.test.mjs lib/source-href.test.mjs lib/party-mirror.test.mjs lib/reading-terms.test.mjs lib/proposed-records.test.mjs lib/page-as-of.test.mjs lib/entity-registry.test.mjs lib/career-coverage.test.mjs lib/career-rendered.test.mjs lib/source-coverage.test.mjs lib/handheld.test.mjs lib/auth-account.test.mjs lib/taste.test.mjs lib/seo.test.mjs lib/bot-limit.test.mjs lib/terms-copy.test.mjs lib/display.test.mjs scripts/check-links.test.mjs scripts/check-upload.test.mjs && node scripts/check-claims.mjs",
+    "prebuild": "node scripts/unpack-data.mjs && python3 ingest/test_match_validation.py && python3 ingest/test_moneyflow.py && python3 ingest/moneyflow_verify.py --check && python3 ingest/test_people_index.py && python3 ingest/test_career.py && node --test lib/moneyflow-ui.test.mjs lib/moneyflow-gate.test.mjs lib/record-popover.test.mjs lib/source-href.test.mjs lib/party-mirror.test.mjs lib/reading-terms.test.mjs lib/proposed-records.test.mjs lib/page-as-of.test.mjs lib/entity-registry.test.mjs lib/career-coverage.test.mjs lib/career-rendered.test.mjs lib/source-coverage.test.mjs lib/handheld.test.mjs lib/auth-account.test.mjs lib/taste.test.mjs lib/seo.test.mjs lib/bot-limit.test.mjs lib/terms-copy.test.mjs lib/display.test.mjs lib/health.test.mjs lib/corrections.test.mjs lib/device-menu.test.mjs lib/device-nav.test.mjs lib/device-buttons.test.mjs lib/fact-source.test.mjs lib/fact-gap.test.mjs lib/fact-anchor.test.mjs lib/money-reading.test.mjs lib/compare.test.mjs lib/follows.test.mjs lib/record-coverage.test.mjs lib/reply.test.mjs scripts/check-links.test.mjs scripts/check-upload.test.mjs && node scripts/check-claims.mjs",
     "build": "next build && node scripts/check-rendered.mjs",
     "start": "next start",
     "check:rendered": "node scripts/check-rendered.mjs",
     "check:purposes": "python3 ingest/moneyflow_purposes.py",
     "check:links": "node scripts/check-links.mjs",
-    "test:smoke": "playwright test",
+    "test:a11y": "playwright test tests/a11y.spec.ts",
+    "test:smoke": "playwright test tests/smoke.spec.ts",
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:cleanup-tokens": "node scripts/cleanup-auth-tokens.mjs"
   },
@@ -27,6 +28,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.11.0",
     "@playwright/test": "^1.57.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.6",

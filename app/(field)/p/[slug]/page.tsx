@@ -6,7 +6,8 @@ import { sourceCoverageFor } from "@/lib/source-coverage.mjs";
 import { committeeSite } from "@/lib/committees";
 import { ldaClaimDates, profileAsOf } from "@/lib/page-as-of.mjs";
 import { memberFirstYear } from "@/lib/career-record.mjs";
-import { profile, verified } from "@/lib/data";
+import { claims, claimsSnapshotPresent, profile, verified } from "@/lib/data";
+import { recordCoverage, recordCoverageEnabled } from "@/lib/record-coverage.mjs";
 import { loadCatalog, teaserFor } from "@/lib/handheld.mjs";
 import { jsonLdScript, memberSeo } from "@/lib/seo.mjs";
 import { SITE } from "@/lib/site";
@@ -115,6 +116,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
           next: members.length > 1 ? card(at(1)) : null,
           total: members.length,
         }}
+        coverage={recordCoverageEnabled(process.env) ? recordCoverage(pr, claimsSnapshotPresent() ? claims() : null) : null}
         slugs={members.map((row) => row.person.slug)}
         preface={
           <>

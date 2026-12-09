@@ -4,6 +4,7 @@ ingest/__pycache__/
 screenshots/
 *.map
 .env*
+!.env.example
 data/build/claims-verified-checkpoint.json
 data/build/fec-pac-partial.json
 data/build/votes-*.json
