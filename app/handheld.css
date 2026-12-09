@@ -1077,3 +1077,21 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
   .field-app .site-menu a:active,
   .field-app .legal-row a:active { filter: none; }
 }
+.field-app .coverage-meter { margin-top: .8rem; }
+.field-app .coverage-meter h2 { font-family: var(--font-sans); font-size: 1rem; margin: 0 0 .35rem; }
+.field-app .coverage-row {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .4rem .7rem;
+  margin: .35rem 0;
+  border: 1px solid var(--mint);
+  border-radius: 8px;
+  background: #1f5a52;
+  color: #fff;
+  font-family: var(--font-sans);
+  list-style: none;
+}
+.field-app .coverage-meter ul { margin: 0; padding: 0; }

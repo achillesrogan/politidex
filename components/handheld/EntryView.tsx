@@ -7,6 +7,7 @@ import Shell from "./Shell";
 import HandheldBehavior from "./HandheldBehavior";
 import PortraitImage from "./PortraitImage";
 import DeepRecord from "./DeepRecord";
+import RecordCoverage from "./RecordCoverage";
 
 type Cited = { value: string; claim: string };
 type MeterFact = { display: string | null; applicable?: boolean; claim?: string | null; source?: string | null; retrieved?: string | null };
@@ -15,7 +16,9 @@ export default function EntryView({
   entry,
   slugs,
   preface,
+  coverage,
 }: {
+  coverage?: { id: string; label: string; status: string }[] | null;
   preface?: React.ReactNode;
   entry: {
     slug: string;
@@ -84,6 +87,7 @@ export default function EntryView({
               ) : <span className="na">{executive ? "Not applicable" : "Committee assignments not available"}</span>}
               <p className="meta">Terms served: <MeterValue fact={entry.terms} executive={executive} /></p>
               <p className="meta">Current-cycle receipts: <MeterValue fact={entry.receipts} executive={false} /></p>
+              {coverage && coverage.length ? <RecordCoverage sections={coverage} /> : null}
             </div>
           </div>
         </section>
