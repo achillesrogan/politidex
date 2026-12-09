@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import HowToRead from "@/components/HowToRead";
+import MoneyReading from "@/components/MoneyReading";
 import PageHead from "@/components/PageHead";
 import PageTrust from "@/components/PageTrust";
 import MoneyFlowExplorer from "@/components/moneyflow/MoneyFlowExplorer";
@@ -37,6 +38,7 @@ export default function MoneyFlowPage() {
         A repeated FEC transaction ID (SUB_ID) counts once. Zero-dollar rows are excluded. Type 42 recount-account disbursements are included. Negative rows are netted.
       </p>
       <HowToRead />
+      <MoneyReading />
       {ready ? <MoneyFlowExplorer note={words.fungibility_note} cycle={ready.cycle} /> : null}
     </div>
   );

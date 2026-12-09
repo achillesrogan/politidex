@@ -48,8 +48,8 @@ CI gates:
   official repository URL (`https://github.com/achillesrogan/politidex`) is
   ignored by the denylist scan so it can appear in the footer and About page.
 
-Templates render facts only through `<Fact claim=…>`, which returns nothing
-for unverified claims.
+Templates render a verified fact through `<Fact claim=…>`. An unverified claim
+shows “Not yet verified” and does not show the claim’s value.
 
 GitHub Actions runs a `checks` job on every pull request. The job uses Node.js 22 and Python 3.11. It runs
 `npm ci`, then `npm run build` (the node tests, the Next.js build, and
