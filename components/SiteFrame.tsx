@@ -20,7 +20,7 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
             <Link className="brand" href="/">Politidex<span>Record reader</span></Link>
           </div>
           <div className="screens-plain">
-            <div className="lcd lcd-doc" id="main">
+            <div className="lcd lcd-doc" id="main" tabIndex={-1}>
               <PageTrust />
               {children}
               <Footer />
