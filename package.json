@@ -12,7 +12,8 @@
     "check:rendered": "node scripts/check-rendered.mjs",
     "check:purposes": "python3 ingest/moneyflow_purposes.py",
     "check:links": "node scripts/check-links.mjs",
-    "test:a11y": "playwright test",
+    "test:a11y": "playwright test tests/a11y.spec.ts",
+    "test:smoke": "playwright test tests/smoke.spec.ts",
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:cleanup-tokens": "node scripts/cleanup-auth-tokens.mjs"
   },
