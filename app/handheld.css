@@ -1095,3 +1095,32 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
   list-style: none;
 }
 .field-app .coverage-meter ul { margin: 0; padding: 0; }
+.field-app .reply-form,
+.field-app .reply-queue { display: grid; gap: .55rem; margin: .8rem 0; }
+.field-app .reply-form fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.field-app .reply-form input,
+.field-app .reply-form textarea,
+.field-app .reply-queue textarea,
+.field-app .reply-btn {
+  min-height: 44px;
+  min-width: 44px;
+  font-family: var(--font-sans);
+}
+.field-app .reply-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .45rem .9rem;
+  border: 1px solid var(--mint);
+  border-radius: 8px;
+  background: #1f5a52;
+  color: #fff;
+}
+.field-app .reply-btn:focus-visible,
+.field-app .reply-form input:focus-visible,
+.field-app .reply-form textarea:focus-visible,
+.field-app .reply-queue textarea:focus-visible { outline: 3px solid #e6c56e; outline-offset: 3px; }
+.field-app .reply-btn:active { filter: brightness(.85); }
+@media (prefers-reduced-motion: reduce) {
+  .field-app .reply-btn:active { filter: none; }
+}
