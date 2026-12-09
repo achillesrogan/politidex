@@ -16,9 +16,11 @@ export default defineConfig({
   testDir: "tests",
   fullyParallel: false,
   retries: 0,
+  reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: "http://127.0.0.1:4173",
     viewport: { width: 1280, height: 720 },
+    trace: "retain-on-failure",
   },
   webServer: {
     command: `${closedFlags} npm run build && ${closedFlags} npx next start -p 4173`,
