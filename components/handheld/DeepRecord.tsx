@@ -5,6 +5,8 @@ import { fmtDate } from "@/lib/dates";
 
 import { missingFactLabel } from "@/lib/fact-gap.mjs";
 
+import { MONEY_READING } from "@/lib/money-reading.mjs";
+
 const SEGMENTS = 12;
 
 function segmentsFilled(value: number | null, max: number) {
@@ -88,6 +90,7 @@ export default function DeepRecord({ slug }: { slug: string }) {
       <div className="tab-panel" role="tabpanel" id="panel-record" aria-labelledby="tab-record">
         <h2>Recorded figures</h2>
         <p className="hint">Raw counts and dollar amounts. Not scores, ratings, or ranks.</p>
+        {MONEY_READING.map((line) => <p className="hint" key={line}>{line}</p>)}
         <div className="facts">
           {data.stats.map((stat) => <StatRow key={stat.label} stat={stat} />)}
         </div>
