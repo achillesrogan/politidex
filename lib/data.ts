@@ -14,6 +14,9 @@ export function claims(): Record<string, Claim> {
   if (!_claims) _claims = readJSON<{ claims: Record<string, Claim> }>("claims.json", { claims: {} }).claims;
   return _claims;
 }
+export function claimsSnapshotPresent(): boolean {
+  return fs.existsSync(path.join(DIR, "claims.json"));
+}
 /** Returns the claim only if it passed automated verification. Unverified or blocked claims never render. */
 export function verified(id?: string | null): Claim | null {
   if (!id) return null;
