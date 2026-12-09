@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { fmtDate } from "@/lib/dates";
+
+import { missingFactLabel } from "@/lib/fact-gap.mjs";
+
+import { MONEY_READING } from "@/lib/money-reading.mjs";
 
 const SEGMENTS = 12;
 
@@ -62,7 +67,7 @@ export default function DeepRecord({ slug }: { slug: string }) {
       <section className="lcd lcd-data" aria-labelledby="deep-signin">
         <h2 id="deep-signin">Sign in to continue</h2>
         <p className="hint">Three records can be opened before an account is needed. Sign in to open more. This is not a score.</p>
-        <p className="lede"><a href="/login">Sign in</a></p>
+        <p className="lede"><a className="console-btn" href="/login">Sign in</a></p>
       </section>
     );
   }
@@ -85,6 +90,7 @@ export default function DeepRecord({ slug }: { slug: string }) {
       <div className="tab-panel" role="tabpanel" id="panel-record" aria-labelledby="tab-record">
         <h2>Recorded figures</h2>
         <p className="hint">Raw counts and dollar amounts. Not scores, ratings, or ranks.</p>
+        {MONEY_READING.map((line) => <p className="hint" key={line}>{line}</p>)}
         <div className="facts">
           {data.stats.map((stat) => <StatRow key={stat.label} stat={stat} />)}
         </div>
@@ -94,10 +100,10 @@ export default function DeepRecord({ slug }: { slug: string }) {
         {data.career && data.career.terms.length ? (
           <ul className="posts">
             {data.career.terms.map((term) => (
-              <li key={term.text} data-career-fact="" data-source={term.href} data-retrieved={term.retrieved}>{term.text}</li>
+              <li key={term.text} data-career-fact="" data-source={term.href} data-retrieved={term.retrieved}>{term.text} <a className="cite" href={term.href} rel="noopener noreferrer">source</a> <span className="cite">retrieved {fmtDate(term.retrieved)}</span></li>
             ))}
           </ul>
-        ) : <p className="na">Career path not available</p>}
+        ) : <p className="na">{missingFactLabel(undefined)}</p>}
       </div>
       <div className="tab-panel" role="tabpanel" id="panel-posts" aria-labelledby="tab-posts" hidden>
         <h2>Posts</h2>
@@ -105,7 +111,7 @@ export default function DeepRecord({ slug }: { slug: string }) {
           <ul className="posts">
             {data.posts.map((item) => <li key={item.name}><Cited cite={item.cite}>{item.role || "Member"}, {item.name}</Cited></li>)}
           </ul>
-        ) : <p className="na">Posts not available</p>}
+        ) : <p className="na">{missingFactLabel(undefined)}</p>}
       </div>
       <div className="tab-panel" role="tabpanel" id="panel-bills" aria-labelledby="tab-bills" hidden>
         <h2>Recently listed sponsored bills, 119th Congress</h2>
@@ -134,7 +140,7 @@ export default function DeepRecord({ slug }: { slug: string }) {
       </div>
       <div className="tab-panel" role="tabpanel" id="panel-note" aria-labelledby="tab-note" hidden>
         <h2>From the official record</h2>
-        <p>{data.note && data.note.source && data.note.retrieved ? <span data-career-fact="" data-source={data.note.source} data-retrieved={data.note.retrieved}>{data.note.text}</span> : data.note ? data.note.text : "A term restatement is not available."}</p>
+        <p>{data.note && data.note.source && data.note.retrieved ? <span data-career-fact="" data-source={data.note.source} data-retrieved={data.note.retrieved}>{data.note.text} <a className="cite" href={data.note.source} rel="noopener noreferrer">source</a> <span className="cite">retrieved {fmtDate(data.note.retrieved)}</span></span> : data.note ? data.note.text : "A term restatement is not available."}</p>
       </div>
     </section>
   );
@@ -145,7 +151,8 @@ function Cited({ cite, children }: { cite: Cite; children: React.ReactNode }) {
   return (
     <span>
       {children}{" "}
-      <a className="cite" href={cite.source} rel="noopener noreferrer">{cite.sourceName || "Source"}</a>
+      <a className="cite" href={cite.source} rel="noopener noreferrer">{cite.sourceName || "source"}</a>
+      {cite.retrieved ? <span className="cite"> retrieved {fmtDate(cite.retrieved)}</span> : null}
     </span>
   );
 }
@@ -155,13 +162,13 @@ function StatRow({ stat }: { stat: DeepPayload["stats"][number] }) {
     return (
       <div className="fact">
         <div className="fact-label">{stat.label}</div>
-        <div className="fact-value na">{stat.applicable === false ? "Not applicable" : "Not available"}</div>
+        <div className="fact-value na">{missingFactLabel(stat.applicable)}</div>
       </div>
     );
   }
   const on = segmentsFilled(stat.raw, stat.max);
   const value = stat.source && stat.retrieved
-    ? <span data-career-fact="" data-source={stat.source} data-retrieved={stat.retrieved}>{stat.display}</span>
+    ? <span data-career-fact="" data-source={stat.source} data-retrieved={stat.retrieved}>{stat.display} <a className="cite" href={stat.source} rel="noopener noreferrer">source</a> <span className="cite">retrieved {fmtDate(stat.retrieved)}</span></span>
     : <span>{stat.display}</span>;
   return (
     <div className="fact">
