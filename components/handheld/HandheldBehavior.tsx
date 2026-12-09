@@ -85,80 +85,19 @@ export default function HandheldBehavior({
       });
     };
 
-    let cursor = 0;
     const cards = () => [...document.querySelectorAll<HTMLElement>("#grid .card:not([hidden])")];
-    const paintCursor = (scroll: boolean) => {
-      const list = cards();
-      list.forEach((el, i) => el.classList.toggle("is-cursor", i === cursor));
-      if (scroll && list[cursor]) list[cursor].scrollIntoView({ block: "nearest" });
-    };
-    const columns = () => {
-      const grid = document.getElementById("grid");
-      if (!grid) return 1;
-      return getComputedStyle(grid).gridTemplateColumns.split(" ").length || 1;
-    };
-
-    const go = (href?: string) => { if (href) window.location.href = href; };
-    const acts: Record<string, () => void> = {
-      open: () => go(cards()[cursor]?.getAttribute("href") || undefined),
-      prev: () => {
-        if (mode === "entry") go(prevHref);
-        else { cursor = Math.max(0, cursor - 1); paintCursor(true); }
-      },
-      next: () => {
-        if (mode === "entry") go(nextHref);
-        else { cursor = Math.min(cards().length - 1, cursor + 1); paintCursor(true); }
-      },
-      "tab-prev": () => {
-        if (mode === "entry") setTab(tab - 1);
-        else { cursor = Math.max(0, cursor - columns()); paintCursor(true); }
-      },
-      "tab-next": () => {
-        if (mode === "entry") setTab(tab + 1);
-        else { cursor = Math.min(cards().length - 1, cursor + columns()); paintCursor(true); }
-      },
-      back: () => { window.location.href = mode === "entry" ? "/people" : "/"; },
-    };
-
-    const onClick = (event: Event) => {
-      const target = (event.target as HTMLElement | null)?.closest<HTMLElement>("[data-act]");
-      if (!target || target.tagName === "A") return;
-      const fn = acts[target.dataset.act || ""];
-      if (fn) fn();
-    };
-    document.addEventListener("click", onClick);
 
     const onKey = (event: KeyboardEvent) => {
       const el = event.target as HTMLElement | null;
       const tag = el?.tagName;
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || el?.isContentEditable) return;
-      if (el?.closest(".tablist")) {
-        if (event.key === "ArrowRight" || event.key === "ArrowDown") { event.preventDefault(); setTab(tab + 1, true); }
-        else if (event.key === "ArrowLeft" || event.key === "ArrowUp") { event.preventDefault(); setTab(tab - 1, true); }
-        else if (event.key === "Home") { event.preventDefault(); setTab(0, true); }
-        else if (event.key === "End") { event.preventDefault(); setTab(TABS.length - 1, true); }
-        return;
-      }
-      if (event.key === "ArrowLeft") { event.preventDefault(); acts.prev(); }
-      else if (event.key === "ArrowRight") { event.preventDefault(); acts.next(); }
-      else if (event.key === "ArrowUp") { event.preventDefault(); acts["tab-prev"](); }
-      else if (event.key === "ArrowDown") { event.preventDefault(); acts["tab-next"](); }
-      else if (mode === "index" && (event.key === "Enter" || event.key.toLowerCase() === "a")) { event.preventDefault(); acts.open(); }
-      else if (event.key === "Escape" || event.key.toLowerCase() === "b") { event.preventDefault(); acts.back(); }
+      if (!el?.closest(".tablist")) return;
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") { event.preventDefault(); setTab(tab + 1, true); }
+      else if (event.key === "ArrowLeft" || event.key === "ArrowUp") { event.preventDefault(); setTab(tab - 1, true); }
+      else if (event.key === "Home") { event.preventDefault(); setTab(0, true); }
+      else if (event.key === "End") { event.preventDefault(); setTab(TABS.length - 1, true); }
     };
     document.addEventListener("keydown", onKey);
-
-    let startX = 0;
-    const onTouchStart = (event: TouchEvent) => { startX = event.changedTouches[0]?.clientX || 0; };
-    const onTouchEnd = (event: TouchEvent) => {
-      if (mode !== "entry") return;
-      const endX = event.changedTouches[0]?.clientX || 0;
-      const delta = endX - startX;
-      if (delta > 50) acts.prev();
-      else if (delta < -50) acts.next();
-    };
-    document.addEventListener("touchstart", onTouchStart, { passive: true });
-    document.addEventListener("touchend", onTouchEnd, { passive: true });
 
     const filters = { party: "", chamber: "", state: "", committee: "" };
     const applyFilters = () => {
@@ -172,8 +111,6 @@ export default function HandheldBehavior({
       const visible = cards().length;
       const count = document.getElementById("result-count");
       if (count) count.textContent = "Showing " + visible + " of " + total + " entries";
-      cursor = 0;
-      paintCursor(false);
     };
     const onFilter = (event: Event) => {
       const button = (event.target as HTMLElement).closest<HTMLElement>(".chip");
@@ -203,10 +140,7 @@ export default function HandheldBehavior({
 
     return () => {
       window.clearTimeout(bootTimer);
-      document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKey);
-      document.removeEventListener("touchstart", onTouchStart);
-      document.removeEventListener("touchend", onTouchEnd);
     };
   }, [mode, slug, total, slugs, prevHref, nextHref]);
 

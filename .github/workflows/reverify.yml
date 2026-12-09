@@ -1,0 +1,70 @@
+name: Re-verify sources
+
+on:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    name: report
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Read stored claims and write a report
+        working-directory: ingest
+        env:
+          DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
+          CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
+          FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
+        run: python3 reverify_report.py --out ../reverify-report.json
+
+      - name: Confirm the checkout was not edited
+        run: git diff --exit-code
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reverify-report
+          path: reverify-report.json
+          if-no-files-found: error
+
+      - name: Open an issue when the report lists changes or dead links
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - << 'PY'
+          import json, pathlib, subprocess
+          report = json.loads(pathlib.Path("reverify-report.json").read_text())
+          changed = report.get("changed") or []
+          dead = report.get("dead_links") or []
+          if not changed and not dead:
+              print("no findings; no issue opened; claims_present", report.get("claims_present"))
+              raise SystemExit(0)
+          lines = [
+              "Read-only re-check. No claim file was written and nothing was published.",
+              "",
+              report.get("note") or "",
+              "",
+              "Changed stored status: %d" % len(changed),
+              "Dead links: %d" % len(dead),
+              "",
+          ]
+          for row in (changed + dead)[:80]:
+              lines.append("- `%s` (%s) stored %s, live %s: %s" % (row.get("id"), row.get("kind"), row.get("stored_status"), row.get("live_status"), row.get("note")))
+          if len(changed) + len(dead) > 80:
+              lines.append("")
+              lines.append("The workflow artifact has the full report.")
+          pathlib.Path("reverify-issue.md").write_text("\n".join(lines) + "\n")
+          PY
+          if [ -f reverify-issue.md ]; then
+            gh issue create --title "Re-verify report: sources differ from stored claims" --body-file reverify-issue.md
+          fi

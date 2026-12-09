@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { verified } from "@/lib/data";
+import { UNVERIFIED_FACT } from "@/lib/fact-gap.mjs";
 import { uniqueFactAnchor } from "@/lib/fact-anchor.mjs";
 import { fmtDate } from "@/lib/dates";
 import { badgeForClaim } from "@/lib/entity-registry.mjs";
@@ -12,7 +13,7 @@ const factIdCounts = cache(() => new Map<string, number>());
 export default function Fact({ claim, children, as = "span", className }: { claim?: string | null; children: React.ReactNode; as?: "span" | "div" | "li" | "td"; className?: string }) {
   const c = verified(claim);
   const href = renderedSourceHref(c);
-  if (!c || !href) return null;
+  if (!c || !href) return <span className="na">{UNVERIFIED_FACT}</span>;
   const Tag = as as any;
   const when = fmtDate(c.retrieved_at);
   return (
