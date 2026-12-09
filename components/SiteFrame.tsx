@@ -2,7 +2,8 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import PageTrust from "@/components/PageTrust";
 import DisplayPrefs from "@/components/DisplayPrefs";
-import { NAV, SITE } from "@/lib/site";
+import ActionBar from "@/components/handheld/ActionBar";
+import { SITE } from "@/lib/site";
 import "../app/handheld.css";
 
 export default function SiteFrame({ children }: { children: React.ReactNode }) {
@@ -18,11 +19,6 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
             <div className="leds" aria-hidden="true"><span className="led led-power" /><span className="led led-sync" /></div>
             <Link className="brand" href="/">Politidex<span>Record reader</span></Link>
           </div>
-          <nav className="doc-nav" aria-label="Main">
-            {NAV.map((item) => (
-              <Link key={item.href} href={item.href}>{item.label}</Link>
-            ))}
-          </nav>
           <div className="screens-plain">
             <div className="lcd lcd-doc" id="main" tabIndex={-1}>
               <PageTrust />
@@ -30,6 +26,7 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
               <Footer />
             </div>
           </div>
+          <ActionBar backHref="/" />
           <div className="device-foot">
             <span className="grille" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i key={i} />)}</span>
             <span>Editorial: <a href={"mailto:" + SITE.editorEmail}>{SITE.editorEmail}</a> · Corrections: <a href={"mailto:" + SITE.correctionsEmail}>{SITE.correctionsEmail}</a></span>
