@@ -28,7 +28,7 @@ export default async function ReviewQueue({ searchParams }: { searchParams: Prom
   return (
     <Shell page="index">
       <div className="screens-plain">
-        <div className="lcd lcd-index" id="main">
+        <div className="lcd lcd-index" id="main" tabIndex={-1}>
           <p className="kicker">Private</p>
           <h1 className="page-title">Correction queue</h1>
           {params.done === "accepted" ? <p role="status">Accepted. The public log can show that entry.</p> : null}
