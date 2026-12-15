@@ -13,11 +13,69 @@ for (const path of routes) {
   });
 }
 
-test("data-sources keeps source links out of the summary", async ({ page }) => {
+const SOURCE_NAMES = [
+  "Congress.gov API v3 (Library of Congress)",
+  "Office of the Clerk, U.S. House — roll-call votes",
+  "Office of the Clerk, U.S. House — member data",
+  "U.S. Senate — roll-call votes",
+  "U.S. Senate — committee memberships",
+  "Federal Election Commission — OpenFEC API",
+  "Federal Election Commission — 2026 bulk files",
+  "Senate Office of Public Records — LDA.gov",
+  "The White House — The Cabinet",
+  "U.S. Senate — senators’ contact information (XML)",
+  "unitedstates/congress-legislators",
+];
+
+test("each data source name appears once and its link is the click target", async ({ page }) => {
   await page.goto("/data-sources");
   await page.locator(".field-app").waitFor();
-  await expect(page.locator("summary a")).toHaveCount(0);
-  await expect(page.locator(".source-fold .reading-fold-body a")).toHaveCount(11);
+  const text = await page.locator("#main > .max-w-4xl").innerText();
+  for (const name of SOURCE_NAMES) {
+    expect(text.split(name).length - 1, name).toBe(1);
+  }
+  const links = page.locator("#main > .max-w-4xl a");
+  const count = await links.count();
+  const blocked: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const link = links.nth(i);
+    await link.scrollIntoViewIfNeeded();
+    const misses = await link.evaluate((node) => {
+      const found: string[] = [];
+      for (const rect of node.getClientRects()) {
+        if (rect.width < 8 || rect.height < 8) continue;
+        const inset = Math.min(4, rect.width / 2 - 1);
+        const points = [
+          [rect.left + inset, rect.top + rect.height / 2],
+          [rect.left + rect.width / 2, rect.top + rect.height / 2],
+          [rect.right - inset, rect.top + rect.height / 2],
+        ];
+        for (const [x, y] of points) {
+          const hit = document.elementFromPoint(x, y);
+          if (!hit || !node.contains(hit)) found.push(node.textContent || "link");
+        }
+      }
+      return found;
+    });
+    blocked.push(...misses);
+  }
+  expect(blocked).toEqual([]);
+  const covered = await page.evaluate(() => {
+    const links = [...document.querySelectorAll("#main > .max-w-4xl a")];
+    const summaries = [...document.querySelectorAll("#main summary")];
+    const hits: string[] = [];
+    for (const link of links) {
+      for (const rect of link.getClientRects()) {
+        for (const summary of summaries) {
+          const box = summary.getBoundingClientRect();
+          const overlaps = rect.left < box.right && rect.right > box.left && rect.top < box.bottom && rect.bottom > box.top;
+          if (overlaps) hits.push(link.textContent || "link");
+        }
+      }
+    }
+    return hits;
+  });
+  expect(covered).toEqual([]);
 });
 
 test("definitions keeps every term inside a dl", async ({ page }) => {

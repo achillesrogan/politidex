@@ -1029,27 +1029,6 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
 .field-app .reading-fold > summary h3,
 .field-app .reading-fold > summary dt { margin: 0; }
 .field-app .reading-fold-body { padding: 0 0 .35rem; }
-.field-app .source-fold[open] > summary h2 {
-  visibility: hidden;
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-.field-app .source-fold[open] > summary {
-  position: absolute;
-  width: 44px;
-  min-height: 44px;
-  z-index: 1;
-}
-.field-app .source-fold[open] { position: relative; }
-.field-app .source-fold[open] > .reading-fold-body > .source-link {
-  margin: 0;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  padding-left: 1.6rem;
-}
 .field-app .reading-defs { margin-top: 1.25rem; }
 .field-app .reading-defs dt {
   margin: 1rem 0 0;

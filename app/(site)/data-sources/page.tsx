@@ -19,16 +19,13 @@ export default function DataSources() {
     <div className="max-w-4xl">
       <PageHead kicker="Data" title="Data sources" dek="Politidex relies on official, public, primary sources. Third-party datasets are used only to join records and are never the citation of record." />
       <div className="grid gap-4">
-        {SOURCES.map(([name, url, use, terms], index) => {
-          const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-          return (
-          <ReadingFold key={name} open={index === 0} className="newspaper-card p-5 source-fold" label={name} heading={<h2 id={id} className="font-display text-xl font-bold">{name}</h2>}>
-            <p className="source-link mt-1"><a className="link" href={url} rel="noopener noreferrer">{name}</a></p>
+        {SOURCES.map(([name, url, use, terms]) => (
+          <article key={name} className="newspaper-card p-5">
+            <h2 className="font-display text-xl font-bold"><a className="link" href={url} rel="noopener noreferrer">{name}</a></h2>
             <p className="mt-1"><strong>Used for:</strong> {use}</p>
             <p className="mt-1 text-[var(--color-muted)]"><strong>Terms:</strong> {terms}</p>
-          </ReadingFold>
-          );
-        })}
+          </article>
+        ))}
       </div>
       <div className="prose-news mt-8">
         <ReadingFold heading={<h2 id="not-used-as-sources">Not used as sources</h2>}>
