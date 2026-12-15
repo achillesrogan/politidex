@@ -1017,6 +1017,17 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
 .field-app .moneyflow-filters input,
 .field-app .moneyflow-filters select { font-family: var(--font-sans); }
 
+.field-app .reading-fold { margin: 0 0 .85rem; }
+.field-app .reading-fold > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.field-app .reading-fold > summary h2,
+.field-app .reading-fold > summary h3,
+.field-app .reading-fold > summary dt { margin: 0; }
+.field-app .reading-fold-body { padding: 0 0 .35rem; }
 .field-app a:focus-visible,
 .field-app button:focus-visible,
 .field-app input:focus-visible,

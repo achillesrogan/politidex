@@ -1,4 +1,5 @@
 import PageHead from "@/components/PageHead";
+import ReadingFold from "@/components/ReadingFold";
 export const metadata = { title: "Data Sources" };
 const SOURCES = [
   ["Congress.gov API v3 (Library of Congress)", "https://api.congress.gov/", "Member records, sponsored and cosponsored legislation.", "U.S. government work; attribution suggested: “Data retrieved from Congress.gov.” Free API key, 5,000 requests/hour."],
@@ -18,19 +19,23 @@ export default function DataSources() {
     <div className="max-w-4xl">
       <PageHead kicker="Data" title="Data sources" dek="Politidex relies on official, public, primary sources. Third-party datasets are used only to join records and are never the citation of record." />
       <div className="grid gap-4">
-        {SOURCES.map(([name, url, use, terms]) => (
-          <article key={name} className="newspaper-card p-5">
-            <h2 className="font-display text-xl font-bold"><a className="link" href={url} rel="noopener noreferrer">{name}</a></h2>
+        {SOURCES.map(([name, url, use, terms], index) => {
+          const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          return (
+          <ReadingFold key={name} open={index === 0} className="newspaper-card p-5" heading={<h2 id={id} className="font-display text-xl font-bold"><a className="link" href={url} rel="noopener noreferrer">{name}</a></h2>}>
             <p className="mt-1"><strong>Used for:</strong> {use}</p>
             <p className="mt-1 text-[var(--color-muted)]"><strong>Terms:</strong> {terms}</p>
-          </article>
-        ))}
+          </ReadingFold>
+          );
+        })}
       </div>
       <div className="prose-news mt-8">
-        <h2>Not used as sources</h2>
+        <ReadingFold heading={<h2 id="not-used-as-sources">Not used as sources</h2>}>
         <p>Unsourced social-media claims, leaked documents, paywalled opposition research, and scraped news text. AI models are not sources of fact. The OpenSecrets public API (discontinued April 2025) and the ProPublica Congress API (retired 2024) are not used.</p>
-        <h2>Planned</h2>
+        </ReadingFold>
+        <ReadingFold heading={<h2 id="planned">Planned</h2>}>
         <p>House and Senate financial-disclosure reports, and state campaign-finance and ethics filings.</p>
+        </ReadingFold>
       </div>
     </div>
   );

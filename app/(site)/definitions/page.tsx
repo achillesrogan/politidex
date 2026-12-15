@@ -1,4 +1,5 @@
 import PageHead from "@/components/PageHead";
+import ReadingFold from "@/components/ReadingFold";
 import { READING_TERMS, type ReadingTerm } from "@/lib/reading-terms.mjs";
 export const metadata = { title: "Definitions" };
 const TERMS: [string, string, string][] = [
@@ -12,14 +13,21 @@ export default function Definitions() {
   return (
     <div className="max-w-3xl">
       <PageHead kicker="Reference" title="Definitions" dek="Plain-language definitions of terms used on Politidex, each with an official reference." />
-      <dl className="grid gap-4">
-        {READING_TERMS.map((term: ReadingTerm) => (
-          <div key={term.id} className="newspaper-card p-5"><dt className="font-display text-xl font-bold">{term.title}</dt><dd className="mt-1">{term.plain} <a className="link text-sm" href={term.source_url} rel="noopener noreferrer">Official reference</a></dd></div>
+      <div className="grid gap-4">
+        {READING_TERMS.map((term: ReadingTerm, index) => (
+          <ReadingFold key={term.id} open={index === 0} className="newspaper-card p-5" heading={<dt id={term.id} className="font-display text-xl font-bold">{term.title}</dt>}>
+            <dd className="mt-1">{term.plain} <a className="link text-sm" href={term.source_url} rel="noopener noreferrer">Official reference</a></dd>
+          </ReadingFold>
         ))}
-        {TERMS.map(([t, d, u]) => (
-          <div key={t} className="newspaper-card p-5"><dt className="font-display text-xl font-bold">{t}</dt><dd className="mt-1">{d} <a className="link text-sm" href={u} rel="noopener noreferrer">Official reference</a></dd></div>
-        ))}
-      </dl>
+        {TERMS.map(([t, d, u]) => {
+          const id = t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          return (
+          <ReadingFold key={t} className="newspaper-card p-5" heading={<dt id={id} className="font-display text-xl font-bold">{t}</dt>}>
+            <dd className="mt-1">{d} <a className="link text-sm" href={u} rel="noopener noreferrer">Official reference</a></dd>
+          </ReadingFold>
+          );
+        })}
+      </div>
     </div>
   );
 }
