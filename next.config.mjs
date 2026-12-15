@@ -19,8 +19,11 @@ export default {
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
     ]},
     ...teaserCacheRoutes(),
-    { source: "/:path*", headers: [{ key: "Cache-Control", value: EDGE_CACHE }] },
+    { source: "/((?!_next/).*)", headers: [{ key: "Cache-Control", value: EDGE_CACHE }] },
     ...PRIVATE_SOURCES.map((source) => ({ source, headers: [{ key: "Cache-Control", value: PRIVATE_NO_STORE }] })),
+    { source: "/api/entry/:slug", headers: [{ key: "Cache-Control", value: EDGE_CACHE }] },
+    { source: "/api/moneyflow", headers: [{ key: "Cache-Control", value: EDGE_CACHE }] },
+    { source: "/api/entry/:slug/deep", headers: [{ key: "Cache-Control", value: PRIVATE_NO_STORE }] },
     ];
   },
   async redirects() {
