@@ -10,10 +10,10 @@ export function Term({ id }: { id: string }) {
   );
 }
 
-export default function HowToRead() {
-  return (
-    <section className="newspaper-card p-5 mb-6">
-      <h2 className="font-display text-2xl font-bold">How to read this</h2>
+export default function HowToRead({ folded = false }: { folded?: boolean }) {
+  const heading = <h2 id="how-to-read" className="font-display text-2xl font-bold">How to read this</h2>;
+  const body = (
+    <>
       <p className="mt-2">{HOW_TO_READ}</p>
       <dl className="mt-4 grid gap-3">
         {READING_TERMS.map((term: ReadingTerm) => (
@@ -26,6 +26,20 @@ export default function HowToRead() {
           </div>
         ))}
       </dl>
-    </section>
+    </>
+  );
+  if (!folded) {
+    return (
+      <section className="newspaper-card p-5 mb-6">
+        <h2 className="font-display text-2xl font-bold">How to read this</h2>
+        {body}
+      </section>
+    );
+  }
+  return (
+    <details className="reading-fold" open>
+      <summary>{heading}</summary>
+      <div className="reading-fold-body">{body}</div>
+    </details>
   );
 }

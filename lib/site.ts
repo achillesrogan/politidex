@@ -6,13 +6,3 @@ export const SITE = {
   correctionsEmail: "corrections@politidex.icu",
   dataEnabled: process.env.POLITIDEX_DATA !== "0",
 };
-export const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/people", label: "People" },
-  { href: "/connections", label: "Connections" },
-  { href: "/money-flow", label: "Money flow" },
-  { href: "/methodology", label: "Methodology" },
-  { href: "/data-sources", label: "Data Sources" },
-  { href: "/corrections", label: "Corrections" },
-  { href: "/about", label: "About" },
-];
