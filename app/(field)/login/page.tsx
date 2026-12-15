@@ -28,7 +28,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <Shell page="index">
       <div className="screens-plain">
-        <div className="lcd lcd-index" id="main">
+        <div className="lcd lcd-index" id="main" tabIndex={-1}>
           <p className="kicker">Account</p>
           <h1 className="page-title">Sign in</h1>
           <p className="lede">Enter an email address. Politidex sends a link that signs you in. No password is stored.</p>

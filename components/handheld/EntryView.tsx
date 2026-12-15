@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import Fact from "@/components/Fact";
 import { fmtDate } from "@/lib/dates";
 import { missingFactLabel } from "@/lib/fact-gap.mjs";
@@ -48,6 +49,8 @@ export default function EntryView({
   return (
     <Shell page="entry" preface={preface}>
       <HandheldBehavior mode="entry" slug={entry.slug} total={entry.total} slugs={slugs} prevHref={entry.prev ? "/p/" + entry.prev.slug : "/people"} nextHref={entry.next ? "/p/" + entry.next.slug : "/people"} />
+      <div id="main" tabIndex={-1}>
+      <Breadcrumbs items={[{ href: "/people", label: "Browse" }, { label: entry.name }]} />
       <div className="screens-entry is-booting" id="entry-screens">
         <section className="lcd lcd-portrait">
           <div className="lcd-body">
@@ -97,6 +100,7 @@ export default function EntryView({
         {entry.prev ? <Link className="console-btn" href={"/p/" + entry.prev.slug}>Previous<span>{entry.prev.numberLabel ? "No. " + entry.prev.numberLabel + " · " : ""}{entry.prev.name}</span></Link> : <span />}
         {entry.next ? <Link className="console-btn" href={"/p/" + entry.next.slug}>Next<span>{entry.next.numberLabel ? "No. " + entry.next.numberLabel + " · " : ""}{entry.next.name}</span></Link> : <span />}
       </nav>
+      </div>
     </Shell>
   );
 }

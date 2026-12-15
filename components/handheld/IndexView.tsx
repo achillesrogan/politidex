@@ -26,7 +26,7 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
     <Shell page="index">
       <HandheldBehavior mode="index" total={cards.length} slugs={cards.map((card) => card.slug)} />
       <div className="screens-index">
-        <div className="lcd lcd-index" id="main">
+        <div className="lcd lcd-index" id="main" tabIndex={-1}>
           <p className="kicker">Catalog · {cards.length} entries</p>
           <h1 className="page-title">Public record catalog</h1>
           <p className="lede">Each card is a current member of Congress or an executive officeholder. Type pills are current full-committee assignments, colored by committee area. Party is a text label only. Tap a card to open an entry. Filters narrow the list.</p>

@@ -17,8 +17,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   if (!open) {
     return (
       <div className="max-w-3xl">
-        <PageHead kicker="Record" title="Comparison" dek="This comparison is not available." />
-        <p>The people index is off, so this page does not list officials.</p>
+        <PageHead kicker="Record" title="Comparison" dek="Coming soon." />
       </div>
     );
   }

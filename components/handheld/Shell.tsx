@@ -1,10 +1,9 @@
 import Link from "next/link";
 import DisplayPrefs from "@/components/DisplayPrefs";
 import { CONTACTS } from "@/lib/handheld.mjs";
-import ActionBar, { LegalRow } from "./ActionBar";
+import PrimaryNav from "./PrimaryNav";
 
 export default function Shell({ page, preface, children }: { page: "index" | "entry"; preface?: React.ReactNode; children: React.ReactNode }) {
-  const backHref = page === "entry" ? "/people" : "/";
   return (
     <div className="field-app" data-page={page}>
       <a className="skip" href="#main">Skip to content</a>
@@ -18,13 +17,12 @@ export default function Shell({ page, preface, children }: { page: "index" | "en
               <span className="hint">This device only, not a score</span>
             </div>
           </div>
+          <PrimaryNav />
           {preface ? <div className="record-preface">{preface}</div> : null}
           {children}
-          <ActionBar backHref={backHref} />
           <div className="device-foot">
             <span className="grille" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i key={i} />)}</span>
 <span>Editorial: <a href={"mailto:" + CONTACTS.editor}>{CONTACTS.editor}</a> · Corrections: <a href={"mailto:" + CONTACTS.corrections}>{CONTACTS.corrections}</a> · <Link href="/corrections">Corrections log</Link></span>
-            <LegalRow />
             <DisplayPrefs />
           </div>
         </div>

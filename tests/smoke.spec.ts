@@ -17,6 +17,8 @@ const pages = [
   "/trending",
   "/politi-matrix",
   "/compare",
+  "/search",
+  "/more",
   "/login",
   "/reply/verify",
 ];
@@ -30,6 +32,10 @@ async function expectHandheld(page: Page, response: Response | null) {
   const robots = await page.locator('meta[name="robots"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute("content") || ""));
   expect(robots.some((content) => /noindex/i.test(content))).toBe(true);
   expect((await response?.headerValue("x-robots-tag")) || "").toMatch(/noindex/i);
+  const tabs = page.locator("nav.primary-nav > a");
+  await expect(tabs).toHaveText(["Browse", "Search", "Compare", "Money", "More"]);
+  const hrefs = await tabs.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href") || ""));
+  expect(hrefs.some((href) => /analytics|forecasts|trending|politi-matrix/.test(href))).toBe(false);
 }
 
 for (const path of pages) {
@@ -37,7 +43,7 @@ for (const path of pages) {
     const response = await page.goto(path);
     expect(response?.status()).toBeLessThan(400);
     await expectHandheld(page, response);
-    if (path === "/compare") await expect(page.getByText("The people index is off")).toBeVisible();
+    if (path === "/compare") await expect(page.getByText("Coming soon.")).toBeVisible();
     if (path === "/corrections") await expect(page.getByText("This form is not open yet.")).toBeVisible();
     if (path === "/login") await expect(page.getByText("Sign-in is not available yet")).toBeVisible();
     if (path === "/reply/verify") await expect(page.getByText("This link is not valid.")).toBeVisible();
