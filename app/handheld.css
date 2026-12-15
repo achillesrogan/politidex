@@ -1024,10 +1024,49 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
   display: flex;
   align-items: center;
 }
+.field-app .reading-fold > summary h1,
 .field-app .reading-fold > summary h2,
 .field-app .reading-fold > summary h3,
 .field-app .reading-fold > summary dt { margin: 0; }
 .field-app .reading-fold-body { padding: 0 0 .35rem; }
+.field-app .source-fold[open] > summary h2 {
+  visibility: hidden;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.field-app .source-fold[open] > summary {
+  position: absolute;
+  width: 44px;
+  min-height: 44px;
+  z-index: 1;
+}
+.field-app .source-fold[open] { position: relative; }
+.field-app .source-fold[open] > .reading-fold-body > .source-link {
+  margin: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding-left: 1.6rem;
+}
+.field-app .reading-defs { margin-top: 1.25rem; }
+.field-app .reading-defs dt {
+  margin: 1rem 0 0;
+  padding: 1.25rem 1.25rem 0;
+  background: #0b1a1c;
+  border: 1px solid #1e3d40;
+  border-bottom: 0;
+  color: var(--phosphor);
+}
+.field-app .reading-defs dd {
+  margin: 0;
+  padding: .25rem 1.25rem 1.25rem;
+  background: #0b1a1c;
+  border: 1px solid #1e3d40;
+  border-top: 0;
+  color: var(--phosphor);
+}
 .field-app a:focus-visible,
 .field-app button:focus-visible,
 .field-app input:focus-visible,

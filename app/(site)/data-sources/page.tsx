@@ -22,7 +22,8 @@ export default function DataSources() {
         {SOURCES.map(([name, url, use, terms], index) => {
           const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
           return (
-          <ReadingFold key={name} open={index === 0} className="newspaper-card p-5" heading={<h2 id={id} className="font-display text-xl font-bold"><a className="link" href={url} rel="noopener noreferrer">{name}</a></h2>}>
+          <ReadingFold key={name} open={index === 0} className="newspaper-card p-5 source-fold" label={name} heading={<h2 id={id} className="font-display text-xl font-bold">{name}</h2>}>
+            <p className="source-link mt-1"><a className="link" href={url} rel="noopener noreferrer">{name}</a></p>
             <p className="mt-1"><strong>Used for:</strong> {use}</p>
             <p className="mt-1 text-[var(--color-muted)]"><strong>Terms:</strong> {terms}</p>
           </ReadingFold>
