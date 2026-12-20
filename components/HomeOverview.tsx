@@ -2,13 +2,13 @@ import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { getStats } from "@/lib/data";
 
-export default function Home() {
+export default function HomeOverview() {
   const s = getStats();
   return (
     <div>
       <section className="text-center border-b-4 border-double border-[var(--color-ink)] pb-6">
         <div className="tag text-[var(--color-muted)]">Open source · Non-profit · Public record</div>
-        <h1 className="font-display font-black text-5xl sm:text-7xl md:text-8xl tracking-tight masthead-shadow mt-2">POLITIDEX</h1>
+        <h2 className="font-display font-black text-5xl sm:text-7xl md:text-8xl tracking-tight masthead-shadow mt-2">POLITIDEX</h2>
         <p className="font-display italic text-xl sm:text-2xl mt-2">The public record of power — who holds it, how they use it, and who they are connected to.</p>
       </section>
 
@@ -22,7 +22,7 @@ export default function Home() {
           </div>
           {SITE.dataEnabled && s.people > 0 ? (
             <p className="mt-4 flex flex-wrap gap-3">
-              <Link href="/people" className="console-btn">Browse {s.people.toLocaleString()} profiles</Link>
+              <Link href="/" className="console-btn">Browse {s.people.toLocaleString()} profiles</Link>
               <Link href="/connections" className="console-btn">See record-based connections</Link>
               <Link href="/money-flow" className="console-btn">Reported money out</Link>
             </p>

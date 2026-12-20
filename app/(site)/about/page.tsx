@@ -1,8 +1,10 @@
+import HomeOverview from "@/components/HomeOverview";
 import PageHead from "@/components/PageHead";
 import { SITE } from "@/lib/site";
 export const metadata = { title: "About" };
 export default function About() {
   return (
+    <div>
     <div className="max-w-3xl">
       <PageHead kicker="About" title="An open-source public record of power" dek="Politidex is a non-profit, open-source project that aggregates official public records about U.S. politicians and the documented connections between them." />
       <div className="prose-news">
@@ -29,6 +31,10 @@ export default function About() {
         <h2>Contact</h2>
         <p>Editorial: <a href={`mailto:${SITE.editorEmail}`}>{SITE.editorEmail}</a><br />Corrections: <a href={`mailto:${SITE.correctionsEmail}`}>{SITE.correctionsEmail}</a></p>
       </div>
+    </div>
+    <div className="mt-10">
+      <HomeOverview />
+    </div>
     </div>
   );
 }

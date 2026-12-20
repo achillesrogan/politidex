@@ -20,8 +20,9 @@ export default {
   async redirects() {
     return [
       { source: "/research-methodology", destination: "/methodology", permanent: false },
-      { source: "/politicians", destination: "/people", permanent: false },
-      { source: "/investigate", destination: "/people", permanent: false },
+      { source: "/politicians", destination: "/", permanent: false },
+      { source: "/investigate", destination: "/", permanent: false },
+      { source: "/search", destination: "/", permanent: false },
       { source: "/influence-networks", destination: "/connections", permanent: false },
       { source: "/elections-2026", destination: "/", permanent: false },
       { source: "/elect/:slug", destination: "/", permanent: false },
