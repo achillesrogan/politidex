@@ -34,13 +34,14 @@ async function expectHandheld(page: Page, response: Response | null) {
   expect((await response?.headerValue("x-robots-tag")) || "").toMatch(/noindex/i);
   const nav = page.getByRole("navigation", { name: "Primary" });
   await expect(nav.getByRole("link", { name: "Browse" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Search" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Browse" })).toHaveAttribute("href", "/");
+  await expect(nav.getByRole("link", { name: "Search" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Compare" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Money" })).toBeVisible();
   await expect(nav.getByRole("button", { name: "More" })).toBeVisible();
   await expect(page.locator("a.brand")).toHaveAttribute("href", "/");
   const hrefs = await nav.locator("a").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href") || ""));
-  expect(hrefs.some((href) => /analytics|forecasts|trending|politi-matrix/.test(href))).toBe(false);
+  expect(hrefs.some((href) => /analytics|forecasts|trending|politi-matrix|\/search/.test(href))).toBe(false);
 }
 
 for (const path of pages) {
@@ -48,6 +49,12 @@ for (const path of pages) {
     const response = await page.goto(path);
     expect(response?.status()).toBeLessThan(400);
     await expectHandheld(page, response);
+    if (path === "/") await expect(page.getByRole("heading", { name: "Public record catalog" })).toBeVisible();
+    if (path === "/about") {
+      await expect(page.getByRole("heading", { name: "An open-source public record of power" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "A field guide to U.S. politicians, built only from verifiable records" })).toBeVisible();
+      await expect(page.getByText("Politidex is built to be the second edge of that sword")).toBeVisible();
+    }
     if (path === "/compare") await expect(page.getByText("Coming soon.")).toBeVisible();
     if (path === "/corrections") await expect(page.getByText("This form is not open yet.")).toBeVisible();
     if (path === "/login") await expect(page.getByText("Sign-in is not available yet")).toBeVisible();
@@ -76,11 +83,20 @@ for (const path of missing) {
 
 test("brand link returns to the home page", async ({ page }) => {
   await page.goto("/people");
+  await expect(page.getByRole("heading", { name: "Public record catalog" })).toBeVisible();
   await page.locator("a.brand").click();
   await expect(page).toHaveURL("/");
   await page.goto("/about");
   await page.locator("a.brand").click();
   await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { name: "Public record catalog" })).toBeVisible();
+});
+
+test("search redirects onto browse and keeps the query", async ({ page }) => {
+  await page.goto("/search?q=ada");
+  await expect(page).toHaveURL("/?q=ada");
+  await expect(page.locator("#name-filter")).toHaveValue("ada");
+  await expect(page.getByRole("heading", { name: "Public record catalog" })).toBeVisible();
 });
 
 test("desktop More opens a menu instead of the more page", async ({ page }) => {

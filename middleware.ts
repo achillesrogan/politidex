@@ -28,4 +28,4 @@ export async function middleware(request: NextRequest) {
   });
 }
 
-export const config = { matcher: ["/people"] };
+export const config = { matcher: ["/", "/people"] };
