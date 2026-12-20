@@ -2,6 +2,7 @@ import BrandLink from "@/components/BrandLink";
 import Footer from "@/components/Footer";
 import PageTrust from "@/components/PageTrust";
 import DisplayPrefs from "@/components/DisplayPrefs";
+import HashFolds from "@/components/handheld/HashFolds";
 import PrimaryNav from "@/components/handheld/PrimaryNav";
 import { SITE } from "@/lib/site";
 import "../app/handheld.css";
@@ -10,6 +11,7 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="field-app" data-page="doc">
       <a className="skip" href="#main">Skip to content</a>
+      <HashFolds />
       <div className="banner">
         <strong>In development.</strong> Politidex is an early, unlaunched build. Coverage is incomplete, and every fact shown links to its public source.
       </div>
