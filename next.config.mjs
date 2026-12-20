@@ -1,6 +1,10 @@
 import { teaserCacheRoutes } from "./lib/bot-limit.mjs";
 
 const dataOn = process.env.POLITIDEX_DATA !== "0";
+const EDGE_CACHE = "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800";
+const PRIVATE_NO_STORE = "private, no-store";
+// Later Cache-Control entries win when more than one source matches.
+const PRIVATE_SOURCES = ["/corrections", "/login", "/login/:path*", "/account", "/account/:path*", "/reply", "/reply/:path*", "/api/:path*"];
 /** @type {import('next').NextConfig} */
 export default {
   poweredByHeader: false,
@@ -15,6 +19,11 @@ export default {
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
     ]},
     ...teaserCacheRoutes(),
+    { source: "/((?!_next/).*)", headers: [{ key: "Cache-Control", value: EDGE_CACHE }] },
+    ...PRIVATE_SOURCES.map((source) => ({ source, headers: [{ key: "Cache-Control", value: PRIVATE_NO_STORE }] })),
+    { source: "/api/entry/:slug", headers: [{ key: "Cache-Control", value: EDGE_CACHE }] },
+    { source: "/api/moneyflow", headers: [{ key: "Cache-Control", value: EDGE_CACHE }] },
+    { source: "/api/entry/:slug/deep", headers: [{ key: "Cache-Control", value: PRIVATE_NO_STORE }] },
     ];
   },
   async redirects() {
