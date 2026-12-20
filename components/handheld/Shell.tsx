@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandLink from "@/components/BrandLink";
 import DisplayPrefs from "@/components/DisplayPrefs";
 import { CONTACTS } from "@/lib/handheld.mjs";
 import PrimaryNav from "./PrimaryNav";
@@ -11,7 +12,7 @@ export default function Shell({ page, preface, children }: { page: "index" | "en
         <div className="device">
           <div className="device-top">
             <div className="leds" aria-hidden="true"><span className="led led-power" /><span className="led led-sync" /></div>
-            <Link className="brand" href="/people">Politidex<span>Record reader</span></Link>
+            <BrandLink />
             <div className="seen-meter" id="seen-meter" aria-live="polite" title="Viewed on this device only. Not a score.">
               Seen —
               <span className="hint">This device only, not a score</span>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import BrandLink from "@/components/BrandLink";
 import Footer from "@/components/Footer";
 import PageTrust from "@/components/PageTrust";
 import DisplayPrefs from "@/components/DisplayPrefs";
@@ -19,7 +19,7 @@ export default function SiteFrame({ children }: { children: React.ReactNode }) {
         <div className="device">
           <div className="device-top">
             <div className="leds" aria-hidden="true"><span className="led led-power" /><span className="led led-sync" /></div>
-            <Link className="brand" href="/">Politidex<span>Record reader</span></Link>
+            <BrandLink />
           </div>
           <PrimaryNav />
           <div className="screens-plain">
