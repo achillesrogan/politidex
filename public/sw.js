@@ -12,12 +12,12 @@ function isPageNavigation(request) {
   if (url.searchParams.has("_rsc")) return false;
   if (url.pathname.startsWith("/api/")) return false;
   if (url.pathname.startsWith("/api/entry/")) return false;
-  return url.pathname === "/people" || url.pathname.startsWith("/p/");
+  return url.pathname === "/" || url.pathname === "/people" || url.pathname.startsWith("/p/");
 }
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
-  event.waitUntil(caches.open(SHELL).then((cache) => cache.add("/people").catch(() => {})));
+  event.waitUntil(caches.open(SHELL).then((cache) => cache.add("/").catch(() => {})));
 });
 
 self.addEventListener("activate", (event) => {

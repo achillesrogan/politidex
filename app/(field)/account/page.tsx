@@ -58,7 +58,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           ) : (
             <p className="lede"><a className="console-btn" href="/account?delete=confirm">Delete my account</a></p>
           )}
-          <p className="lede"><a className="console-btn" href="/people">Back to the catalog</a> <a className="console-btn" href="/privacy">Privacy</a></p>
+          <p className="lede"><a className="console-btn" href="/">Back to the catalog</a> <a className="console-btn" href="/privacy">Privacy</a></p>
         </div>
       </div>
     </Shell>

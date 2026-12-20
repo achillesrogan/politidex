@@ -39,5 +39,5 @@ export async function deleteAccountAction(formData: FormData) {
 export async function signOutAccount() {
   const next = getAuth();
   if (!next) redirect("/login");
-  await next.signOut({ redirectTo: "/people" });
+  await next.signOut({ redirectTo: "/" });
 }

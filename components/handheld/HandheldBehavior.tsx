@@ -99,13 +99,15 @@ export default function HandheldBehavior({
     };
     document.addEventListener("keydown", onKey);
 
-    const filters = { party: "", chamber: "", state: "", committee: "" };
+    const filters = { party: "", chamber: "", state: "", committee: "", name: "" };
     const applyFilters = () => {
+      const needle = filters.name.trim().toLowerCase();
       document.querySelectorAll<HTMLElement>("#grid .card").forEach((card) => {
         const show = (!filters.party || card.dataset.party === filters.party)
           && (!filters.chamber || card.dataset.chamber === filters.chamber)
           && (!filters.state || card.dataset.state === filters.state)
-          && (!filters.committee || (card.dataset.committees || "").split("|").includes(filters.committee));
+          && (!filters.committee || (card.dataset.committees || "").split("|").includes(filters.committee))
+          && (!needle || (card.dataset.name || "").toLowerCase().includes(needle));
         card.hidden = !show;
       });
       const visible = cards().length;
@@ -129,10 +131,19 @@ export default function HandheldBehavior({
       if (select.id === "committee-filter") filters.committee = select.value === "all" ? "" : select.value;
       applyFilters();
     };
+    const nameFilter = document.getElementById("name-filter") as HTMLInputElement | null;
+    const onName = () => {
+      filters.name = nameFilter?.value || "";
+      applyFilters();
+    };
     document.getElementById("filters")?.addEventListener("click", onFilter);
     document.getElementById("state-filter")?.addEventListener("change", onSelect);
     document.getElementById("committee-filter")?.addEventListener("change", onSelect);
-    if (mode === "index") applyFilters();
+    nameFilter?.addEventListener("input", onName);
+    if (mode === "index") {
+      filters.name = nameFilter?.value || "";
+      applyFilters();
+    }
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});

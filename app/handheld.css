@@ -467,7 +467,7 @@
   line-height: 1.4;
 }
 .field-app .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
-.field-app .chip, .field-app select {
+.field-app .chip, .field-app select, .field-app .filters input[type="search"] {
   font-family: var(--font-sans);
   font-size: .8rem;
   background: #0e2326;
@@ -480,6 +480,11 @@
 }
 .field-app .chip[aria-pressed="true"], .field-app .chip:hover { background: #1f5a52; border-color: var(--mint); color: #fff; }
 .field-app .chip:active { transform: translateY(2px); box-shadow: none; }
+.field-app .filters input[type="search"] {
+  min-width: 10rem;
+  min-height: 44px;
+  cursor: text;
+}
 .field-app select {
   min-width: 10rem;
   color-scheme: dark;
