@@ -9,6 +9,7 @@ export type IndexCard = {
   numberLabel: string | null;
   name: string;
   party: string | null;
+  kind?: string | null;
   chamber: string;
   state: string | null;
   region: string | null;
@@ -68,6 +69,8 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
             <div className="grid" id="grid">
               {cards.map((card) => {
                 const committees = listedCommittees(card.committees);
+                const executive = card.kind === "executive" || card.chamber === "executive";
+                const mark = executive ? "Executive" : card.party;
                 return (
                 <Link
                   key={card.slug}
@@ -82,12 +85,12 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
                   <div className="card-top">
                     <span className="num">{card.numberLabel ? "No. " + card.numberLabel : "No. —"}</span>
                     <span className="card-seen" hidden>Seen</span>
-                    <span className="party-mark">{card.party || "Party not available"}</span>
+                    {mark ? <span className="party-mark">{mark}</span> : null}
                   </div>
                   <PortraitImage src={card.portrait ? card.portrait.src : null} name={card.name} attribution={card.portrait ? card.portrait.attribution : null} initials={initials(card.name)} backdrop={committeeColor(committees[0]?.name || card.name).bg} />
                   <div className="card-body">
                     <h2>{card.name}</h2>
-                    <p className="meta">{[card.office, card.region, card.party].filter(Boolean).join(" · ") || "Details not available"}</p>
+                    <p className="meta">{[card.office, card.region, executive ? null : card.party].filter(Boolean).join(" · ") || "Details not available"}</p>
                     {committees.length ? (
                       <div className="badges">
                         {committees.map((item) => {
@@ -95,7 +98,7 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
                           return <span key={item.name} className="badge" style={{ background: color.bg, color: color.fg }} title={item.role && item.role !== "Member" ? item.name + " · " + item.role : item.name}>{item.name}</span>;
                         })}
                       </div>
-                    ) : <span className="na">Committee assignments not available</span>}
+                    ) : null}
                   </div>
                 </Link>
                 );

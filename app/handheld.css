@@ -530,6 +530,7 @@
   letter-spacing: .04em;
   color: var(--amber);
   line-height: 1;
+  white-space: nowrap;
 }
 .field-app .card-seen {
   font-family: var(--font-micro);
@@ -549,7 +550,9 @@
   padding: .18rem .3rem;
   color: var(--phosphor);
   background: #0a1819;
-  line-height: 1;
+  line-height: 1.2;
+  max-width: 58%;
+  text-align: right;
 }
 .field-app .plate {
   margin: .45rem .55rem .5rem;

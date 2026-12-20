@@ -35,7 +35,7 @@ async function expectHandheld(page: Page, response: Response | null) {
   const nav = page.getByRole("navigation", { name: "Primary" });
   await expect(nav.getByRole("link", { name: "Browse" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Search" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Compare" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Compare" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Money" })).toBeVisible();
   await expect(nav.getByRole("button", { name: "More" })).toBeVisible();
   await expect(page.locator("a.brand")).toHaveAttribute("href", "/");

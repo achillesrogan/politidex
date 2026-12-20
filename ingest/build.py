@@ -222,7 +222,8 @@ def main():
             if len(pacs) == 5: break
 
         people[b] = {"slug": slug, "bioguide": b, "name": name, "kind": "congress", "chamber": chamber, "role": role, "party": party,
-                     "state": lt.get("stateCode"), "stateName": st, "district": lt.get("district")}
+                     "state": lt.get("stateCode"), "stateName": st, "district": lt.get("district"),
+                     "senateClass": t.get("class") if chamber == "senate" else None}
         profiles[b] = {"facts": facts, "committees": committees, "bills": bills, "bills_119_count_in_window": sp119,
                        "cosponsors": cospons, "money": money, "money_meta": money_meta, "pacs": pacs, "api_member": api, "congress_url": human,
                        "portrait": official_portrait(m.get("depiction"), rt)}
