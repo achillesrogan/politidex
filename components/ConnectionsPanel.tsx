@@ -114,9 +114,9 @@ export default function ConnectionsPanel({
   if (!money.length && !ie.length && !lobby.length && !revolving.length && !cats.length) return null;
 
   return (
-    <section className="newspaper-card min-w-0 p-5 sm:p-6 border-l-4 !border-l-[var(--color-record)]">
+    <section className="newspaper-card profile-connections min-w-0 p-5 sm:p-6 border-l-4 !border-l-[var(--color-record)]">
       <div className="tag text-[var(--color-record)]">Record</div>
-      <h2 className="font-display text-2xl font-bold mt-1 mb-2">Connections</h2>
+      <h2 className="font-display text-2xl font-bold mt-1 mb-2">Connections/Orgs</h2>
       <p className="text-sm text-[var(--color-muted)] mb-4">{ties.note}</p>
 
       <div className="conn-wrap">
@@ -142,7 +142,7 @@ export default function ConnectionsPanel({
           {money.length === 0 ? (
             <p className="text-[var(--color-muted)]">No verified committee contributions are listed for this member in the 2026-cycle files used here.</p>
           ) : (
-            <ul className="grid gap-2">
+            <ul className="conn-list">
               {money.map((r: any) => {
                 const c = C[r.claim];
                 const card = cardFor(r.claim, {
@@ -163,6 +163,7 @@ export default function ConnectionsPanel({
                     <SourceCard card={card}>
                       <Fact claim={r.claim}>
                         <EntityLink entity={linkedName("pac", r.giver_name, r.giver_id, r.claim, r.org_slug ? `/org/${r.org_slug}` : null, r.disbursements_url)}>{r.giver_name}</EntityLink>
+                        {r.org_slug ? <> {" · "}<a className="link" href={`/org/${r.org_slug}`}>Organization page</a></> : null}
                         {" — "}
                         {fmtUSD(r.total)}
                         <span className="text-[var(--color-muted)] text-sm">
@@ -190,7 +191,7 @@ export default function ConnectionsPanel({
           {lobby.length === 0 ? (
             <p className="text-[var(--color-muted)]">No verified lobbying-disclosure matches are listed for this member in the filings retrieved so far.</p>
           ) : (
-            <ul className="grid gap-2">
+            <ul className="conn-list">
               {lobby.map((r: any) => {
                 const card = cardFor(r.claim, {
                   title: r.client_name,
@@ -211,6 +212,7 @@ export default function ConnectionsPanel({
                         This filing&apos;s issue text lists {r.bill_label}. {personName} {r.role === "sponsor" ? "sponsored" : "cosponsored"} {r.bill_label} (119th Congress)
                         {" — "}
                         <EntityLink entity={linkedName("client", r.client_name, r.client_id, r.claim, r.client_slug ? `/org/${r.client_slug}` : null, r.document_url)}>{r.client_name}</EntityLink>
+                        {r.client_slug ? <> {" · "}<a className="link" href={`/org/${r.client_slug}`}>Organization page</a></> : null}
                         {r.registrant_name ? <> {" "}(registrant <EntityLink entity={linkedName("registrant", r.registrant_name, r.registrant_id, r.claim, r.registrant_slug ? `/org/${r.registrant_slug}` : null, r.document_url)}>{r.registrant_name}</EntityLink>)</> : null}
                         {r.bill_title ? <span className="text-[var(--color-muted)] text-sm"> ({r.bill_title})</span> : null}
                       </Fact>
@@ -227,7 +229,7 @@ export default function ConnectionsPanel({
           {ie.length === 0 ? (
             <p className="text-[var(--color-muted)]">No verified independent expenditures for or against this member are listed in the 2026-cycle file used here.</p>
           ) : (
-            <ul className="grid gap-2">
+            <ul className="conn-list">
               {ie.map((r: any) => {
                 const c = C[r.claim];
                 const card = cardFor(r.claim, {
@@ -245,6 +247,7 @@ export default function ConnectionsPanel({
                     <SourceCard card={card}>
                       <Fact claim={r.claim}>
                         <EntityLink entity={linkedName("pac", r.spender_name, r.spender_id, r.claim, r.org_slug ? `/org/${r.org_slug}` : null)}>{r.spender_name}</EntityLink>
+                        {r.org_slug ? <> {" · "}<a className="link" href={`/org/${r.org_slug}`}>Organization page</a></> : null}
                         {" — "}
                         {r.support_oppose_full}
                         {" "}
@@ -266,7 +269,7 @@ export default function ConnectionsPanel({
           {revolving.length === 0 ? (
             <p className="text-[var(--color-muted)]">No verified covered-position listings that name {personName} are shown in the filings retrieved so far.</p>
           ) : (
-            <ul className="grid gap-2">
+            <ul className="conn-list">
               {revolving.map((r: any) => {
                 const card = cardFor(r.claim, {
                   title: r.lobbyist_name || r.registrant_name,

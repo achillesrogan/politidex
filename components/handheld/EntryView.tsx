@@ -18,9 +18,11 @@ export default function EntryView({
   slugs,
   preface,
   coverage,
+  children,
 }: {
   coverage?: { id: string; label: string; status: string }[] | null;
   preface?: React.ReactNode;
+  children?: React.ReactNode;
   entry: {
     slug: string;
     numberLabel: string | null;
@@ -52,7 +54,7 @@ export default function EntryView({
       <div id="main" tabIndex={-1}>
       <Breadcrumbs items={[{ href: "/", label: "Browse" }, { label: entry.name }]} />
       <div className="screens-entry is-booting" id="entry-screens">
-        <section className="lcd lcd-portrait">
+        <section className="lcd lcd-portrait" id="overview">
           <div className="lcd-body">
             <PortraitImage
               src={entry.portrait ? entry.portrait.src : null}
@@ -98,7 +100,7 @@ export default function EntryView({
             </div>
           </div>
         </section>
-        <DeepRecord slug={entry.slug} chamber={entry.chamber} />
+        {children || <DeepRecord slug={entry.slug} chamber={entry.chamber} />}
       </div>
       <nav className="pager" aria-label="Adjacent entries">
         {entry.prev ? <Link className="console-btn" href={"/p/" + entry.prev.slug}>Previous<span>{entry.prev.numberLabel ? "No. " + entry.prev.numberLabel + " · " : ""}{entry.prev.name}</span></Link> : <span />}

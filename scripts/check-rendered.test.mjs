@@ -6,6 +6,8 @@ import {
   reviewNumbering,
   reviewPortraits,
   reviewRoleAwarePages,
+  reviewPatchAndConnections,
+  reviewComparePage,
 } from "./check-rendered.mjs";
 
 test("executive pages fail when Congress-only labels render", () => {
@@ -52,6 +54,20 @@ test("career terms no longer use the missing end-year placeholder", () => {
   const result = reviewCareerPlaceholders(["A000055", "A000148"]);
   assert.deepEqual(result.errors, []);
   assert.equal(result.hits, 0);
+});
+
+test("patch grids keep the neutral heading and fail on empty placeholders or logos", () => {
+  const good = reviewPatchAndConnections([{ slug: "ada", kind: "profile", file: "p/ada.html", html: '<section class="patch-strip"><h2>Top Reported Backers & Lobbying Ties</h2><p>FEC PAC</p></section>' }]);
+  assert.deepEqual(good.errors, []);
+  const empty = reviewPatchAndConnections([{ slug: "sec", kind: "profile", file: "p/sec.html", html: "<p>No FEC/LDA ties on record</p>" }]);
+  assert.ok(empty.errors.some((error) => error.includes("placeholder")));
+  const logo = reviewPatchAndConnections([{ slug: "ada", kind: "profile", file: "p/ada.html", html: '<section class="patch-strip"><h2>Top Reported Backers & Lobbying Ties</h2><img src="/logo.png" /></section>' }]);
+  assert.ok(logo.errors.some((error) => error.includes("image")));
+});
+
+test("comparison pages may say no score and no rank", () => {
+  const ok = reviewComparePage("<p>No score, no rank, and no highlighted winner.</p>", "compare.html");
+  assert.deepEqual(ok.errors, []);
 });
 
 test("portrait hosts must be official .gov sources and one known missing portrait is allowed", () => {

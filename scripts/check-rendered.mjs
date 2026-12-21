@@ -165,6 +165,43 @@ export function reviewCareerPlaceholders(bioguides) {
   return { errors, hits };
 }
 
+const PATCH_BANNED = /\b(sponsors?|owns|bought|leaderboard|battle)\b/i;
+const PATCH_EMPTY = /no (fec|lda|reported) .{0,40}(ties|backers)|ties on record|no patch/i;
+
+export function reviewPatchAndConnections(pages) {
+  const errors = [];
+  for (const page of pages) {
+    const html = String(page.html || "");
+    const text = visibleText(html);
+    const where = page.file || page.slug;
+    if (html.includes("patch-strip") || html.includes("patch-grid")) {
+      if (!text.includes("Top Reported Backers & Lobbying Ties") && !text.includes("Top Reported Backers &amp; Lobbying Ties") && !html.includes("Top Reported Backers &amp; Lobbying Ties")) {
+        errors.push(`${where}: patch grid is missing the neutral heading`);
+      }
+      if (PATCH_BANNED.test(text)) errors.push(`${where}: patch grid uses editorial wording`);
+      if (/<img\b/i.test(html.slice(html.indexOf("patch-strip"), html.indexOf("patch-strip") + 8000))) {
+        errors.push(`${where}: patch grid includes an image`);
+      }
+    }
+    if (PATCH_EMPTY.test(text) && page.kind === "profile") {
+      errors.push(`${where}: empty patch-grid placeholder is rendered`);
+    }
+    if ((html.includes("profile-connections") || text.includes("Connections/Orgs")) && /(?:fec-|lda-)/.test(html) && !/href="\/org\//.test(html)) {
+      errors.push(`${where}: Connections panel lists organization ids without /org/ links`);
+    }
+  }
+  return { errors };
+}
+
+export function reviewComparePage(html, file) {
+  const errors = [];
+  const text = visibleText(html);
+  if (/\b(score|rank|leaderboard|xp|battle)\b/i.test(text) && !/No score, no rank/.test(text)) {
+    errors.push(`${file}: comparison page uses a score or rank label`);
+  }
+  return { errors };
+}
+
 export function reviewPortraits(pages) {
   const errors = [];
   const missing = new Set();
@@ -330,6 +367,11 @@ for (const feed of feeds) {
   if (xml.includes("<item>") && !xml.includes("/p/")) errors.push(`${path.relative(root, feed)}: headline item is not a teaser link`);
 }
 const qualityPages = [...careerPages, ...indexPages];
+errors.push(...reviewPatchAndConnections(careerPages).errors);
+for (const f of html) {
+  if (!/(?:^|[\\/])compare(?:[\\/.]|$)/.test(f)) continue;
+  errors.push(...reviewComparePage(fs.readFileSync(f, "utf8"), path.relative(root, f)).errors);
+}
 errors.push(...reviewRoleAwarePages(careerPages, peopleBySlug).errors);
 errors.push(...reviewNumbering(qualityPages).errors);
 errors.push(...reviewDeadPlaceholders(careerPages, peopleBySlug).errors);

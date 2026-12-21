@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import EntryView from "@/components/handheld/EntryView";
+import ProfileFunnel from "@/components/ProfileFunnel";
 import PageTrust from "@/components/PageTrust";
 import SourceCoverage from "@/components/SourceCoverage";
 import { sourceCoverageFor } from "@/lib/source-coverage.mjs";
@@ -124,7 +125,21 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
             {sourceCoverageFor({ bioguide }) ? <SourceCoverage firstYear={memberFirstYear(bioguide)} /> : null}
           </>
         }
-      />
+      >
+        <ProfileFunnel
+          slug={entry.slug}
+          chamber={entry.chamber}
+          name={entry.name}
+          profile={pr}
+          others={members.map((row) => ({ slug: row.person.slug, name: row.person.name, office: row.person.role || null }))}
+          sources={
+            <>
+              <PageTrust retrieved={pageAsOf(pr)} />
+              {sourceCoverageFor({ bioguide }) ? <SourceCoverage firstYear={memberFirstYear(bioguide)} /> : null}
+            </>
+          }
+        />
+      </EntryView>
     </>
   );
 }

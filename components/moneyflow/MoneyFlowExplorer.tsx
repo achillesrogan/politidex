@@ -4,21 +4,17 @@ import { useEffect, useMemo, useState } from "react";
 import { fmtDate } from "@/lib/dates";
 import RecordPopover from "@/components/RecordPopover";
 import {
-  DEFAULT_DEPTH,
   FLOW_LEGEND,
   FLOW_PALETTE,
   FUNGIBILITY_NOTE,
   INDIVIDUALS_NOTE,
-  MAX_DEPTH,
   OTHER_NOTE,
   applyFilters,
+  barPercent,
   buildVisible,
-  createNestedList,
   entityFacts,
   formatMoney,
   dollarsToCents,
-  layoutTree,
-  linkPath,
   officialSourceHref,
   plainCommitteeKind,
   statedPurposeLine,
@@ -26,7 +22,6 @@ import {
   presentCommittees,
   purposeCodes,
   shardUrl,
-  strokeWidth,
 } from "@/lib/moneyflow-ui.mjs";
 
 type Source = {
@@ -41,6 +36,7 @@ type Committee = { committee_id: string; name: string; party?: string | null; of
 type Card = { source: Source; title: string; bucketNote: string | null; profile: any; purposeEntry: any } | null;
 
 const KINDS = ["any", "party", "committee", "candidate_committee", "business", "residual"];
+const TOP_N = 8;
 
 function filingBits(source: Source) {
   const check = source.check || {};
@@ -60,10 +56,13 @@ export default function MoneyFlowExplorer({ note, cycle }: { note: string; cycle
   const [purposes, setPurposes] = useState<Record<string, any>>({});
   const [shards, setShards] = useState<Record<string, any>>({});
   const [active, setActive] = useState("");
+  const [selectedKey, setSelectedKey] = useState("");
   const [expanded, setExpanded] = useState<string[]>([]);
   const [minDollars, setMinDollars] = useState("");
   const [kind, setKind] = useState("any");
   const [purpose, setPurpose] = useState("any");
+  const [query, setQuery] = useState("");
+  const [showAll, setShowAll] = useState(false);
   const [card, setCard] = useState<Card>(null);
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
   const [error, setError] = useState("");
@@ -91,8 +90,11 @@ export default function MoneyFlowExplorer({ note, cycle }: { note: string; cycle
 
   async function openCommittee(id: string) {
     setActive(id);
+    setSelectedKey("");
     setExpanded([]);
     setPurpose("any");
+    setQuery("");
+    setShowAll(false);
     setError("");
     if (shards[id]) return;
     const url = shardUrl(id);
@@ -130,9 +132,13 @@ export default function MoneyFlowExplorer({ note, cycle }: { note: string; cycle
   const shard = active ? shards[active] : null;
   const filters = { minCents: dollarsToCents(minDollars), kind, purpose, cycle };
   const view = shard ? buildVisible(shard, { filters, expanded: new Set(expanded), loaded, shardIds, purposes }) : null;
-  const layout = view ? layoutTree(view) : null;
   const codes = shard ? purposeCodes(shard.children || []) : [];
-  const shown = view?.children?.length || 0;
+  const children = view?.children || [];
+  const needle = query.trim().toLowerCase();
+  const matched = children.filter((row: any) => !needle || String(row.name || "").toLowerCase().includes(needle));
+  const shownRows = showAll ? matched : matched.slice(0, TOP_N);
+  const selected = matched.find((row: any) => row.key === selectedKey) || shownRows[0] || null;
+  const maxCents = Math.max(...matched.map((row: any) => row.amountCents || 0), 1);
   const available = shard
     ? applyFilters(shard.children || [], filters).filter((ch: any) => ch?.node?.source?.source_url && ch?.edge?.source?.source_url).length
     : 0;
@@ -141,7 +147,7 @@ export default function MoneyFlowExplorer({ note, cycle }: { note: string; cycle
     <div className="moneyflow">
       <aside className="moneyflow-note" role="note">{fungibility}</aside>
       <p className="moneyflow-depth">
-        The first view is {DEFAULT_DEPTH} levels: the committee and its reported outflows. A recipient that has its own record can be opened, up to {MAX_DEPTH} levels. Businesses stop at Spent. Residual buckets stop at the bucket name.
+        Choose a committee, then a reported outflow. The first list shows the largest rows. A recipient that has its own record can be opened beside the list.
       </p>
       <form className="moneyflow-filters" onSubmit={(e) => e.preventDefault()}>
         <label>Cycle
@@ -163,68 +169,114 @@ export default function MoneyFlowExplorer({ note, cycle }: { note: string; cycle
             {codes.map((code: string) => <option key={code} value={code}>{code}</option>)}
           </select>
         </label>
+        <label>Search recipients
+          <input value={query} aria-label="Search recipients" onChange={(e) => setQuery(e.target.value)} placeholder="Name" />
+        </label>
       </form>
       <p className="moneyflow-filter-note">Filters hide rows at each level. Hidden rows are not a new total.</p>
 
-      <div className="moneyflow-starts" role="group" aria-label="Starting committees">
-        {ordered.map((c: Committee & { controlClass: string }) => (
-          <button
-            key={c.committee_id}
-            type="button"
-            className={c.controlClass + (active === c.committee_id ? " is-active" : "")}
-            aria-pressed={active === c.committee_id}
-            onClick={() => openCommittee(c.committee_id)}
-          >
-            <span className="moneyflow-start-name">{c.name}</span>
-            <span className="moneyflow-start-meta">{c.party ? `Party code ${c.party}` : "No party code"} · {formatMoney(c.official_total_out)}</span>
-          </button>
-        ))}
-      </div>
-      {error ? <p className="moneyflow-error" role="status">{error}</p> : null}
-
-      {view && layout ? (
-        <section className="moneyflow-stage" aria-label="Reported money out">
-          <p className="moneyflow-count">Showing {shown} of {available} reported outflows at this level. Official total out {formatMoney(view.amount)}.</p>
-          <div className="moneyflow-legend">
-            <p>{INDIVIDUALS_NOTE}</p>
-            <p>{OTHER_NOTE}</p>
-            <p>Line width follows the reported amount. The amount is also written as text. The same colors are used for every committee.</p>
-            <ul className="moneyflow-key" aria-label="Colors by reported kind">
-              {FLOW_LEGEND.map((item) => (
-                <li key={item.id}>
-                  <span className="moneyflow-swatch" style={{ background: item.color }} aria-hidden="true" />
-                  <span>{item.label}</span>
-                </li>
-              ))}
-            </ul>
+      <div className="moneyflow-split">
+        <div className="moneyflow-master">
+          <div className="moneyflow-starts" role="group" aria-label="Starting committees">
+            {ordered.map((c: Committee & { controlClass: string }) => (
+              <button
+                key={c.committee_id}
+                type="button"
+                className={c.controlClass + (active === c.committee_id ? " is-active" : "")}
+                aria-pressed={active === c.committee_id}
+                onClick={() => openCommittee(c.committee_id)}
+              >
+                <span className="moneyflow-start-name">{c.name}</span>
+                <span className="moneyflow-start-meta">{c.party ? `Party code ${c.party}` : "No party code"} · {formatMoney(c.official_total_out)}</span>
+              </button>
+            ))}
           </div>
-          <div className="moneyflow-graph" role="group" aria-label="Reported money out tree">
-            <svg width={layout.width} height={layout.height} className="moneyflow-svg">
-              {layout.links.map((link: any) => (
-                <path key={link.key} d={linkPath(link)} className="moneyflow-stroke" stroke={FLOW_PALETTE[link.flow]?.color || FLOW_PALETTE.account.color} strokeWidth={strokeWidth(link.cents, layout.maxCents)} fill="none" />
-              ))}
-              {layout.nodes.map((node: any) => {
-                const plain = plainCommitteeKind(node.data.profile);
-                const color = FLOW_PALETTE[node.data.flow]?.color || FLOW_PALETTE.account.color;
-                return (
-                  <foreignObject key={node.key} x={node.x} y={node.y} width={248} height={136}>
-                    <div className="moneyflow-node" style={{ borderLeft: `4px solid ${color}` }}>
-                      <button type="button" className="moneyflow-node-btn" aria-expanded={node.data.expandable ? (node.data.expanded ? "true" : "false") : undefined} onClick={(event) => (node.data.expandable ? toggle(node.data) : showRecord(node.data.nodeSource, node.data.name, node.data.bucketNote, node.data.profile, event, node.data.statedPurpose))}>
-                        <span className="moneyflow-node-name">{node.data.name}</span>
-                        {plain ? <span className="moneyflow-node-kind">{plain}</span> : null}
-                        {statedPurposeLine(node.data.statedPurpose) ? <span className="moneyflow-node-purpose">{statedPurposeLine(node.data.statedPurpose)?.text}</span> : null}
-                        <span className="moneyflow-node-amt">{formatMoney(node.data.amount)}{node.data.edgeKind && node.data.edgeKind.toLowerCase() !== String(node.data.terminalLabel || "").toLowerCase() ? ` · ${node.data.edgeKind}` : ""}{node.data.terminalLabel ? ` · ${node.data.terminalLabel}` : ""}</span>
+          {error ? <p className="moneyflow-error" role="status">{error}</p> : null}
+          {view ? (
+            <section className="moneyflow-stage" aria-label="Reported money out">
+              <p className="moneyflow-count">Showing {shownRows.length} of {matched.length} matching rows ({available} reported outflows at this level). Official total out {formatMoney(view.amount)}.</p>
+              <div className="moneyflow-legend">
+                <p>{INDIVIDUALS_NOTE}</p>
+                <p>{OTHER_NOTE}</p>
+                <p>Bar length follows the reported amount. The amount is also written as text. The same colors are used for every committee.</p>
+                <ul className="moneyflow-key" aria-label="Colors by reported kind">
+                  {FLOW_LEGEND.map((item) => (
+                    <li key={item.id}>
+                      <span className="moneyflow-swatch" style={{ background: item.color }} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="moneyflow-chips" role="group" aria-label="Kind filters">
+                {KINDS.map((k) => (
+                  <button key={k} type="button" className={kind === k ? "moneyflow-chip is-active" : "moneyflow-chip"} aria-pressed={kind === k} onClick={() => setKind(k)}>
+                    {k === "any" ? "Any kind" : k.replaceAll("_", " ")}
+                  </button>
+                ))}
+              </div>
+              <ul className="moneyflow-rows">
+                {shownRows.map((row: any) => {
+                  const color = FLOW_PALETTE[row.flow]?.color || FLOW_PALETTE.account.color;
+                  return (
+                    <li key={row.key}>
+                      <button
+                        type="button"
+                        className={selected && selected.key === row.key ? "moneyflow-row is-active" : "moneyflow-row"}
+                        aria-pressed={selected ? selected.key === row.key : false}
+                        onClick={() => setSelectedKey(row.key)}
+                      >
+                        <span className="moneyflow-row-name">{row.name}</span>
+                        <span className="moneyflow-row-amt">{formatMoney(row.amount)}</span>
+                        <span className="moneyflow-bar" aria-hidden="true">
+                          <span style={{ width: `${barPercent(row.amountCents, maxCents)}%`, background: color }} />
+                        </span>
+                        <span className="moneyflow-bar-label">Relative to the largest amount in this list</span>
                       </button>
-                      <button type="button" className="moneyflow-record" onClick={(event) => showRecord(node.data.edgeSource || node.data.nodeSource, node.data.edgeKind || node.data.name, node.data.bucketNote, node.data.profile, event, node.data.statedPurpose)}>Record</button>
-                    </div>
-                  </foreignObject>
-                );
-              })}
-            </svg>
-          </div>
-          {createNestedList(view, { onToggle: toggle, onRecord: showRecord })}
-        </section>
-      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+              {matched.length > TOP_N && !showAll ? (
+                <button type="button" className="moneyflow-text-btn" onClick={() => setShowAll(true)}>Show {matched.length - TOP_N} more</button>
+              ) : null}
+            </section>
+          ) : null}
+        </div>
+        <aside className="moneyflow-detail" aria-live="polite">
+          {selected ? (
+            <>
+              <p className="tag moneyflow-kicker">{plainCommitteeKind(selected.profile) || selected.edgeKind || "Reported outflow"}</p>
+              <h2 className="font-display text-2xl font-bold mt-1">{selected.name}</h2>
+              <p className="moneyflow-node-amt">{formatMoney(selected.amount)}{selected.edgeKind ? ` · ${selected.edgeKind}` : ""}{selected.terminalLabel ? ` · ${selected.terminalLabel}` : ""}</p>
+              {statedPurposeLine(selected.statedPurpose) ? <p className="moneyflow-purpose">{statedPurposeLine(selected.statedPurpose)?.text}</p> : null}
+              {selected.bucketNote ? <p className="moneyflow-bucket-note">{selected.bucketNote}</p> : null}
+              <p className="mt-3">
+                <button type="button" className="moneyflow-record" onClick={(event) => showRecord(selected.edgeSource || selected.nodeSource, selected.edgeKind || selected.name, selected.bucketNote, selected.profile, event, selected.statedPurpose)}>Record</button>
+                {selected.expandable ? (
+                  <button type="button" className="moneyflow-text-btn" aria-expanded={selected.expanded ? "true" : "false"} onClick={() => toggle(selected)}>
+                    {selected.expanded ? "Hide reported outflows" : "Show reported outflows"}
+                  </button>
+                ) : null}
+              </p>
+              {selected.expanded && selected.children && selected.children.length ? (
+                <ul className="moneyflow-rows">
+                  {selected.children.slice(0, TOP_N).map((child: any) => (
+                    <li key={child.key}>
+                      <button type="button" className="moneyflow-row" onClick={() => setSelectedKey(child.key)}>
+                        <span className="moneyflow-row-name">{child.name}</span>
+                        <span className="moneyflow-row-amt">{formatMoney(child.amount)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </>
+          ) : (
+            <p className="hint">Choose a committee to pin its reported outflows here.</p>
+          )}
+        </aside>
+      </div>
 
       <RecordPopover open={Boolean(card)} anchor={anchor} onClose={() => setCard(null)}>
         {card ? (

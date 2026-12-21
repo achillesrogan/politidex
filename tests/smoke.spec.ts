@@ -55,7 +55,7 @@ for (const path of pages) {
       await expect(page.getByRole("heading", { name: "A field guide to U.S. politicians, built only from verifiable records" })).toBeVisible();
       await expect(page.getByText("Politidex is built to be the second edge of that sword")).toBeVisible();
     }
-    if (path === "/compare") await expect(page.getByText("Coming soon.")).toBeVisible();
+    if (path === "/compare") await expect(page.getByText("No officials are on file for comparison in this build.")).toBeVisible();
     if (path === "/corrections") await expect(page.getByText("This form is not open yet.")).toBeVisible();
     if (path === "/login") await expect(page.getByText("Sign-in is not available yet")).toBeVisible();
     if (path === "/reply/verify") await expect(page.getByText("This link is not valid.")).toBeVisible();
