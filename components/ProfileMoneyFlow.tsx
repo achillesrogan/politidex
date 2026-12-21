@@ -17,6 +17,7 @@ type Row = {
   sourceHref?: string | null;
   officialId?: string | null;
   recipientName?: string | null;
+  description?: string | null;
   bar: number;
 };
 
@@ -108,6 +109,7 @@ export default function ProfileMoneyFlow({ buckets }: { buckets: Buckets }) {
             <>
               <p className="tag">{active.category}</p>
               <h3>{active.name}</h3>
+              {active.orgSlug && active.description ? <p className="hint" data-org-desc="">{active.description}</p> : null}
               <p className="tabular-nums">{usd(active.amount)}</p>
               <p className="hint">Filed amount from the official record listed for this row.</p>
               <span data-fact="" data-claim={active.claim} className="flow-claim">Verified filing row</span>

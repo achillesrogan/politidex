@@ -23,6 +23,7 @@ export default function BackerPatchGrid({ profile }: { profile: any }) {
                 {patch.orgSlug ? <Link href={`/org/${patch.orgSlug}`}>{patch.name}</Link> : patch.name}
               </p>
               <span className="patch-tag">{patch.category}</span>
+              {patch.description ? <p className="patch-desc" data-org-desc="">{patch.description}</p> : null}
               <Fact claim={patch.claim} className="patch-amt tabular-nums">{amountText}</Fact>
               <span className="patch-bar" aria-hidden="true">
                 <span style={{ width: `${patch.bar}%` }} />

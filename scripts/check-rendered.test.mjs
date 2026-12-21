@@ -9,6 +9,7 @@ import {
   reviewPatchAndConnections,
   reviewComparePage,
   reviewProfileIa,
+  reviewRoleRecords,
 } from "./check-rendered.mjs";
 
 test("executive pages fail when Congress-only labels render", () => {
@@ -66,6 +67,38 @@ test("patch grids keep the neutral heading and fail on empty placeholders or log
   assert.ok(logo.errors.some((error) => error.includes("image")));
 });
 
+test("banned patch and summary wording is scoped away from bill Sponsor excerpts", () => {
+  const billExcerpt = '<p class="bill-excerpt">Sponsor: Rep. Ada Example. Congress.gov lists this measure.</p>';
+  const patchOk = reviewPatchAndConnections([{
+    slug: "ada",
+    kind: "profile",
+    file: "p/ada.html",
+    html: '<section class="patch-strip"><h2>Top Reported Backers & Lobbying Ties</h2><ul class="patch-grid"><li class="patch-tile"><p>FEC PAC</p></li></ul></section>' + billExcerpt,
+  }]);
+  assert.deepEqual(patchOk.errors, []);
+  const patchBad = reviewPatchAndConnections([{
+    slug: "ada",
+    kind: "profile",
+    file: "p/ada.html",
+    html: '<section class="patch-strip"><h2>Top Reported Backers & Lobbying Ties</h2><p>This PAC bought access.</p></section>' + billExcerpt,
+  }]);
+  assert.ok(patchBad.errors.some((error) => error.includes("editorial wording")));
+  const summaryOk = reviewProfileIa([{
+    slug: "ada",
+    kind: "profile",
+    file: "p/ada.html",
+    html: '<p>Report an error / Request a correction</p><h2>Sponsored bills</h2><p class="profile-summary">Congress.gov lists 3 bills and resolutions introduced by this official.</p>' + billExcerpt,
+  }]);
+  assert.equal(summaryOk.errors.filter((error) => error.includes("banned wording")).length, 0);
+  const summaryBad = reviewProfileIa([{
+    slug: "ada",
+    kind: "profile",
+    file: "p/ada.html",
+    html: '<p>Report an error / Request a correction</p><p class="profile-summary">This official bought influence.</p>' + billExcerpt,
+  }]);
+  assert.ok(summaryBad.errors.some((error) => error.includes("banned wording")));
+});
+
 test("profiles carry a correction link and nav omits retired tool routes", () => {
   const missing = reviewProfileIa([{ slug: "ada", kind: "profile", file: "p/ada.html", html: "<article></article>" }]);
   assert.ok(missing.errors.some((error) => error.includes("correction link")));
@@ -88,4 +121,12 @@ test("portrait hosts must be official .gov sources and one known missing portrai
   const knownGap = reviewPortraits([{ slug: "alan-armstrong", html: '<div class="plate-ph">AA</div><p>Official portrait not available.</p>', file: "p/alan-armstrong.html", kind: "profile" }]);
   assert.equal(knownGap.missing, 1);
   assert.deepEqual(knownGap.errors, []);
+});
+
+test("role-record checks require descriptions on clickable org cards when those cards render", () => {
+  const people = new Map([["ada", { slug: "ada", kind: "congress", chamber: "house", role: "Representative" }]]);
+  const missing = reviewRoleRecords([{ slug: "ada", kind: "profile", file: "p/ada.html", html: '<a href="/org/fec-c00000001">PAC</a>' }], people);
+  assert.ok(missing.errors.some((error) => error.includes("filing-grounded description")));
+  const present = reviewRoleRecords([{ slug: "ada", kind: "profile", file: "p/ada.html", html: '<a href="/org/fec-c00000001">PAC</a><p data-org-desc="">FEC committee type: PAC - qualified.</p>' }], people);
+  assert.equal(present.errors.filter((error) => error.includes("filing-grounded")).length, 0);
 });

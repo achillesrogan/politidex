@@ -6,6 +6,7 @@ import PageTrust from "@/components/PageTrust";
 import SourceCard from "@/components/SourceCard";
 import { org, orgIndex, verified, fmtUSD, claims as allClaims } from "@/lib/data";
 import { entityRecord, latestRetrieved } from "@/lib/entity-registry.mjs";
+import { orgDescription, orgFilingTotals } from "@/lib/role-record.mjs";
 import { orgCategoryLabel, designationLabel, committeeTypeLabel } from "@/lib/labels";
 import type { SourceCardInfo, SourceLink } from "@/components/SourceCard";
 import { publicSourceHref, renderedSourceHref } from "@/lib/source-href.mjs";
@@ -42,6 +43,8 @@ export default async function OrgPage({ params }: { params: Promise<{ slug: stri
   if (!members.length) notFound();
   const C = allClaims();
   const kindLabel = o.kind === "fec-committee" ? "Political committee (FEC)" : o.kind === "lda-client" && o.client_individual ? "LDA client (individual)" : o.kind === "lda-client" ? "LDA client" : o.kind === "lda-registrant" && o.registrant_individual ? "LDA registrant (individual)" : o.kind === "lda-registrant" ? "LDA registrant" : "Organization";
+  const described = orgDescription({ orgSlug: slug, committeeId: o.committee_id, ldaId: o.lda_id, org: o });
+  const totals = orgFilingTotals({ ...o, members });
   return (
     <article>
       <Breadcrumbs items={[{ href: "/", label: "Browse" }, { label: o.name }]} />
@@ -59,6 +62,7 @@ export default async function OrgPage({ params }: { params: Promise<{ slug: stri
         </h1>
         <div className="mt-3"><PageTrust retrieved={latestRetrieved(members.map((m: { claim?: string }) => verified(m.claim)?.retrieved_at))} /></div>
         {o.connected_org && <p className="text-lg text-[var(--color-muted)] mt-1">Connected organization (as listed with FEC): {o.connected_org}</p>}
+        {described && described.description ? <p className="mt-3" data-org-desc="">{described.description}</p> : null}
       </header>
       <section className="newspaper-card p-5 sm:p-6 border-l-4 !border-l-[var(--color-record)]">
         <div className="tag text-[var(--color-record)]">Record</div>
@@ -71,6 +75,10 @@ export default async function OrgPage({ params }: { params: Promise<{ slug: stri
           {o.kind === "fec-committee" && <><dt className="font-semibold">Interest group category</dt><dd>{orgCategoryLabel(o.org_type_full)}</dd></>}
           {(designationLabel(o.designation, o.designation_full) || o.designation_full) && <><dt className="font-semibold">Designation</dt><dd>{designationLabel(o.designation, o.designation_full) || o.designation_full}</dd></>}
         </dl>
+        {totals.fecTotal != null ? <p className="text-sm mb-2">Filed FEC amounts on the linked official records: {fmtUSD(totals.fecTotal)} across {totals.fecRows} listed {totals.fecRows === 1 ? "row" : "rows"}.</p> : null}
+        {totals.ldaRows ? <p className="text-sm mb-2">LDA matches on the linked official records: {totals.ldaRows}.</p> : null}
+        {described && described.issue_area ? <p className="text-sm mb-2">LDA general description / sector: {described.issue_area}.</p> : null}
+        {totals.issues.length ? <p className="text-sm mb-2">Issue areas stored on linked LDA rows: {totals.issues.join(", ")}.</p> : null}
         <p className="text-sm text-[var(--color-muted)] mb-3">
           This page lists current members whose published Connections panel includes this organization. It is not a complete list of every appearance in the official file.
         </p>

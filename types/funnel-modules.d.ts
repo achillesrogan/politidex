@@ -14,6 +14,7 @@ declare module "@/lib/backer-patches.mjs" {
     orgSlug?: string | null;
     sourceHref?: string | null;
     kind: string;
+    description?: string | null;
     bar: number;
     barLabel: string;
   }>;
@@ -51,6 +52,33 @@ declare module "@/lib/profile-summaries.mjs" {
     statements: string | null;
   };
   export function summaryCopyIsNeutral(text: string): boolean;
+}
+
+declare module "@/lib/role-record.mjs" {
+  export function actionsFor(input?: { slug?: string | null; bioguide?: string | null }): {
+    notes: Array<{ kind?: string; text: string; href: string; retrieved_at: string; source_name?: string }>;
+    actions: Array<{ kind?: string; text: string; href: string; retrieved_at: string; source_name?: string }>;
+    role: string | null;
+    chamber: string | null;
+    name?: string | null;
+  };
+  export function isNonvotingRole(role?: string | null): boolean;
+  export function orgDescription(input?: unknown): {
+    description: string;
+    href?: string | null;
+    retrieved_at?: string | null;
+    source_name?: string;
+    entity_type?: string;
+    issue_area?: string | null;
+  } | null;
+  export function describeFromOrgRecord(org: unknown): { description: string } | null;
+  export function orgFilingTotals(org: unknown): {
+    fecTotal: number | null;
+    fecRows: number;
+    ldaRows: number | null;
+    issues: string[];
+  };
+  export function readRecordCoverage(): Record<string, unknown>;
 }
 
 declare module "@/lib/prior-roles.mjs" {

@@ -26,9 +26,9 @@ export function reviewCareerPages(pages, peopleBySlug) {
       if (!retrieved) errors.push(`${where}: career fact has no retrieval date`);
       let host = "";
       try { host = new URL(href).hostname.toLowerCase().replace(/\.$/, ""); } catch { host = ""; }
-      const allowed = host === "congress.gov" || host.endsWith(".congress.gov") || host === "fec.gov" || host.endsWith(".fec.gov") || host === "lda.gov" || host.endsWith(".lda.gov");
-      if (!allowed || host === "api.congress.gov" || href.includes("api.congress.gov")) {
-        errors.push(`${where}: career fact source is not a public congress.gov, fec.gov, or lda.gov URL`);
+      const allowed = host.endsWith(".gov") || host === "federalregister.gov" || host.endsWith(".federalregister.gov");
+      if (!allowed || host === "api.congress.gov" || href.includes("api.congress.gov") || href.includes("api_key=")) {
+        errors.push(`${where}: career fact source is not a public .gov or Federal Register URL`);
       }
     }
   }
@@ -166,7 +166,40 @@ export function reviewCareerPlaceholders(bioguides) {
 }
 
 const PATCH_BANNED = /\b(sponsors?|owns|bought|leaderboard|battle)\b/i;
+const SUMMARY_BANNED = /\b(sponsors?|owns|bought|leaderboard|battle|verdict)\b/i;
 const PATCH_EMPTY = /no (fec|lda|reported) .{0,40}(ties|backers)|ties on record|no patch/i;
+
+function extractClassBlocks(html, className) {
+  const source = String(html || "");
+  const blocks = [];
+  const open = new RegExp("<([a-z0-9]+)([^>]*\\b" + className + "\\b[^>]*)>", "ig");
+  let match;
+  while ((match = open.exec(source))) {
+    const tag = match[1];
+    const start = match.index;
+    const afterOpen = start + match[0].length;
+    if (/\/>$/.test(match[0])) {
+      blocks.push(match[0]);
+      continue;
+    }
+    const closer = new RegExp("</" + tag + "\\s*>", "ig");
+    closer.lastIndex = afterOpen;
+    const end = closer.exec(source);
+    blocks.push(end ? source.slice(start, end.index + end[0].length) : source.slice(start));
+  }
+  return blocks;
+}
+
+export function patchGridMarkup(html) {
+  const source = String(html || "");
+  const strips = extractClassBlocks(source, "patch-strip");
+  if (strips.length) return strips.join("\n");
+  return extractClassBlocks(source, "patch-grid").join("\n");
+}
+
+export function profileSummaryMarkup(html) {
+  return extractClassBlocks(html, "profile-summary").join("\n");
+}
 
 export function reviewPatchAndConnections(pages) {
   const errors = [];
@@ -174,12 +207,14 @@ export function reviewPatchAndConnections(pages) {
     const html = String(page.html || "");
     const text = visibleText(html);
     const where = page.file || page.slug;
+    const patchHtml = patchGridMarkup(html);
     if (html.includes("patch-strip") || html.includes("patch-grid")) {
-      if (!text.includes("Top Reported Backers & Lobbying Ties") && !text.includes("Top Reported Backers &amp; Lobbying Ties") && !html.includes("Top Reported Backers &amp; Lobbying Ties")) {
+      const patchText = visibleText(patchHtml);
+      if (!patchText.includes("Top Reported Backers & Lobbying Ties") && !patchHtml.includes("Top Reported Backers &amp; Lobbying Ties") && !html.includes("Top Reported Backers &amp; Lobbying Ties")) {
         errors.push(`${where}: patch grid is missing the neutral heading`);
       }
-      if (PATCH_BANNED.test(text)) errors.push(`${where}: patch grid uses editorial wording`);
-      if (/<img\b/i.test(html.slice(html.indexOf("patch-strip"), html.indexOf("patch-strip") + 8000))) {
+      if (PATCH_BANNED.test(patchText)) errors.push(`${where}: patch grid uses editorial wording`);
+      if (/<img\b/i.test(patchHtml)) {
         errors.push(`${where}: patch grid includes an image`);
       }
     }
@@ -195,6 +230,67 @@ export function reviewPatchAndConnections(pages) {
 
 const RETIRED_NAV = /href="\/(money-flow|connections|politi-matrix|compare|people|login|sign-in|auth)"/;
 
+export function reviewRoleRecords(pages, peopleBySlug) {
+  const errors = [];
+  const actionsPath = path.join(process.cwd(), "data", "records", "actions.json");
+  const priorPath = path.join(process.cwd(), "data", "career", "prior-roles.json");
+  const orgsPath = path.join(process.cwd(), "data", "records", "org-descriptions.json");
+  const actions = fs.existsSync(actionsPath) ? JSON.parse(fs.readFileSync(actionsPath, "utf8")) : { people: {} };
+  const prior = fs.existsSync(priorPath) ? JSON.parse(fs.readFileSync(priorPath, "utf8")) : { members: {}, executives: {} };
+  const orgs = fs.existsSync(orgsPath) ? JSON.parse(fs.readFileSync(orgsPath, "utf8")) : { fec: {}, lda_clients: {} };
+  const people = actions.people || {};
+  if (Object.keys(people).length) {
+    const president = Object.values(people).find((row) => row && /President of the United States/.test(row.role || ""));
+    const vp = Object.values(people).find((row) => row && /Vice President of the United States/.test(row.role || ""));
+    const cabinet = Object.values(people).filter((row) => row && row.chamber === "executive" && row.role && !/President of the United States|Vice President/.test(row.role));
+    if (!president || !(president.actions || []).length) errors.push("actions.json: president is missing role-authentic actions");
+    if (!vp || !(vp.actions || []).some((row) => row && /tie[-_ ]break/i.test((row.kind || "") + " " + (row.text || "")))) errors.push("actions.json: vice president is missing Senate tie-break records");
+    if (cabinet.length && cabinet.filter((row) => (row.actions || []).length).length < cabinet.length) {
+      errors.push("actions.json: a cabinet or agency profile is missing role-authentic actions");
+    }
+    const delegates = Object.values(people).filter((row) => row && (row.role === "Delegate" || row.role === "Resident Commissioner"));
+    if (delegates.length && delegates.some((row) => !(row.notes || []).some((note) => note && note.kind === "nonvoting"))) {
+      errors.push("actions.json: a delegate or resident commissioner is missing the non-voting status note");
+    }
+  }
+  if (Object.keys(prior.members || {}).length + Object.keys(prior.executives || {}).length === 0 && Object.keys(people).length) {
+    errors.push("prior-roles.json: no verified pre-government roles are stored");
+  }
+  for (const [id, row] of Object.entries(orgs.fec || {})) {
+    if (!row || !String(row.description || "").trim()) errors.push(`org-descriptions.json: FEC committee ${id} has an empty description`);
+  }
+  for (const [id, row] of Object.entries(orgs.lda_clients || {})) {
+    if (!row || !String(row.description || "").trim()) errors.push(`org-descriptions.json: LDA client ${id} has an empty description`);
+  }
+  for (const page of pages) {
+    const html = String(page.html || "");
+    const text = visibleText(html);
+    const where = page.file || page.slug;
+    const person = peopleBySlug.get(page.slug);
+    if (!person) continue;
+    const executive = person.kind === "executive" || person.chamber === "executive";
+    if (html.includes('href="/org/') || html.includes("patch-tile") || html.includes('id="money-flow"') || html.includes("Organization page")) {
+      const clickable = [...html.matchAll(/href="\/org\/[^"]+"/g)];
+      if (clickable.length && !html.includes("data-org-desc")) {
+        errors.push(`${where}: clickable organization card is missing a filing-grounded description`);
+      }
+    }
+    if (page.kind === "org" && !html.includes("data-org-desc") && !/Committee type|LDA client|LDA registrant|Political committee/.test(text)) {
+      errors.push(`${where}: organization page is missing a filing-grounded description`);
+    }
+    if (executive && Object.keys(people).length && !/Actions in office/.test(text) && people[page.slug]) {
+      errors.push(`${where}: executive profile is missing Actions in office`);
+    }
+    if ((person.role === "Delegate" || person.role === "Resident Commissioner") && /Missed votes:/.test(text)) {
+      errors.push(`${where}: non-voting member page shows a missed-floor-vote figure`);
+    }
+    if ((person.role === "Delegate" || person.role === "Resident Commissioner") && Object.keys(people).length && !/cannot vote on final House passage/.test(text)) {
+      errors.push(`${where}: non-voting member page is missing the factual non-voting status note`);
+    }
+  }
+  return { errors };
+}
+
 export function reviewProfileIa(pages) {
   const errors = [];
   for (const page of pages) {
@@ -208,7 +304,7 @@ export function reviewProfileIa(pages) {
       if (/No sponsored bills on file|No public statements on file|Before Government[\s\S]{0,40}Not available/i.test(text)) {
         errors.push(`${where}: empty summary or prior-role placeholder is rendered`);
       }
-      if (/\b(sponsors?|owns|bought|leaderboard|battle|verdict)\b/i.test(text) && /profile-summary/.test(html)) {
+      if (SUMMARY_BANNED.test(visibleText(profileSummaryMarkup(html)))) {
         errors.push(`${where}: profile summary uses banned wording`);
       }
     }
@@ -401,6 +497,12 @@ for (const f of html) {
   errors.push(...reviewComparePage(fs.readFileSync(f, "utf8"), path.relative(root, f)).errors);
 }
 errors.push(...reviewRoleAwarePages(careerPages, peopleBySlug).errors);
+const orgPages = [];
+for (const f of html) {
+  if (!f.includes(`${path.sep}org${path.sep}`) || f.endsWith(`${path.sep}_none.html`)) continue;
+  orgPages.push({ slug: path.basename(f, ".html"), html: fs.readFileSync(f, "utf8"), file: path.relative(root, f), kind: "org" });
+}
+errors.push(...reviewRoleRecords([...careerPages, ...orgPages], peopleBySlug).errors);
 errors.push(...reviewNumbering(qualityPages).errors);
 errors.push(...reviewDeadPlaceholders(careerPages, peopleBySlug).errors);
 const portraits = reviewPortraits(qualityPages);

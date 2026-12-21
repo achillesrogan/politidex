@@ -7,6 +7,7 @@ import { orgCategoryLabel, designationLabel, committeeTypeLabel } from "@/lib/la
 import type { SourceCardInfo, SourceLink } from "@/components/SourceCard";
 import { fmtDate } from "@/lib/dates";
 import { renderedSourceHref } from "@/lib/source-href.mjs";
+import { orgDescription } from "@/lib/role-record.mjs";
 
 function cardFor(id: string | undefined, opts: { title?: string; summary?: string; extra?: string[]; links?: SourceLink[] }): SourceCardInfo | null {
   const c = verified(id);
@@ -166,6 +167,9 @@ export default function ConnectionsPanel({
                         {r.org_slug ? <> {" · "}<a className="link" href={`/org/${r.org_slug}`}>Organization page</a></> : null}
                         {" — "}
                         {fmtUSD(r.total)}
+                        {r.org_slug && orgDescription({ orgSlug: r.org_slug, committeeId: r.giver_id })?.description ? (
+                          <span className="block text-sm" data-org-desc="">{orgDescription({ orgSlug: r.org_slug, committeeId: r.giver_id })?.description}</span>
+                        ) : null}
                         <span className="text-[var(--color-muted)] text-sm">
                           {" "}({r.count} {r.count === 1 ? "receipt" : "receipts"}
                           {r.recipient_role === "leadership_pac" ? " · leadership PAC" : ""})
@@ -213,6 +217,9 @@ export default function ConnectionsPanel({
                         {" — "}
                         <EntityLink entity={linkedName("client", r.client_name, r.client_id, r.claim, r.client_slug ? `/org/${r.client_slug}` : null, r.document_url)}>{r.client_name}</EntityLink>
                         {r.client_slug ? <> {" · "}<a className="link" href={`/org/${r.client_slug}`}>Organization page</a></> : null}
+                        {r.client_slug && orgDescription({ orgSlug: r.client_slug, ldaId: r.client_id })?.description ? (
+                          <span className="block text-sm" data-org-desc="">{orgDescription({ orgSlug: r.client_slug, ldaId: r.client_id })?.description}</span>
+                        ) : null}
                         {r.registrant_name ? <> {" "}(registrant <EntityLink entity={linkedName("registrant", r.registrant_name, r.registrant_id, r.claim, r.registrant_slug ? `/org/${r.registrant_slug}` : null, r.document_url)}>{r.registrant_name}</EntityLink>)</> : null}
                         {r.bill_title ? <span className="text-[var(--color-muted)] text-sm"> ({r.bill_title})</span> : null}
                       </Fact>

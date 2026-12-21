@@ -1,0 +1,16 @@
+{
+ "retrieved_at": "2026-12-21T02:19:26+00:00",
+ "congress_members": 538,
+ "executives": 23,
+ "prior_roles_congress": 460,
+ "prior_roles_executives": 23,
+ "prior_roles_total": 483,
+ "actions_congress": 538,
+ "actions_executives": 23,
+ "fec_org_descriptions": 21229,
+ "lda_client_descriptions": 24974,
+ "cdir_bios_parsed": 485,
+ "house_votes": 742,
+ "senate_votes": 999,
+ "delegates": 6
+}
