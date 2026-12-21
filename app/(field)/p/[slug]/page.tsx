@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import EntryView from "@/components/handheld/EntryView";
+import ProfileCompare from "@/components/ProfileCompare";
 import ProfileFunnel from "@/components/ProfileFunnel";
 import PageTrust from "@/components/PageTrust";
 import SourceCoverage from "@/components/SourceCoverage";
@@ -10,6 +11,7 @@ import { memberFirstYear } from "@/lib/career-record.mjs";
 import { claims, claimsSnapshotPresent, profile, verified } from "@/lib/data";
 import { recordCoverage, recordCoverageEnabled } from "@/lib/record-coverage.mjs";
 import { loadCatalog, teaserFor } from "@/lib/handheld.mjs";
+import { headerSummary } from "@/lib/profile-summaries.mjs";
 import { jsonLdScript, memberSeo } from "@/lib/seo.mjs";
 import { SITE } from "@/lib/site";
 
@@ -88,6 +90,18 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
     committees: (entry.values.committees || []).map((item: { name: string }) => item.name),
     image: entry.values.portrait ? entry.values.portrait.src : null,
   }, SITE.url);
+  const region = entry.values.state
+    ? entry.values.state.value + (entry.values.district ? " " + entry.values.district.value : "")
+    : null;
+  const summary = headerSummary({
+    name: entry.name,
+    office: entry.values.office ? entry.values.office.value : null,
+    region,
+    party: entry.values.party ? entry.values.party.value : null,
+    terms: entry.values.terms && entry.values.terms.display ? entry.values.terms.display : null,
+    receipts: entry.values.receipts && entry.values.receipts.display ? entry.values.receipts.display : null,
+  });
+  const others = members.map((row) => ({ slug: row.person.slug, name: row.person.name, office: row.person.role || null }));
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(seo.jsonLd) }} />
@@ -119,6 +133,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
         }}
         coverage={recordCoverageEnabled(process.env) ? recordCoverage(pr, claimsSnapshotPresent() ? claims() : null) : null}
         slugs={members.map((row) => row.person.slug)}
+        summary={summary}
+        toolbar={<ProfileCompare slug={entry.slug} others={others} />}
         preface={
           <>
             <PageTrust retrieved={pageAsOf(pr)} />
@@ -133,7 +149,6 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
           bioguide={entry.bioguide}
           role={entry.values.office ? entry.values.office.value : null}
           profile={pr}
-          others={members.map((row) => ({ slug: row.person.slug, name: row.person.name, office: row.person.role || null }))}
           sources={
             <>
               <PageTrust retrieved={pageAsOf(pr)} />

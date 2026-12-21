@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { fmtDate } from "@/lib/dates";
 
 import { missingFactLabel } from "@/lib/fact-gap.mjs";
@@ -27,6 +27,11 @@ type DeepPayload = {
   note: { text: string; source: string | null; retrieved: string | null } | null;
 };
 
+type DeepStatus = "loading" | "ready" | "signin" | "missing";
+type DeepState = { status: DeepStatus; data: DeepPayload | null; chamber?: string | null };
+
+const DeepRecordContext = createContext<DeepState | null>(null);
+
 const CONGRESS_TABS = [
   ["record", "Record"],
   ["path", "Path"],
@@ -41,8 +46,8 @@ const EXECUTIVE_TABS = [
   ["note", "Note"],
 ] as const;
 
-export default function DeepRecord({ slug, chamber }: { slug: string; chamber?: string | null }) {
-  const [status, setStatus] = useState<"loading" | "ready" | "signin" | "missing">("loading");
+function useDeepRecord(slug: string, chamber?: string | null): DeepState {
+  const [status, setStatus] = useState<DeepStatus>("loading");
   const [data, setData] = useState<DeepPayload | null>(null);
 
   useEffect(() => {
@@ -69,6 +74,23 @@ export default function DeepRecord({ slug, chamber }: { slug: string; chamber?: 
     };
   }, [slug]);
 
+  return { status, data, chamber };
+}
+
+export function DeepRecordProvider({
+  slug,
+  chamber,
+  children,
+}: {
+  slug: string;
+  chamber?: string | null;
+  children: ReactNode;
+}) {
+  const value = useDeepRecord(slug, chamber);
+  return <DeepRecordContext.Provider value={value}>{children}</DeepRecordContext.Provider>;
+}
+
+function StatusBlock({ status }: { status: DeepStatus }) {
   if (status === "signin") {
     return (
       <section className="lcd lcd-data" aria-labelledby="deep-signin">
@@ -78,15 +100,32 @@ export default function DeepRecord({ slug, chamber }: { slug: string; chamber?: 
       </section>
     );
   }
-  if (status !== "ready" || !data) {
-    return (
-      <section className="lcd lcd-data">
-        <p className="hint">{status === "missing" ? "The rest of this record is not available." : "The rest of this record loads in the browser."}</p>
-      </section>
-    );
-  }
-  const executive = chamber === "executive" || data.kind === "executive" || data.chamber === "executive";
-  const priorRoles = (data.career && data.career.priorRoles) || [];
+  return (
+    <section className="lcd lcd-data">
+      <p className="hint">{status === "missing" ? "The rest of this record is not available." : "The rest of this record loads in the browser."}</p>
+    </section>
+  );
+}
+
+export function DeepRecordPanel({
+  panel,
+  hidePriorRoles = false,
+  showStatus = false,
+}: {
+  panel: "record" | "path" | "posts" | "bills" | "givers" | "note";
+  hidePriorRoles?: boolean;
+  showStatus?: boolean;
+}) {
+  const ctx = useContext(DeepRecordContext);
+  if (!ctx) return null;
+  if (ctx.status !== "ready" || !ctx.data) return showStatus ? <StatusBlock status={ctx.status} /> : null;
+  return <PanelBody panel={panel} data={ctx.data} chamber={ctx.chamber} hidePriorRoles={hidePriorRoles} embedded />;
+}
+
+export default function DeepRecord({ slug, chamber }: { slug: string; chamber?: string | null }) {
+  const state = useDeepRecord(slug, chamber);
+  if (state.status !== "ready" || !state.data) return <StatusBlock status={state.status} />;
+  const executive = chamber === "executive" || state.data.kind === "executive" || state.data.chamber === "executive";
   const tabs = executive ? EXECUTIVE_TABS : CONGRESS_TABS;
   return (
     <section className="lcd lcd-data">
@@ -97,92 +136,139 @@ export default function DeepRecord({ slug, chamber }: { slug: string; chamber?: 
           </li>
         ))}
       </ul>
-      <div className="tab-panel" role="tabpanel" id="panel-record" aria-labelledby="tab-record">
+      <PanelBody panel="record" data={state.data} chamber={chamber} tabbed />
+      {executive ? null : (
+        <>
+          <PanelBody panel="path" data={state.data} chamber={chamber} tabbed />
+          <PanelBody panel="posts" data={state.data} chamber={chamber} tabbed />
+          <PanelBody panel="bills" data={state.data} chamber={chamber} tabbed />
+          <PanelBody panel="givers" data={state.data} chamber={chamber} tabbed />
+        </>
+      )}
+      <PanelBody panel="note" data={state.data} chamber={chamber} tabbed />
+    </section>
+  );
+}
+
+function PanelBody({
+  panel,
+  data,
+  chamber,
+  hidePriorRoles = false,
+  tabbed = false,
+  embedded = false,
+}: {
+  panel: "record" | "path" | "posts" | "bills" | "givers" | "note";
+  data: DeepPayload;
+  chamber?: string | null;
+  hidePriorRoles?: boolean;
+  tabbed?: boolean;
+  embedded?: boolean;
+}) {
+  const executive = chamber === "executive" || data.kind === "executive" || data.chamber === "executive";
+  const priorRoles = (data.career && data.career.priorRoles) || [];
+  const hidden = tabbed && panel !== "record";
+  const wrap = (id: string, labelledBy: string, body: ReactNode) => {
+    if (embedded) return <div className="deep-embed">{body}</div>;
+    return (
+      <div className="tab-panel" role="tabpanel" id={id} aria-labelledby={labelledBy} hidden={hidden || undefined}>
+        {body}
+      </div>
+    );
+  };
+
+  if (panel === "record") {
+    return wrap("panel-record", "tab-record", (
+      <>
         <h2>{executive ? "Office record" : "Recorded figures"}</h2>
         <p className="hint">{executive ? "Office and branch from the official listing. Not scores, ratings, or ranks." : "Raw counts and dollar amounts. Not scores, ratings, or ranks."}</p>
         {executive ? null : MONEY_READING.map((line) => <p className="hint" key={line}>{line}</p>)}
         <div className="facts">
           {data.stats.map((stat) => <StatRow key={stat.label} stat={stat} bars={!executive} />)}
         </div>
-        {executive && priorRoles.length ? (
-          <div className="prior-roles">
-            <h3>Before Government</h3>
-            <p className="hint">Prior Roles lists only verified primary-source descriptions stored for this official.</p>
-            <ul className="posts">
-              {priorRoles.map((role) => (
-                <li key={role.text} data-career-fact="" data-source={role.href} data-retrieved={role.retrieved}>{role.text} <a className="cite" href={role.href} rel="noopener noreferrer">{role.sourceName || "source"}</a> <span className="cite">retrieved {fmtDate(role.retrieved)}</span></li>
-              ))}
-            </ul>
-          </div>
+        {executive && priorRoles.length && !hidePriorRoles ? <PriorRoles roles={priorRoles} /> : null}
+      </>
+    ));
+  }
+  if (panel === "path") {
+    return wrap("panel-path", "tab-path", (
+      <>
+        <h2>Career path</h2>
+        {data.career && data.career.terms.length ? (
+          <ul className="posts">
+            {data.career.terms.map((term) => (
+              <li key={term.text} data-career-fact="" data-source={term.href} data-retrieved={term.retrieved}>{term.text} <a className="cite" href={term.href} rel="noopener noreferrer">source</a> <span className="cite">retrieved {fmtDate(term.retrieved)}</span></li>
+            ))}
+          </ul>
+        ) : <p className="na">{missingFactLabel(undefined)}</p>}
+        {priorRoles.length && !hidePriorRoles ? <PriorRoles roles={priorRoles} /> : null}
+      </>
+    ));
+  }
+  if (panel === "posts") {
+    return wrap("panel-posts", "tab-posts", (
+      <>
+        <h2>Posts</h2>
+        {data.posts.length ? (
+          <ul className="posts">
+            {data.posts.map((item) => <li key={item.name}><Cited cite={item.cite}>{item.role || "Member"}, {item.name}</Cited></li>)}
+          </ul>
         ) : null}
-      </div>
-      {executive ? null : (
-        <>
-          <div className="tab-panel" role="tabpanel" id="panel-path" aria-labelledby="tab-path" hidden>
-            <h2>Career path</h2>
-            {data.career && data.career.terms.length ? (
-              <ul className="posts">
-                {data.career.terms.map((term) => (
-                  <li key={term.text} data-career-fact="" data-source={term.href} data-retrieved={term.retrieved}>{term.text} <a className="cite" href={term.href} rel="noopener noreferrer">source</a> <span className="cite">retrieved {fmtDate(term.retrieved)}</span></li>
-                ))}
-              </ul>
-            ) : <p className="na">{missingFactLabel(undefined)}</p>}
-            {priorRoles.length ? (
-              <div className="prior-roles">
-                <h3>Before Government</h3>
-                <p className="hint">Prior Roles lists only verified primary-source descriptions stored for this official.</p>
-                <ul className="posts">
-                  {priorRoles.map((role) => (
-                    <li key={role.text} data-career-fact="" data-source={role.href} data-retrieved={role.retrieved}>{role.text} <a className="cite" href={role.href} rel="noopener noreferrer">{role.sourceName || "source"}</a> <span className="cite">retrieved {fmtDate(role.retrieved)}</span></li>
-                  ))}
-                </ul>
+      </>
+    ));
+  }
+  if (panel === "bills") {
+    return wrap("panel-bills", "tab-bills", (
+      <>
+        <h2>Recently listed sponsored bills, 119th Congress</h2>
+        {data.bills.length ? (
+          <ul className="bills">
+            {data.bills.map((bill) => (
+              <li key={bill.label}>
+                <Cited cite={bill.cite}>{bill.url ? <a href={bill.url} rel="noopener noreferrer">{bill.label}</a> : bill.label} {bill.title || "Title not available"}</Cited>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="na">Sponsored bills not available</p>}
+      </>
+    ));
+  }
+  if (panel === "givers") {
+    return wrap("panel-givers", "tab-givers", (
+      <>
+        <h2>Top political-committee givers, 2025–26 cycle</h2>
+        <p className="hint">Committee-level givers only. Individual donors are not shown.</p>
+        {data.givers.length ? (
+          <div className="pacs">
+            {data.givers.map((giver) => (
+              <div className="pac" key={giver.name}>
+                <Cited cite={giver.cite}>{giver.url ? <a href={giver.url} rel="noopener noreferrer">{giver.name}</a> : giver.name} — {usd(giver.amount)}</Cited>
               </div>
-            ) : null}
+            ))}
           </div>
-          {executive ? null : (
-            <>
-              <div className="tab-panel" role="tabpanel" id="panel-posts" aria-labelledby="tab-posts" hidden>
-                <h2>Posts</h2>
-                {data.posts.length ? (
-                  <ul className="posts">
-                    {data.posts.map((item) => <li key={item.name}><Cited cite={item.cite}>{item.role || "Member"}, {item.name}</Cited></li>)}
-                  </ul>
-                ) : null}
-              </div>
-              <div className="tab-panel" role="tabpanel" id="panel-bills" aria-labelledby="tab-bills" hidden>
-                <h2>Recently listed sponsored bills, 119th Congress</h2>
-                {data.bills.length ? (
-                  <ul className="bills">
-                    {data.bills.map((bill) => (
-                      <li key={bill.label}>
-                        <Cited cite={bill.cite}>{bill.url ? <a href={bill.url} rel="noopener noreferrer">{bill.label}</a> : bill.label} {bill.title || "Title not available"}</Cited>
-                      </li>
-                    ))}
-                  </ul>
-                ) : <p className="na">Sponsored bills not available</p>}
-              </div>
-              <div className="tab-panel" role="tabpanel" id="panel-givers" aria-labelledby="tab-givers" hidden>
-                <h2>Top political-committee givers, 2025–26 cycle</h2>
-                <p className="hint">Committee-level givers only. Individual donors are not shown.</p>
-                {data.givers.length ? (
-                  <div className="pacs">
-                    {data.givers.map((giver) => (
-                      <div className="pac" key={giver.name}>
-                        <Cited cite={giver.cite}>{giver.url ? <a href={giver.url} rel="noopener noreferrer">{giver.name}</a> : giver.name} — {usd(giver.amount)}</Cited>
-                      </div>
-                    ))}
-                  </div>
-                ) : <p className="na">Committee givers not available</p>}
-              </div>
-            </>
-          )}
-        </>
-      )}
-      <div className="tab-panel" role="tabpanel" id="panel-note" aria-labelledby="tab-note" hidden>
-        <h2>From the official record</h2>
-        <p>{data.note && data.note.source && data.note.retrieved ? <span data-career-fact="" data-source={data.note.source} data-retrieved={data.note.retrieved}>{data.note.text} <a className="cite" href={data.note.source} rel="noopener noreferrer">source</a> <span className="cite">retrieved {fmtDate(data.note.retrieved)}</span></span> : data.note ? data.note.text : "A term restatement is not available."}</p>
-      </div>
-    </section>
+        ) : <p className="na">Committee givers not available</p>}
+      </>
+    ));
+  }
+  return wrap("panel-note", "tab-note", (
+    <>
+      <h2>From the official record</h2>
+      <p>{data.note && data.note.source && data.note.retrieved ? <span data-career-fact="" data-source={data.note.source} data-retrieved={data.note.retrieved}>{data.note.text} <a className="cite" href={data.note.source} rel="noopener noreferrer">source</a> <span className="cite">retrieved {fmtDate(data.note.retrieved)}</span></span> : data.note ? data.note.text : "A term restatement is not available."}</p>
+    </>
+  ));
+}
+
+function PriorRoles({ roles }: { roles: { text: string; href: string; retrieved: string; sourceName: string }[] }) {
+  return (
+    <div className="prior-roles">
+      <h3>Before Government</h3>
+      <p className="hint">Prior Roles lists only verified primary-source descriptions stored for this official.</p>
+      <ul className="posts">
+        {roles.map((role) => (
+          <li key={role.text} data-career-fact="" data-source={role.href} data-retrieved={role.retrieved}>{role.text} <a className="cite" href={role.href} rel="noopener noreferrer">{role.sourceName || "source"}</a> <span className="cite">retrieved {fmtDate(role.retrieved)}</span></li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

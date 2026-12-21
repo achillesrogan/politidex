@@ -167,3 +167,63 @@ test.describe("mobile more tab", () => {
     await expect(page).toHaveURL("/more");
   });
 });
+
+async function firstProfilePath(page: Page) {
+  await page.goto("/");
+  const cards = page.locator('a.card[href^="/p/"]');
+  if (await cards.count()) return cards.first().getAttribute("href");
+  return null;
+}
+
+async function expectNoHorizontalOverflow(page: Page) {
+  const metrics = await page.evaluate(() => ({
+    innerWidth: window.innerWidth,
+    htmlScroll: document.documentElement.scrollWidth,
+    bodyScroll: document.body.scrollWidth,
+  }));
+  expect(metrics.htmlScroll, "documentElement.scrollWidth").toBeLessThanOrEqual(metrics.innerWidth);
+  expect(metrics.bodyScroll, "body.scrollWidth").toBeLessThanOrEqual(metrics.innerWidth);
+}
+
+test.describe("mobile profile categories", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("profile tabs stay within a 375px viewport", async ({ page }) => {
+    const path = await firstProfilePath(page);
+    test.skip(!path, "profile pages are absent when the catalog snapshot is off");
+    const response = await page.goto(path!);
+    expect(response?.status()).toBeLessThan(400);
+    await expect(page.locator(".profile-tablist")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator(".profile-header-summary")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Compare" })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+
+    const tabs = page.locator('.profile-tablist [role="tab"]');
+    const count = await tabs.count();
+    expect(count).toBeGreaterThan(0);
+    for (let i = 0; i < count; i++) {
+      const tab = tabs.nth(i);
+      const label = (await tab.innerText()).trim();
+      await tab.click();
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      await page.waitForTimeout(400);
+      await expectNoHorizontalOverflow(page);
+      if (/givers|give/i.test(label) && await page.locator("#backers").count()) {
+        await expect(page.getByRole("heading", { name: "Top Reported Backers & Lobbying Ties" })).toBeVisible();
+      }
+      if (/^path$/i.test(label)) {
+        await expect(page.locator("#profile-panel-path")).toBeVisible();
+      }
+    }
+
+    await page.getByRole("button", { name: "Compare" }).click();
+    await expect(page.getByLabel("Compare with another official")).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+
+    await page.goto(path! + "#sources");
+    await expect(page.getByRole("tab", { name: "Sources" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("link", { name: "Report an error / Request a correction" })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  });
+});

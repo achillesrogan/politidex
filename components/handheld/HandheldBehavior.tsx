@@ -5,7 +5,7 @@ import { useEffect } from "react";
 const seenStorage = "politidex.seen";
 
 function tabButtons() {
-  return [...document.querySelectorAll<HTMLButtonElement>('.tablist [role="tab"]')];
+  return [...document.querySelectorAll<HTMLButtonElement>('.lcd-data .tablist [role="tab"]')];
 }
 
 function readSeen(allowed: Set<string>) {
@@ -103,7 +103,7 @@ export default function HandheldBehavior({
       else if (event.key === "End") { event.preventDefault(); setTab(tabButtons().length - 1, true); }
     };
     const onTabClick = (event: Event) => {
-      const button = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('.tablist [role="tab"]');
+      const button = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('.lcd-data .tablist [role="tab"]');
       if (!button) return;
       const index = tabButtons().indexOf(button);
       if (index >= 0) setTab(index);
