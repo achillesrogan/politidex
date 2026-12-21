@@ -12,6 +12,24 @@ import {
   reviewRoleRecords,
 } from "./check-rendered.mjs";
 
+test("organization profile pages need filing tabs, a grounded summary, and a correction link", () => {
+  const people = new Map();
+  const missing = reviewRoleRecords([{
+    slug: "fec-c00960435",
+    kind: "org",
+    file: "org/fec-c00960435.html",
+    html: "<p>Political committee</p>",
+  }], people);
+  assert.ok(missing.errors.some((error) => error.includes("profile layout") || error.includes("filing-grounded")));
+  const present = reviewRoleRecords([{
+    slug: "fec-c00960435",
+    kind: "org",
+    file: "org/fec-c00960435.html",
+    html: '<article data-org-profile=""><p data-org-desc="">FEC committee type: Independent expenditure-only (Super PACs).</p><a href="#overview">Overview</a><a href="#recipients">Recipients</a><a href="#sources">Sources</a><a href="/corrections">Report an error / Request a correction</a></article>',
+  }], people);
+  assert.equal(present.errors.filter((error) => /organization page/.test(error)).length, 0);
+});
+
 test("executive pages fail when Congress-only labels render", () => {
   const people = new Map([["pat-secretary", { slug: "pat-secretary", kind: "executive", chamber: "executive" }]]);
   const bad = reviewRoleAwarePages([{ slug: "pat-secretary", html: "<p>Terms in Congress</p><p>Party not available</p>", file: "p/pat-secretary.html" }], people);
