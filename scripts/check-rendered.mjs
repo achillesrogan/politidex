@@ -7,6 +7,7 @@ import { feedHasDeepMarker } from "../lib/headlines.mjs";
 import { indexingAllowed, jsonLdDeepLeak, reviewRobots, reviewRobotsClosed, reviewSitemap } from "../lib/seo.mjs";
 import { officialImageUrl } from "../lib/handheld.mjs";
 import { careerFor } from "../lib/career-record.mjs";
+import { isNonvotingRole } from "../lib/role-record.mjs";
 
 /** Career facts on profile HTML. A page with no bioguide id may omit the section; any fact it does render is still checked. */
 export function reviewCareerPages(pages, peopleBySlug) {
@@ -307,7 +308,7 @@ export function reviewRoleRecords(pages, peopleBySlug) {
     if (cabinet.length && cabinet.filter((row) => (row.actions || []).length).length < cabinet.length) {
       errors.push("actions.json: a cabinet or agency profile is missing role-authentic actions");
     }
-    const delegates = Object.values(people).filter((row) => row && (row.role === "Delegate" || row.role === "Resident Commissioner"));
+    const delegates = Object.values(people).filter((row) => row && isNonvotingRole(row.role));
     if (delegates.length && delegates.some((row) => !(row.notes || []).some((note) => note && note.kind === "nonvoting"))) {
       errors.push("actions.json: a delegate or resident commissioner is missing the non-voting status note");
     }
@@ -340,10 +341,10 @@ export function reviewRoleRecords(pages, peopleBySlug) {
     if (executive && Object.keys(people).length && !/Actions in office/.test(text) && people[page.slug]) {
       errors.push(`${where}: executive profile is missing Actions in office`);
     }
-    if ((person.role === "Delegate" || person.role === "Resident Commissioner") && /Missed votes:/.test(text)) {
+    if (isNonvotingRole(person.role) && /Missed votes:/.test(text)) {
       errors.push(`${where}: non-voting member page shows a missed-floor-vote figure`);
     }
-    if ((person.role === "Delegate" || person.role === "Resident Commissioner") && Object.keys(people).length && !/cannot vote on final House passage/.test(text)) {
+    if (isNonvotingRole(person.role) && Object.keys(people).length && !/cannot vote on final House passage/.test(text)) {
       errors.push(`${where}: non-voting member page is missing the factual non-voting status note`);
     }
   }

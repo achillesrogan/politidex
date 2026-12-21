@@ -159,6 +159,25 @@ test("portrait hosts must be official .gov sources and one known missing portrai
   assert.deepEqual(knownGap.errors, []);
 });
 
+test("U.S. Delegate and Resident Commissioner pages omit missed-vote figures", () => {
+  const people = new Map([
+    ["example-delegate", { slug: "example-delegate", kind: "congress", chamber: "house", role: "U.S. Delegate" }],
+    ["example-commissioner", { slug: "example-commissioner", kind: "congress", chamber: "house", role: "U.S. Resident Commissioner" }],
+    ["example-representative", { slug: "example-representative", kind: "congress", chamber: "house", role: "U.S. Representative" }],
+  ]);
+  const missed = reviewRoleRecords([
+    { slug: "example-delegate", kind: "profile", file: "p/example-delegate.html", html: "<p>This official cannot vote on final House passage.</p><p>Missed votes: 1.0% (1/100)</p>" },
+    { slug: "example-commissioner", kind: "profile", file: "p/example-commissioner.html", html: "<p>This official cannot vote on final House passage.</p><p>Missed votes: 2.0% (2/100)</p>" },
+  ], people);
+  assert.equal(missed.errors.filter((error) => error.includes("missed-floor-vote")).length, 2);
+  const omitted = reviewRoleRecords([
+    { slug: "example-delegate", kind: "profile", file: "p/example-delegate.html", html: "<p>This official cannot vote on final House passage.</p>" },
+    { slug: "example-commissioner", kind: "profile", file: "p/example-commissioner.html", html: "<p>This official cannot vote on final House passage.</p>" },
+    { slug: "example-representative", kind: "profile", file: "p/example-representative.html", html: "<p>Missed votes: 1.0% (1/100)</p>" },
+  ], people);
+  assert.equal(omitted.errors.filter((error) => error.includes("missed-floor-vote") || error.includes("non-voting")).length, 0);
+});
+
 test("role-record checks require descriptions on clickable org cards when those cards render", () => {
   const people = new Map([["ada", { slug: "ada", kind: "congress", chamber: "house", role: "Representative" }]]);
   const missing = reviewRoleRecords([{ slug: "ada", kind: "profile", file: "p/ada.html", html: '<a href="/org/fec-c00000001">PAC</a>' }], people);
