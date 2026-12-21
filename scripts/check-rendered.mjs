@@ -82,6 +82,97 @@ function visibleText(html) {
   return String(html || "").replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ");
 }
 
+function classTokens(attrs) {
+  const match = String(attrs || "").match(/\bclass\s*=\s*"([^"]*)"/i) || String(attrs || "").match(/\bclass\s*=\s*'([^']*)'/i);
+  return match ? match[1].split(/\s+/).filter(Boolean) : [];
+}
+
+function attrValue(attrs, name) {
+  const match = String(attrs || "").match(new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, "i"))
+    || String(attrs || "").match(new RegExp(`\\b${name}\\s*=\\s*'([^']*)'`, "i"));
+  return match ? match[1] : "";
+}
+
+const VOID_TAGS = /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/i;
+
+/** Bounded HTML for elements whose class list contains `className`. Nested same-tag markup stays inside the match. */
+export function extractElementsByClass(html, className) {
+  const source = String(html || "");
+  const found = [];
+  const openRe = /<([a-zA-Z][\w:-]*)(\s[^>]*)?>/g;
+  let match;
+  while ((match = openRe.exec(source))) {
+    const tag = match[1];
+    const attrs = match[2] || "";
+    if (!classTokens(attrs).includes(className)) continue;
+    if (/\/>$/.test(match[0]) || VOID_TAGS.test(tag)) {
+      found.push(match[0]);
+      continue;
+    }
+    const start = match.index;
+    const closeRe = new RegExp(`</?${tag}\\b[^>]*>`, "gi");
+    closeRe.lastIndex = openRe.lastIndex;
+    let depth = 1;
+    let end = source.length;
+    let inner;
+    while ((inner = closeRe.exec(source))) {
+      if (inner[0][1] === "/") depth -= 1;
+      else if (!/\/>$/.test(inner[0])) depth += 1;
+      if (depth === 0) {
+        end = inner.index + inner[0].length;
+        break;
+      }
+    }
+    found.push(source.slice(start, end));
+    openRe.lastIndex = end;
+  }
+  return found;
+}
+
+function extractElementById(html, id) {
+  const source = String(html || "");
+  const openRe = /<([a-zA-Z][\w:-]*)(\s[^>]*)?>/g;
+  let match;
+  while ((match = openRe.exec(source))) {
+    const tag = match[1];
+    const attrs = match[2] || "";
+    if (attrValue(attrs, "id") !== id) continue;
+    if (/\/>$/.test(match[0]) || VOID_TAGS.test(tag)) return match[0];
+    const start = match.index;
+    const closeRe = new RegExp(`</?${tag}\\b[^>]*>`, "gi");
+    closeRe.lastIndex = openRe.lastIndex;
+    let depth = 1;
+    let end = source.length;
+    let inner;
+    while ((inner = closeRe.exec(source))) {
+      if (inner[0][1] === "/") depth -= 1;
+      else if (!/\/>$/.test(inner[0])) depth += 1;
+      if (depth === 0) {
+        end = inner.index + inner[0].length;
+        break;
+      }
+    }
+    return source.slice(start, end);
+  }
+  return "";
+}
+
+/** Top Reported Backers & Lobbying Ties container only. */
+export function patchGridHtml(html) {
+  const sections = extractElementsByClass(html, "patch-strip");
+  if (sections.length) return sections.join("\n");
+  const byId = extractElementById(html, "backers");
+  if (byId) return byId;
+  return extractElementsByClass(html, "patch-grid").join("\n");
+}
+
+/** Deterministic profile summary paragraphs, or the summaries wrapper if the paragraphs are absent. */
+export function profileSummaryHtml(html) {
+  const summaries = extractElementsByClass(html, "profile-summary");
+  if (summaries.length) return summaries.join("\n");
+  return extractElementsByClass(html, "profile-summaries").join("\n");
+}
+
 function profileSlugFromFile(file) {
   const base = path.basename(file, path.extname(file));
   if (!base || base === "_none" || base.startsWith("_")) return null;
@@ -178,7 +269,7 @@ export function reviewPatchAndConnections(pages) {
       if (!text.includes("Top Reported Backers & Lobbying Ties") && !text.includes("Top Reported Backers &amp; Lobbying Ties") && !html.includes("Top Reported Backers &amp; Lobbying Ties")) {
         errors.push(`${where}: patch grid is missing the neutral heading`);
       }
-      if (PATCH_BANNED.test(text)) errors.push(`${where}: patch grid uses editorial wording`);
+      if (PATCH_BANNED.test(visibleText(patchGridHtml(html)))) errors.push(`${where}: patch grid uses editorial wording`);
       if (/<img\b/i.test(html.slice(html.indexOf("patch-strip"), html.indexOf("patch-strip") + 8000))) {
         errors.push(`${where}: patch grid includes an image`);
       }
@@ -208,7 +299,7 @@ export function reviewProfileIa(pages) {
       if (/No sponsored bills on file|No public statements on file|Before Government[\s\S]{0,40}Not available/i.test(text)) {
         errors.push(`${where}: empty summary or prior-role placeholder is rendered`);
       }
-      if (/\b(sponsors?|owns|bought|leaderboard|battle|verdict)\b/i.test(text) && /profile-summary/.test(html)) {
+      if (/\b(sponsors?|owns|bought|leaderboard|battle|verdict)\b/i.test(visibleText(profileSummaryHtml(html)))) {
         errors.push(`${where}: profile summary uses banned wording`);
       }
     }
