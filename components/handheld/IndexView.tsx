@@ -19,7 +19,7 @@ export type IndexCard = {
   committees: { name: string; role: string }[];
 };
 
-export default function IndexView({ cards }: { cards: IndexCard[] }) {
+export default function IndexView({ cards, query = "" }: { cards: IndexCard[]; query?: string }) {
   const parties = [...new Set(cards.map((card) => card.party).filter((party): party is string => Boolean(party)))].sort();
   const states = [...new Set(cards.map((card) => card.state).filter((state): state is string => Boolean(state)))].sort();
   const committeeOptions = committeeFilterOptions(cards);
@@ -31,7 +31,11 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
           <p className="kicker">Catalog · {cards.length} entries</p>
           <h1 className="page-title">Public record catalog</h1>
           <p className="lede">Each card is a current member of Congress or an executive officeholder. Type pills are current full-committee assignments, colored by committee area. Party is a text label only. Tap a card to open an entry. Filters narrow the list.</p>
-          <form className="filters" id="filters">
+          <form className="filters" id="filters" action="/" method="get" role="search">
+            <div className="filter-group">
+              <label htmlFor="name-filter">Name</label>
+              <input id="name-filter" name="q" type="search" defaultValue={query} placeholder="Name" />
+            </div>
             <div className="filter-group">
               <label>Party</label>
               <div className="chips">
@@ -76,6 +80,7 @@ export default function IndexView({ cards }: { cards: IndexCard[] }) {
                   key={card.slug}
                   className="card"
                   data-slug={card.slug}
+                  data-name={card.name}
                   data-party={card.party || ""}
                   data-chamber={card.chamber}
                   data-state={card.state || ""}

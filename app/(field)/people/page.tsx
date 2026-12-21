@@ -3,6 +3,7 @@ import { indexCards } from "@/lib/handheld.mjs";
 
 export const metadata = { title: "People" };
 
-export default function PeoplePage() {
-  return <IndexView cards={indexCards()} />;
+export default async function PeoplePage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const params = await searchParams;
+  return <IndexView cards={indexCards()} query={String(params.q || "").trim()} />;
 }

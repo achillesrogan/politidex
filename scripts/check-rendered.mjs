@@ -318,8 +318,9 @@ for (const f of html) {
 }
 const indexPages = [];
 for (const f of html) {
-  if (f.endsWith(`${path.sep}people.html`) || f.endsWith(`${path.sep}people${path.sep}index.html`)) {
-    indexPages.push({ slug: "people", html: fs.readFileSync(f, "utf8"), file: path.relative(root, f), kind: "index" });
+  const rel = path.relative(root, f);
+  if (rel === `server${path.sep}app${path.sep}index.html` || rel === `server${path.sep}app${path.sep}people.html` || rel === `server${path.sep}app${path.sep}people${path.sep}index.html`) {
+    indexPages.push({ slug: rel.includes("people") ? "people" : "home", html: fs.readFileSync(f, "utf8"), file: rel, kind: "index" });
   }
 }
 const career = reviewCareerPages(careerPages, peopleBySlug);

@@ -50,9 +50,9 @@ export default function EntryView({
   const executive = entry.chamber === "executive";
   return (
     <Shell page="entry" preface={preface}>
-      <HandheldBehavior mode="entry" slug={entry.slug} total={entry.total} slugs={slugs} prevHref={entry.prev ? "/p/" + entry.prev.slug : "/people"} nextHref={entry.next ? "/p/" + entry.next.slug : "/people"} />
+      <HandheldBehavior mode="entry" slug={entry.slug} total={entry.total} slugs={slugs} prevHref={entry.prev ? "/p/" + entry.prev.slug : "/"} nextHref={entry.next ? "/p/" + entry.next.slug : "/"} />
       <div id="main" tabIndex={-1}>
-      <Breadcrumbs items={[{ href: "/people", label: "Browse" }, { label: entry.name }]} />
+      <Breadcrumbs items={[{ href: "/", label: "Browse" }, { label: entry.name }]} />
       <div className="screens-entry is-booting" id="entry-screens">
         <section className="lcd lcd-portrait" id="overview">
           <div className="lcd-body">

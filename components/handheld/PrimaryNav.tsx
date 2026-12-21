@@ -141,7 +141,7 @@ export default function PrimaryNav() {
       ) : (
         <Link href={moreTab?.href || "/more"} aria-current={tabClass(current, "more")}>{moreTab?.label || "More"}</Link>
       )}
-      <form className="nav-search" action="/search" method="get" role="search">
+      <form className="nav-search" action="/" method="get" role="search">
         <label className="visually-hidden" htmlFor="nav-search">Search officials</label>
         <input id="nav-search" name="q" type="search" placeholder="Name" />
         <button type="submit">Search</button>
