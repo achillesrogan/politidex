@@ -112,3 +112,15 @@ test("open More menu has no serious axe violations", async ({ page }) => {
   const serious = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
   expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);
 });
+
+test("profile category tabs have no serious axe violations", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator('a.card[href^="/p/"]');
+  test.skip(!(await cards.count()), "profile pages are absent when the catalog snapshot is off");
+  await cards.first().click();
+  await page.locator(".field-app").waitFor();
+  await expect(page.locator(".profile-tablist")).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  const serious = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
+  expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);
+});

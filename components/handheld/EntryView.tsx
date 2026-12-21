@@ -18,10 +18,14 @@ export default function EntryView({
   slugs,
   preface,
   coverage,
+  summary,
+  toolbar,
   children,
 }: {
   coverage?: { id: string; label: string; status: string }[] | null;
   preface?: React.ReactNode;
+  summary?: string | null;
+  toolbar?: React.ReactNode;
   children?: React.ReactNode;
   entry: {
     slug: string;
@@ -96,6 +100,8 @@ export default function EntryView({
               ) : null}
               {executive ? null : <p className="meta">Terms served: <MeterValue fact={entry.terms} executive={executive} /></p>}
               {executive && !entry.receipts ? null : <p className="meta">Current-cycle receipts: <MeterValue fact={entry.receipts} executive={false} /></p>}
+              {summary ? <p className="profile-summary profile-header-summary">{summary}</p> : null}
+              {toolbar ? <div className="profile-action-bar">{toolbar}</div> : null}
               {coverage && coverage.length ? <RecordCoverage sections={coverage} /> : null}
             </div>
           </div>

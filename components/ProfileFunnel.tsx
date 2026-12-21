@@ -2,13 +2,13 @@ import Link from "next/link";
 import BackerPatchGrid from "@/components/BackerPatchGrid";
 import ConnectionsPanel from "@/components/ConnectionsPanel";
 import ProfileActions from "@/components/ProfileActions";
-import ProfileCompare from "@/components/ProfileCompare";
+import ProfileCategoryTabs from "@/components/ProfileCategoryTabs";
 import ProfileCosponsors from "@/components/ProfileCosponsors";
 import ProfileMoneyFlow from "@/components/ProfileMoneyFlow";
 import ProfilePriorRoles from "@/components/ProfilePriorRoles";
 import ProfileSummaries from "@/components/ProfileSummaries";
 import ProfileVotingRecord from "@/components/ProfileVotingRecord";
-import DeepRecord from "@/components/handheld/DeepRecord";
+import { DeepRecordPanel, DeepRecordProvider } from "@/components/handheld/DeepRecord";
 import { claims as allClaims } from "@/lib/data";
 import { backerPatches } from "@/lib/backer-patches.mjs";
 import { careerFor } from "@/lib/career-record.mjs";
@@ -24,7 +24,6 @@ export default function ProfileFunnel({
   bioguide,
   role,
   profile,
-  others,
   sources,
 }: {
   slug: string;
@@ -33,7 +32,6 @@ export default function ProfileFunnel({
   bioguide?: string | null;
   role?: string | null;
   profile: any;
-  others: { slug: string; name: string; office: string | null }[];
   sources: React.ReactNode;
 }) {
   const claims = allClaims();
@@ -61,44 +59,66 @@ export default function ProfileFunnel({
   const hasVotes = !executive && Boolean(profile && (profile.analysis || (profile.recent_votes || []).length || nonvoting || record.notes.length));
   const hasActions = Boolean(record.notes.length || record.actions.length);
   const hasCosponsors = !executive && Boolean(profile && (profile.cosponsors || []).length);
-  const steps = [
-    ["overview", "Overview"],
-    ...(patches.length ? [["backers", "Top Reported Backers & Lobbying Ties"]] : []),
-    ["record", "Role-relevant Record"],
-    ...(hasActions ? [["actions", "Actions in office"]] : []),
-    ...(priorRoles.length ? [["prior-roles", "Before Government"]] : []),
-    ...(hasVotes ? [["voting-record", "Voting record"]] : []),
-    ...(hasMoney ? [["money-flow", "Money Flow"]] : []),
-    ...(hasTies ? [["connections", "Connections/Orgs"]] : []),
-    ...(hasCosponsors ? [["cosponsors", "Cosponsorship partners"]] : []),
-    ["compare", "Compare"],
-    ["sources", "Sources"],
+  const hasPath = Boolean(priorRoles.length || (!executive && bioguide));
+  const hasPost = Boolean(!executive || summaries.statements);
+  const hasBills = Boolean(!executive || summaries.bills || hasCosponsors);
+  const hasGivers = Boolean(patches.length || summaries.backers || hasMoney || !executive);
+  const tabs = [
+    ...(hasPath ? [{ id: "path", label: "Path" }] : []),
+    { id: "record", label: "Record" },
+    ...(hasPost ? [{ id: "post", label: "Post" }] : []),
+    ...(hasBills ? [{ id: "bills", label: "Bills" }] : []),
+    ...(hasGivers ? [{ id: "givers", label: "Givers" }] : []),
+    ...(hasTies ? [{ id: "connections", label: "Connections" }] : []),
+    { id: "sources", label: "Sources" },
   ];
   const correctionHref = "/corrections?page=" + encodeURIComponent("/p/" + slug) + "&official=" + encodeURIComponent(name);
-  return (
-    <div className="profile-funnel">
-      <nav className="funnel-nav" aria-label="Profile sections">
-        {steps.map(([id, label]) => (
-          <a key={id} href={"#" + id}>{label}</a>
-        ))}
-      </nav>
-      <ProfileCompare slug={slug} others={others} />
-      <BackerPatchGrid profile={profile} />
-      <ProfileSummaries bills={executive ? null : summaries.bills} backers={summaries.backers} statements={summaries.statements} />
-      <section className="profile-section" id="record" aria-labelledby="record-heading">
-        <h2 id="record-heading" className="funnel-heading">Role-relevant Record</h2>
-        <DeepRecord slug={slug} chamber={chamber} />
-      </section>
-      {hasActions ? <ProfileActions notes={record.notes} actions={record.actions} /> : null}
-      <ProfilePriorRoles roles={priorRoles} />
-      {hasVotes ? <ProfileVotingRecord analysis={profile.analysis} recentVotes={profile.recent_votes} nonvoting={nonvoting} notes={record.notes} /> : null}
-      {hasMoney ? <ProfileMoneyFlow buckets={buckets} /> : null}
-      {hasTies ? (
-        <div id="connections">
-          <ConnectionsPanel ties={profile.ties} personName={name} />
-        </div>
-      ) : null}
-      {hasCosponsors ? <ProfileCosponsors rows={profile.cosponsors} /> : null}
+  const panels = {
+    path: (
+      <>
+        {!executive ? <DeepRecordPanel panel="path" hidePriorRoles={priorRoles.length > 0} /> : null}
+        <ProfilePriorRoles roles={priorRoles} />
+        {!executive ? <DeepRecordPanel panel="note" /> : null}
+      </>
+    ),
+    record: (
+      <>
+        <section className="profile-section" id="record" aria-labelledby="record-heading">
+          <h2 id="record-heading" className="funnel-heading">Role-relevant Record</h2>
+          <DeepRecordPanel panel="record" hidePriorRoles={priorRoles.length > 0} showStatus />
+        </section>
+        {hasActions ? <ProfileActions notes={record.notes} actions={record.actions} /> : null}
+        {hasVotes ? <ProfileVotingRecord analysis={profile.analysis} recentVotes={profile.recent_votes} nonvoting={nonvoting} notes={record.notes} /> : null}
+        {executive ? <DeepRecordPanel panel="note" /> : null}
+      </>
+    ),
+    post: (
+      <>
+        {!executive ? <DeepRecordPanel panel="posts" /> : null}
+        <ProfileSummaries bills={null} backers={null} statements={summaries.statements} />
+      </>
+    ),
+    bills: (
+      <>
+        <ProfileSummaries bills={executive ? null : summaries.bills} backers={null} statements={null} />
+        {!executive ? <DeepRecordPanel panel="bills" /> : null}
+        {hasCosponsors ? <ProfileCosponsors rows={profile.cosponsors} /> : null}
+      </>
+    ),
+    givers: (
+      <>
+        <BackerPatchGrid profile={profile} />
+        <ProfileSummaries bills={null} backers={summaries.backers} statements={null} />
+        {hasMoney ? <ProfileMoneyFlow buckets={buckets} /> : null}
+        {!executive ? <DeepRecordPanel panel="givers" /> : null}
+      </>
+    ),
+    connections: hasTies ? (
+      <div id="connections">
+        <ConnectionsPanel ties={profile.ties} personName={name} />
+      </div>
+    ) : null,
+    sources: (
       <section className="lcd profile-section" id="sources" aria-labelledby="sources-heading">
         <h2 id="sources-heading">Sources</h2>
         {sources}
@@ -106,6 +126,13 @@ export default function ProfileFunnel({
         <p><Link href="/data-sources">Data sources</Link> · <Link href="/methodology">Methodology</Link></p>
         <p><Link href={correctionHref}>Report an error / Request a correction</Link></p>
       </section>
+    ),
+  };
+  return (
+    <div className="profile-funnel">
+      <DeepRecordProvider slug={slug} chamber={chamber}>
+        <ProfileCategoryTabs tabs={tabs} panels={panels} defaultTab="record" />
+      </DeepRecordProvider>
     </div>
   );
 }

@@ -51,6 +51,14 @@ declare module "@/lib/profile-summaries.mjs" {
     backers: string | null;
     statements: string | null;
   };
+  export function headerSummary(input?: {
+    name?: string | null;
+    office?: string | null;
+    region?: string | null;
+    party?: string | null;
+    terms?: string | null;
+    receipts?: string | null;
+  }): string | null;
   export function summaryCopyIsNeutral(text: string): boolean;
 }
 
