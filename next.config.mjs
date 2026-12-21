@@ -32,9 +32,17 @@ export default {
       { source: "/politicians", destination: "/", permanent: false },
       { source: "/investigate", destination: "/", permanent: false },
       { source: "/search", destination: "/", permanent: false },
-      { source: "/influence-networks", destination: "/connections", permanent: false },
+      { source: "/influence-networks", destination: "/", permanent: false },
       { source: "/elections-2026", destination: "/", permanent: false },
       { source: "/elect/:slug", destination: "/", permanent: false },
+      { source: "/money-flow", destination: "/", permanent: false },
+      { source: "/connections", destination: "/", permanent: false },
+      { source: "/politi-matrix", destination: "/", permanent: false },
+      { source: "/compare", destination: "/", permanent: false },
+      { source: "/people", destination: "/", permanent: false },
+      { source: "/login", destination: "/", permanent: false },
+      { source: "/sign-in", destination: "/", permanent: false },
+      { source: "/auth", destination: "/", permanent: false },
     ];
   },
 };

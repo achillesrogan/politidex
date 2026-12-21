@@ -122,7 +122,7 @@ npm run build               # prebuild runs match tests; build fails if any rend
 FEC bulk files (committee master, committee-to-committee transactions,
 contributions to candidates, operating expenditures, and the PAC and party
 summary). It does not read an API key and does not download individual
-contribution files. Pilot shards are written to `data/moneyflow/` and shown on `/money-flow`.
+contribution files. Pilot shards are written to `data/moneyflow/`. Official money-flow rows for a politician appear on that official’s `/p/[slug]` profile. The retired `/money-flow` route redirects to Browse.
 The web app loads a shard through its API and does not import the files into
 the client. Individual contributor names are not in those shards. A committee whose itemized disbursements do not fit
 under the official summary total is not given a shard.

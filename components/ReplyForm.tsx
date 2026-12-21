@@ -1,7 +1,17 @@
 import { submitCorrection } from "@/app/(site)/corrections/actions";
 import { SITE } from "@/lib/site";
 
-export default function ReplyForm({ ready, siteKey, notice }: { ready: boolean; siteKey?: string; notice?: string | null }) {
+export default function ReplyForm({
+  ready,
+  siteKey,
+  notice,
+  defaultPage,
+}: {
+  ready: boolean;
+  siteKey?: string;
+  notice?: string | null;
+  defaultPage?: string;
+}) {
   return (
     <form className="reply-form" action={ready ? submitCorrection : undefined} aria-labelledby="reply-title">
       <h2 id="reply-title">Send a correction</h2>
@@ -12,7 +22,7 @@ export default function ReplyForm({ ready, siteKey, notice }: { ready: boolean; 
         <label htmlFor="reply-email">Email</label>
         <input id="reply-email" name="email" type="email" autoComplete="email" required={ready} />
         <label htmlFor="reply-page">Page</label>
-        <input id="reply-page" name="page" type="text" required={ready} />
+        <input id="reply-page" name="page" type="text" required={ready} defaultValue={defaultPage || ""} />
         <label htmlFor="reply-statement">What is wrong</label>
         <textarea id="reply-statement" name="statement" required={ready} rows={5} />
         <label htmlFor="reply-source">Public source link</label>

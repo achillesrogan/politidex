@@ -19,7 +19,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const dest = accountDestination(session);
   if (dest) redirect(dest);
   const email = session?.user?.email;
-  if (!email) redirect("/login");
+  if (!email) redirect("/?signin=1");
   const params = await searchParams;
   const saved = one(params.saved);
   const deleted = one(params.deleted);

@@ -3,25 +3,21 @@ import { expect, test, type Page, type Response } from "@playwright/test";
 const pages = [
   "/",
   "/about",
-  "/people",
   "/methodology",
   "/privacy",
   "/terms",
   "/corrections",
   "/definitions",
   "/data-sources",
-  "/connections",
-  "/money-flow",
   "/analytics",
   "/forecasts",
   "/trending",
-  "/politi-matrix",
-  "/compare",
   "/search",
   "/more",
-  "/login",
   "/reply/verify",
 ];
+
+const retired = ["/people", "/connections", "/money-flow", "/politi-matrix", "/compare", "/login", "/sign-in", "/auth"];
 
 const signedOut = ["/account", "/account?delete=confirm", "/reply/review"];
 
@@ -37,11 +33,12 @@ async function expectHandheld(page: Page, response: Response | null) {
   await expect(nav.getByRole("link", { name: "Browse" })).toHaveAttribute("href", "/");
   await expect(nav.getByRole("link", { name: "Search" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Compare" })).toHaveCount(0);
-  await expect(nav.getByRole("link", { name: "Money" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Money" })).toHaveCount(0);
   await expect(nav.getByRole("button", { name: "More" })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Sign in" })).toBeVisible();
   await expect(page.locator("a.brand")).toHaveAttribute("href", "/");
   const hrefs = await nav.locator("a").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href") || ""));
-  expect(hrefs.some((href) => /analytics|forecasts|trending|politi-matrix|\/search/.test(href))).toBe(false);
+  expect(hrefs.some((href) => /analytics|forecasts|trending|politi-matrix|money-flow|connections|compare|\/people|\/login|\/sign-in|\/search/.test(href))).toBe(false);
 }
 
 for (const path of pages) {
@@ -55,10 +52,19 @@ for (const path of pages) {
       await expect(page.getByRole("heading", { name: "A field guide to U.S. politicians, built only from verifiable records" })).toBeVisible();
       await expect(page.getByText("Politidex is built to be the second edge of that sword")).toBeVisible();
     }
-    if (path === "/compare") await expect(page.getByText("No officials are on file for comparison in this build.")).toBeVisible();
     if (path === "/corrections") await expect(page.getByText("This form is not open yet.")).toBeVisible();
-    if (path === "/login") await expect(page.getByText("Sign-in is not available yet")).toBeVisible();
     if (path === "/reply/verify") await expect(page.getByText("This link is not valid.")).toBeVisible();
+  });
+}
+
+for (const path of retired) {
+  test(path + " redirects to browse", async ({ page }) => {
+    const response = await page.goto(path + (path === "/people" ? "?q=ada" : path === "/compare" ? "?who=ada,bea" : ""));
+    expect(response?.status()).toBeLessThan(400);
+    expect(new URL(page.url()).pathname).toBe("/");
+    if (path === "/people") expect(new URL(page.url()).searchParams.get("q")).toBe("ada");
+    await expectHandheld(page, response);
+    await expect(page.getByRole("heading", { name: "Public record catalog" })).toBeVisible();
   });
 }
 
@@ -66,9 +72,11 @@ for (const path of signedOut) {
   test(path + " sends a signed-out visitor to sign-in", async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBeLessThan(400);
-    expect(new URL(page.url()).pathname).toBe("/login");
+    expect(new URL(page.url()).pathname).toBe("/");
+    expect(new URL(page.url()).searchParams.get("signin")).toBe("1");
     expect(response?.request().redirectedFrom()).toBeTruthy();
     await expectHandheld(page, response);
+    await expect(page.getByRole("dialog", { name: "Sign in" })).toBeVisible();
     await expect(page.getByText("Sign-in is not available yet")).toBeVisible();
   });
 }
@@ -82,7 +90,7 @@ for (const path of missing) {
 }
 
 test("brand link returns to the home page", async ({ page }) => {
-  await page.goto("/people");
+  await page.goto("/");
   await expect(page.getByRole("heading", { name: "Public record catalog" })).toBeVisible();
   await page.locator("a.brand").click();
   await expect(page).toHaveURL("/");
@@ -99,6 +107,19 @@ test("search redirects onto browse and keeps the query", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Public record catalog" })).toBeVisible();
 });
 
+test("header sign-in opens the magic-link form", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("dialog", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByText("Sign-in is not available yet")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Sign in" }).getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
+});
+
+test("corrections accepts a profile page hint", async ({ page }) => {
+  await page.goto("/corrections?page=%2Fp%2Fada-example&official=Ada%20Example");
+  await expect(page.locator("#reply-page")).toHaveValue("Ada Example — /p/ada-example");
+});
+
 test("desktop More opens a menu instead of the more page", async ({ page }) => {
   await page.goto("/");
   const more = page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "More" });
@@ -109,6 +130,7 @@ test("desktop More opens a menu instead of the more page", async ({ page }) => {
   await expect(menu).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: "About" })).toHaveAttribute("href", "/about");
   await expect(menu.getByRole("menuitem", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
+  await expect(menu.getByRole("menuitem", { name: "Connections" })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
   await expect(more).toBeFocused();
@@ -131,7 +153,8 @@ test("the more page stays available", async ({ page }) => {
   const response = await page.goto("/more");
   expect(response?.status()).toBeLessThan(400);
   await expect(page.getByRole("heading", { name: "More" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "About" })).toBeVisible();
+  await expect(page.getByRole("list").getByRole("link", { name: "About" })).toBeVisible();
+  await expect(page.getByRole("list").getByRole("link", { name: "Connections" })).toHaveCount(0);
 });
 
 test.describe("mobile more tab", () => {

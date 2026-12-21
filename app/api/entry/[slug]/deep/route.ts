@@ -50,6 +50,9 @@ function deepJson(slug: string) {
       terms: (deep.career.terms || []).map((term: { text: string; href: string; retrieved_at: string; source_name: string }) => ({
         text: term.text, href: term.href, retrieved: term.retrieved_at, sourceName: term.source_name,
       })),
+      priorRoles: (deep.career.priorRoles || []).map((role: { text: string; href: string; retrieved_at: string; source_name: string }) => ({
+        text: role.text, href: role.href, retrieved: role.retrieved_at, sourceName: role.source_name,
+      })),
     } : null,
     note: deep.note ? { text: deep.note, source: deep.career && deep.career.terms && deep.career.terms[0] ? deep.career.terms[0].href : null, retrieved: deep.career && deep.career.terms && deep.career.terms[0] ? deep.career.terms[0].retrieved_at : null } : null,
   };

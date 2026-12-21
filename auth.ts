@@ -53,9 +53,9 @@ export function getAuth() {
     session: { strategy: "database", maxAge: SESSION_MAX_AGE_SECONDS },
     trustHost: true,
     pages: {
-      signIn: "/login",
-      verifyRequest: "/login?sent=1",
-      error: "/login",
+      signIn: "/?signin=1",
+      verifyRequest: "/?signin=1&sent=1",
+      error: "/?signin=1",
     },
     providers,
     callbacks: {

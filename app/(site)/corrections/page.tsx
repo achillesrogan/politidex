@@ -11,9 +11,12 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Corrections" };
 type Entry = { date: string; page: string; was: string; now: string; source: string };
 
-export default async function Corrections({ searchParams }: { searchParams: Promise<{ reply?: string }> }) {
+export default async function Corrections({ searchParams }: { searchParams: Promise<{ reply?: string; page?: string; official?: string }> }) {
   await connection();
   const params = await searchParams;
+  const pageHint = String(params.page || "").trim();
+  const officialHint = String(params.official || "").trim();
+  const defaultPage = [officialHint, pageHint].filter(Boolean).join(" — ");
   const entries = (log.entries as Entry[]) || [];
   let published: Entry[] = [];
   if (replyPublicReady(process.env)) {
@@ -42,7 +45,7 @@ export default async function Corrections({ searchParams }: { searchParams: Prom
         <p>Politidex is maintained by a small volunteer team; we do not promise a fixed response time, but corrections take priority over new features.</p>
         <h2>Corrections log</h2>
       </div>
-<ReplyForm ready={ready} siteKey={ready ? process.env.TURNSTILE_SITE_KEY : ""} notice={params.reply === "sent" || params.reply === "unavailable" ? params.reply : null} />
+<ReplyForm ready={ready} siteKey={ready ? process.env.TURNSTILE_SITE_KEY : ""} notice={params.reply === "sent" || params.reply === "unavailable" ? params.reply : null} defaultPage={defaultPage} />
       {shown.length === 0 ? (
         <p className="newspaper-card p-5 text-[var(--color-muted)]">No corrections have been logged.</p>
       ) : (

@@ -11,17 +11,17 @@ function rethrowRedirect(error: unknown) {
 }
 
 export async function requestLink(formData: FormData) {
-  if (!signInReady(process.env)) redirect("/login");
+  if (!signInReady(process.env)) redirect("/?signin=1");
   const email = String(formData.get("email") || "");
-  if (!emailLooksValid(email)) redirect("/login?invalid=1");
+  if (!emailLooksValid(email)) redirect("/?signin=1&invalid=1");
   const next = getAuth();
-  if (!next) redirect("/login");
+  if (!next) redirect("/?signin=1");
   try {
     await next.signIn("resend", { email, redirectTo: "/account" });
   } catch (error) {
     rethrowRedirect(error);
     const limited = error && typeof error === "object" && ("type" in error && error.type === "AccessDenied" || "name" in error && error.name === "AccessDenied");
-    if (limited) redirect("/login?limited=1");
-    redirect("/login?error=1");
+    if (limited) redirect("/?signin=1&limited=1");
+    redirect("/?signin=1&error=1");
   }
 }
