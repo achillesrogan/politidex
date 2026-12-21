@@ -75,6 +75,42 @@ test("profiles carry a correction link and nav omits retired tool routes", () =>
   assert.ok(nav.errors.some((error) => error.includes("retired")));
 });
 
+test("Congress.gov Sponsor excerpts do not fail scoped patch-grid or profile-summary wording checks", () => {
+  const excerpt = '<blockquote class="bill-excerpt">Sponsor: Rep. Example Member [D-XX]</blockquote>';
+  const clean = [
+    '<section class="lcd profile-section patch-strip" id="backers">',
+    "<h2>Top Reported Backers &amp; Lobbying Ties</h2>",
+    '<ul class="patch-grid"><li class="patch-tile"><p class="patch-name">Example PAC</p></li></ul>',
+    "</section>",
+    '<div class="profile-summaries">',
+    '<section class="lcd profile-section" id="bills-summary"><h2>Sponsored bills</h2>',
+    '<p class="profile-summary">Congress.gov lists 12 bills and resolutions introduced by this official.</p>',
+    "</section></div>",
+    excerpt,
+  ].join("");
+  assert.deepEqual(reviewPatchAndConnections([{ slug: "ada", kind: "profile", file: "p/ada.html", html: clean }]).errors, []);
+  assert.deepEqual(reviewProfileIa([{
+    slug: "ada",
+    kind: "profile",
+    file: "p/ada.html",
+    html: `<p>Report an error / Request a correction</p>${clean}`,
+  }]).errors, []);
+
+  const patchBanned = clean.replace("Example PAC", "This PAC sponsors the campaign");
+  assert.ok(reviewPatchAndConnections([{ slug: "ada", kind: "profile", file: "p/ada.html", html: patchBanned }]).errors.some((error) => error.includes("patch grid uses editorial wording")));
+
+  const summaryBanned = clean.replace(
+    "Congress.gov lists 12 bills and resolutions introduced by this official.",
+    "This official owns the outcome.",
+  );
+  assert.ok(reviewProfileIa([{
+    slug: "ada",
+    kind: "profile",
+    file: "p/ada.html",
+    html: `<p>Report an error / Request a correction</p>${summaryBanned}`,
+  }]).errors.some((error) => error.includes("profile summary uses banned wording")));
+});
+
 test("comparison pages may say no score and no rank", () => {
   const ok = reviewComparePage("<p>No score, no rank, and no highlighted winner.</p>", "compare.html");
   assert.deepEqual(ok.errors, []);
