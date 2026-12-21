@@ -1580,3 +1580,70 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
 }
 .field-app .moneyflow-detail { background: #0e2326; border-color: #1e3d40; color: var(--phosphor); }
 .field-app .moneyflow-row, .field-app .moneyflow-chip { background: #0e2326; color: var(--phosphor); border-color: #1e3d40; }
+.field-app .org-profile { min-width: 0; max-width: 100%; overflow-x: hidden; }
+.field-app .org-profile-header { margin-bottom: 1rem; padding-bottom: .8rem; border-bottom: 1px solid #1e3d40; min-width: 0; }
+.field-app .org-profile-name { margin: .35rem 0; font-size: clamp(1.45rem, 6vw, 2.2rem); line-height: 1.15; overflow-wrap: anywhere; }
+.field-app .org-badges { display: flex; flex-wrap: wrap; gap: .35rem; min-width: 0; }
+.field-app .org-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: .2rem .55rem;
+  border: 1px solid #2c555c;
+  border-radius: 999px;
+  background: #0e2326;
+  color: var(--amber);
+  font-size: .78rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.field-app .org-summary { margin: .7rem 0; line-height: 1.45; overflow-wrap: anywhere; }
+.field-app .org-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: .5rem;
+  margin: .7rem 0;
+  min-width: 0;
+}
+.field-app .org-stat { min-width: 0; padding: .45rem .55rem; border: 1px solid #1e3d40; background: #0b1a1c; }
+.field-app .org-stat dt { font-size: .72rem; color: var(--phosphor-dim); }
+.field-app .org-stat dd { margin: .15rem 0 0; overflow-wrap: anywhere; }
+.field-app .org-source-links, .field-app .org-fields, .field-app .org-section { min-width: 0; overflow-wrap: anywhere; }
+.field-app .org-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: .4rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 0 .85rem;
+  padding-bottom: .2rem;
+}
+.field-app .org-tabs a {
+  flex: 0 0 auto;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: .35rem .7rem;
+  border: 1px solid #2c555c;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--phosphor);
+  background: #0e2326;
+  white-space: nowrap;
+}
+.field-app .org-fields { display: grid; gap: .35rem .8rem; }
+.field-app .org-fields dt { font-weight: 650; }
+.field-app .org-fields dd { margin: 0 0 .35rem; }
+.field-app .org-filters { display: grid; grid-template-columns: 1fr; gap: .5rem; margin: .6rem 0; min-width: 0; }
+.field-app .org-filters label { display: grid; gap: .2rem; font-size: .85rem; min-width: 0; }
+.field-app .org-filters input, .field-app .org-filters select { min-height: 44px; width: 100%; max-width: 100%; }
+.field-app .org-recipient-list, .field-app .org-shared-list { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .55rem; }
+.field-app .org-recipient-list li, .field-app .org-shared-list li { min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 640px) {
+  .field-app .org-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field-app .org-fields { grid-template-columns: 14rem minmax(0, 1fr); }
+  .field-app .org-fields dt { margin: 0; }
+}

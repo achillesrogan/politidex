@@ -327,6 +327,23 @@ export function reviewRoleRecords(pages, peopleBySlug) {
     const text = visibleText(html);
     const where = page.file || page.slug;
     const person = peopleBySlug.get(page.slug);
+    if (page.kind === "org") {
+      if (!html.includes("data-org-desc") && !/Committee type|LDA client|LDA registrant|Political committee/.test(text)) {
+        errors.push(`${where}: organization page is missing a filing-grounded description`);
+      }
+      if (!html.includes("data-org-profile")) errors.push(`${where}: organization page is missing the profile layout`);
+      if (!html.includes('href="#overview"') || !html.includes('href="#recipients"') || !html.includes('href="#sources"')) {
+        errors.push(`${where}: organization page is missing profile section tabs`);
+      }
+      if (!/Report an error \/ Request a correction/.test(text) && !html.includes("Report an error / Request a correction")) {
+        errors.push(`${where}: organization page is missing the correction link`);
+      }
+      const summary = (html.match(/data-org-desc=""[^>]*>([\s\S]*?)<\/p>/) || [])[1] || "";
+      if (/\b(sponsors?|owns|bought|leaderboard|battle|verdict|score|rank)\b/i.test(summary.replace(/<[^>]+>/g, " "))) {
+        errors.push(`${where}: organization filing summary uses editorial wording`);
+      }
+      continue;
+    }
     if (!person) continue;
     const executive = person.kind === "executive" || person.chamber === "executive";
     if (html.includes('href="/org/') || html.includes("patch-tile") || html.includes('id="money-flow"') || html.includes("Organization page")) {
@@ -334,9 +351,6 @@ export function reviewRoleRecords(pages, peopleBySlug) {
       if (clickable.length && !html.includes("data-org-desc")) {
         errors.push(`${where}: clickable organization card is missing a filing-grounded description`);
       }
-    }
-    if (page.kind === "org" && !html.includes("data-org-desc") && !/Committee type|LDA client|LDA registrant|Political committee/.test(text)) {
-      errors.push(`${where}: organization page is missing a filing-grounded description`);
     }
     if (executive && Object.keys(people).length && !/Actions in office/.test(text) && people[page.slug]) {
       errors.push(`${where}: executive profile is missing Actions in office`);

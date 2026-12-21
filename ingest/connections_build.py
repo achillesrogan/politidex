@@ -274,6 +274,10 @@ def main():
                 "org_type_full": (meta or {}).get("org_type_full"),
                 "designation": (meta or {}).get("designation"),
                 "designation_full": (meta or {}).get("designation_full"),
+                "party": (meta or {}).get("party") or None,
+                "city": (meta or {}).get("city") or None,
+                "state": (meta or {}).get("state") or None,
+                "zip": (meta or {}).get("zip") or None,
                 "members": [],
             }
         return slug

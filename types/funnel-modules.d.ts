@@ -89,6 +89,47 @@ declare module "@/lib/role-record.mjs" {
   export function readRecordCoverage(): Record<string, unknown>;
 }
 
+declare module "@/lib/org-profile.mjs" {
+  export function readFecCommitteeFields(): { committees?: Record<string, { party?: string; city?: string; state?: string; zip?: string }> };
+  export function fecCommitteeFields(committeeId?: string | null): { party?: string; city?: string; state?: string; zip?: string } | null;
+  export function classificationBadges(org: unknown, described?: unknown): string[];
+  export function filingSummary(org: unknown, described?: unknown): string;
+  export function summaryIsGrounded(summary: unknown, described?: unknown): boolean;
+  export function sourceLinks(org: unknown, described?: unknown): { label: string; href: string }[];
+  export function recipientRows(members: unknown, peopleBySlug?: unknown, peopleByBio?: unknown): any[];
+  export function recipientBreakdown(rows: unknown): { parties: { label: string; count: number }[]; chambers: { label: string; count: number }[] };
+  export function lobbyingDetails(org: unknown, members?: unknown, described?: unknown): {
+    present: boolean;
+    issue_area: string | null;
+    issues: string[];
+    bills: string[];
+    registrant: string | null;
+    state: string | null;
+  };
+  export function relatedConnections(input?: unknown): {
+    connected_org: string | null;
+    registrant: string | null;
+    shared: { slug: string; name: string; shared_count: number; shared_names: string[] }[];
+  };
+  export function sharedRecipientOrgs(org: unknown, catalog?: unknown): { slug: string; name: string; shared_count: number; shared_names: string[] }[];
+  export function profileTabs(lobbyingPresent?: boolean): [string, string][];
+  export function orgProfileModel(input?: unknown): {
+    badges: string[];
+    summary: string;
+    grounded: boolean;
+    stats: { label: string; value: string | number; kind: string; href?: string }[];
+    tabs: [string, string][];
+    recipients: { slug: string; name: string; relationship: string; total: number | null; claim: string; party: string | null; chamber: string | null }[];
+    breakdown: { parties: { label: string; count: number }[]; chambers: { label: string; count: number }[] };
+    lobbying: { present: boolean; issue_area: string | null; issues: string[]; bills: string[]; registrant: string | null; state: string | null };
+    connections: { connected_org: string | null; registrant: string | null; shared: { slug: string; name: string; shared_count: number; shared_names: string[] }[] };
+    links: { label: string; href: string }[];
+    location: string | null;
+    party: string | null;
+    fields: { party?: string; city?: string; state?: string; zip?: string } | null;
+  };
+}
+
 declare module "@/lib/prior-roles.mjs" {
   export const BEFORE_GOVERNMENT_HEADING: string;
   export const PRIOR_ROLES_HEADING: string;

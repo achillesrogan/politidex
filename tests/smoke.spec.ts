@@ -227,3 +227,58 @@ test.describe("mobile profile categories", () => {
     await expectNoHorizontalOverflow(page);
   });
 });
+
+for (const width of [375, 390, 430]) {
+  test.describe(`organization profile mobile ${width}`, () => {
+    test.use({ viewport: { width, height: 812 } });
+    test(`org profile chrome stays within ${width}px`, async ({ page }) => {
+      const response = await page.goto("/about");
+      expect(response?.status()).toBeLessThan(400);
+      await expect(page.locator(".field-app")).toBeVisible();
+      await page.evaluate(() => {
+        const main = document.querySelector("#main");
+        if (!main) return;
+        const article = document.createElement("article");
+        article.className = "org-profile";
+        article.setAttribute("data-org-profile", "");
+        article.innerHTML = `
+          <header class="org-profile-header">
+            <div class="org-badges"><span class="org-badge">Super PAC (Independent Expenditure-Only)</span></div>
+            <h1 class="org-profile-name">NO GOING BACK PAC INC. WITH A VERY LONG FILING NAME FOR OVERFLOW CHECKS</h1>
+            <p class="org-summary" data-org-desc="">FEC committee type: Independent expenditure-only (Super PACs). Designation: Unauthorized.</p>
+            <dl class="org-stats"><div class="org-stat"><dt>FEC committee ID</dt><dd>C00960435</dd></div></dl>
+          </header>
+          <nav class="org-tabs" aria-label="Organization profile sections">
+            <a href="#overview">Overview / Filing Profile</a>
+            <a href="#recipients">Recipients / Politicians Backed</a>
+            <a href="#lobbying">Lobbying &amp; Issues</a>
+            <a href="#connections">Connections</a>
+            <a href="#sources">Sources / Report an Error</a>
+          </nav>
+          <section class="profile-section org-section" id="overview"><h2 class="funnel-heading">Overview / Filing Profile</h2></section>
+        `;
+        main.appendChild(article);
+      });
+      await expect(page.locator("[data-org-profile]")).toBeVisible();
+      await expect(page.getByRole("navigation", { name: "Organization profile sections" }).getByRole("link", { name: "Overview / Filing Profile" })).toBeVisible();
+      await page.getByRole("navigation", { name: "Organization profile sections" }).getByRole("link", { name: "Sources / Report an Error" }).click();
+      await expectNoHorizontalOverflow(page);
+    });
+  });
+}
+
+test("a published organization profile exposes filing tabs when data pages exist", async ({ page }) => {
+  const response = await page.goto("/org/fec-c00960435");
+  if (response?.status() === 404) {
+    expect(response.status()).toBe(404);
+    return;
+  }
+  expect(response?.status()).toBeLessThan(400);
+  await expect(page.locator("[data-org-profile]")).toBeVisible();
+  await expect(page.locator("[data-org-desc]")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Organization profile sections" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Organization profile sections" }).getByRole("link", { name: "Recipients / Politicians Backed" }).click();
+  await expect(page.locator("#recipients")).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expectNoHorizontalOverflow(page);
+});
