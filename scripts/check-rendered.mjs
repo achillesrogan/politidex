@@ -5,6 +5,8 @@ import { pathToFileURL } from "node:url";
 import { moneyflowPublished, moneyflowSourceHost, moneyflowSourceReady, moneyflowSources } from "../lib/moneyflow-http.mjs";
 import { feedHasDeepMarker } from "../lib/headlines.mjs";
 import { indexingAllowed, jsonLdDeepLeak, reviewRobots, reviewRobotsClosed, reviewSitemap } from "../lib/seo.mjs";
+import { officialImageUrl } from "../lib/handheld.mjs";
+import { careerFor } from "../lib/career-record.mjs";
 
 /** Career facts on profile HTML. A page with no bioguide id may omit the section; any fact it does render is still checked. */
 export function reviewCareerPages(pages, peopleBySlug) {
@@ -54,6 +56,134 @@ export function profileDeepLeak(html) {
 
 export function profilePayloadLeak(payload) {
   return DEEP_PANEL_MARKERS.filter((marker) => String(payload || "").includes(marker));
+}
+
+const EXECUTIVE_CONGRESS_ONLY = [
+  "Terms in Congress",
+  "Committee assignments not available",
+  "Party not available",
+  "Senate class not available",
+  "Terms served: Not applicable",
+  "Bills and resolutions sponsored",
+  "Cosponsored bills and resolutions",
+  'id="panel-path"',
+  'id="panel-posts"',
+  'id="panel-bills"',
+  'id="panel-givers"',
+  'id="tab-path"',
+  'id="tab-posts"',
+  'id="tab-bills"',
+  'id="tab-givers"',
+];
+
+const KNOWN_MISSING_PORTRAIT_SLUGS = new Set(["alan-armstrong"]);
+
+function visibleText(html) {
+  return String(html || "").replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ");
+}
+
+function profileSlugFromFile(file) {
+  const base = path.basename(file, path.extname(file));
+  if (!base || base === "_none" || base.startsWith("_")) return null;
+  return base;
+}
+
+export function reviewRoleAwarePages(pages, peopleBySlug) {
+  const errors = [];
+  for (const page of pages) {
+    const person = peopleBySlug.get(page.slug);
+    const executive = Boolean(person && (person.kind === "executive" || person.chamber === "executive"));
+    if (!executive) continue;
+    const html = visibleText(page.html);
+    for (const marker of EXECUTIVE_CONGRESS_ONLY) {
+      if (html.includes(marker)) errors.push(`${page.file || page.slug}: executive profile renders Congress-only text (${marker})`);
+    }
+  }
+  return { errors };
+}
+
+export function reviewNumbering(pages) {
+  const errors = [];
+  const seen = { congress: new Map(), executive: new Map() };
+  for (const page of pages) {
+    const html = visibleText(page.html);
+    if (html.includes("No. —") || html.includes("No. &#x2014;") || html.includes("No. &mdash;")) {
+      errors.push(`${page.file || page.slug}: rendered profile shows No. —`);
+    }
+    const labels = [...html.matchAll(/No\.\s*(E-\d{2}|\d{3})/g)].map((match) => match[1]);
+    const slug = page.slug;
+    if (!slug || !labels.length) continue;
+    if (page.kind === "index") {
+      const counts = new Map();
+      for (const item of labels) counts.set(item, (counts.get(item) || 0) + 1);
+      for (const [item, count] of counts) {
+        if (count > 1) errors.push(`${page.file || "people"}: duplicate number ${item} in the ${item.startsWith("E-") ? "executive" : "congress"} series`);
+      }
+      continue;
+    }
+    const label = labels[0];
+    const series = label.startsWith("E-") ? "executive" : "congress";
+    const prior = seen[series].get(label);
+    if (prior && prior !== slug) errors.push(`${page.file || slug}: duplicate number ${label} also used by ${prior}`);
+    else seen[series].set(label, slug);
+  }
+  return { errors };
+}
+
+export function reviewDeadPlaceholders(pages, peopleBySlug) {
+  const errors = [];
+  const byRole = new Map();
+  for (const page of pages) {
+    const person = peopleBySlug.get(page.slug);
+    const role = person ? (person.kind === "executive" || person.chamber === "executive" ? "executive" : person.chamber || person.kind || "congress") : "unknown";
+    if (!byRole.has(role)) byRole.set(role, []);
+    byRole.get(role).push(page);
+  }
+  for (const [role, group] of byRole) {
+    if (!group.length || role === "unknown") continue;
+    for (const phrase of ["No data on file", "end year not on this record"]) {
+      const hits = group.filter((page) => visibleText(page.html).includes(phrase));
+      if (hits.length === group.length) {
+        errors.push(`${role} profiles: every rendered page shows "${phrase}"`);
+      }
+    }
+  }
+  return { errors };
+}
+
+export function reviewCareerPlaceholders(bioguides) {
+  const errors = [];
+  const ids = [...bioguides];
+  if (!ids.length) return { errors };
+  let hits = 0;
+  for (const bioguide of ids) {
+    const career = careerFor(bioguide);
+    const text = ((career && career.terms) || []).map((term) => term.text).join(" ");
+    if (text.includes("end year not on this record")) hits++;
+  }
+  if (hits === ids.length) errors.push(`congress careers: every term list shows "end year not on this record"`);
+  return { errors, hits };
+}
+
+export function reviewPortraits(pages) {
+  const errors = [];
+  const missing = new Set();
+  let images = 0;
+  for (const page of pages) {
+    const html = String(page.html || "");
+    for (const match of html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/gi)) {
+      const src = match[1];
+      if (!src || src.startsWith("data:") || src.startsWith("/")) continue;
+      images++;
+      if (!officialImageUrl(src)) errors.push(`${page.file || page.slug}: portrait host is not an allowed .gov source`);
+    }
+    if (page.kind === "profile" && page.slug && !/<img\b/i.test(html) && /Official portrait not available|plate-ph/.test(html)) {
+      missing.add(page.slug);
+    }
+  }
+  const unexpected = [...missing].filter((slug) => !KNOWN_MISSING_PORTRAIT_SLUGS.has(slug));
+  if (unexpected.length) errors.push(`missing portraits beyond the known single gap: ${unexpected.length}`);
+  return { errors, images, missing: missing.size };
 }
 function main() {
 const root = path.join(process.cwd(), ".next");
@@ -147,7 +277,14 @@ if (fs.existsSync(peoplePath)) {
 const careerPages = [];
 for (const f of html) {
   if (!f.includes(`${path.sep}p${path.sep}`) || f.endsWith(`${path.sep}_none.html`)) continue;
-  careerPages.push({ slug: path.basename(f, ".html"), html: fs.readFileSync(f, "utf8"), file: path.relative(root, f) });
+  careerPages.push({ slug: path.basename(f, ".html"), html: fs.readFileSync(f, "utf8"), file: path.relative(root, f), kind: "profile" });
+}
+const indexPages = [];
+for (const f of html) {
+  const rel = path.relative(root, f);
+  if (rel === `server${path.sep}app${path.sep}index.html` || rel === `server${path.sep}app${path.sep}people.html` || rel === `server${path.sep}app${path.sep}people${path.sep}index.html`) {
+    indexPages.push({ slug: rel.includes("people") ? "people" : "home", html: fs.readFileSync(f, "utf8"), file: rel, kind: "index" });
+  }
 }
 const career = reviewCareerPages(careerPages, peopleBySlug);
 errors.push(...career.errors);
@@ -191,6 +328,28 @@ for (const feed of feeds) {
   if (!xml.includes("<rss")) errors.push(`${path.relative(root, feed)}: not an RSS document`);
   if (feedHasDeepMarker(xml)) errors.push(`${path.relative(root, feed)}: deep marker in headline feed`);
   if (xml.includes("<item>") && !xml.includes("/p/")) errors.push(`${path.relative(root, feed)}: headline item is not a teaser link`);
+}
+const qualityPages = [...careerPages, ...indexPages];
+errors.push(...reviewRoleAwarePages(careerPages, peopleBySlug).errors);
+errors.push(...reviewNumbering(qualityPages).errors);
+errors.push(...reviewDeadPlaceholders(careerPages, peopleBySlug).errors);
+const portraits = reviewPortraits(qualityPages);
+errors.push(...portraits.errors);
+if (portraits.missing) console.warn(`check-rendered: WARNING ${portraits.missing} missing portrait${portraits.missing === 1 ? "" : "s"}`);
+const bioguides = [...peopleBySlug.values()].map((person) => person && person.bioguide).filter(Boolean);
+if (!bioguides.length && fs.existsSync(path.join(process.cwd(), "data", "career", "congress.json"))) {
+  try {
+    const congress = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "career", "congress.json"), "utf8"));
+    bioguides.push(...Object.keys(congress.members || {}));
+  } catch { /* career file unreadable */ }
+}
+errors.push(...reviewCareerPlaceholders(bioguides).errors);
+for (const f of html) {
+  if (!/(?:^|[\\/])politi-matrix(?:[\\/.]|$)/.test(f)) continue;
+  const text = visibleText(fs.readFileSync(f, "utf8"));
+  if (/Highest missed-vote rates/i.test(text) || /\bRankings include\b/i.test(text)) {
+    errors.push(`${path.relative(root, f)}: politi-matrix still renders a ranked missed-vote list`);
+  }
 }
 console.log(`check-rendered: ${html.length} HTML pages, ${facts} rendered facts checked, ${PRIVATE.length} private denylist terms`);
 if (errors.length) { console.error(errors.slice(0, 60).join("\n")); console.error(`check-rendered FAILED: ${errors.length} problems`); process.exit(1); }

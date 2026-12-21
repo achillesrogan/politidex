@@ -3,7 +3,10 @@
 import { useEffect } from "react";
 
 const seenStorage = "politidex.seen";
-const TABS = ["record", "path", "posts", "bills", "givers", "note"];
+
+function tabButtons() {
+  return [...document.querySelectorAll<HTMLButtonElement>('.tablist [role="tab"]')];
+}
 
 function readSeen(allowed: Set<string>) {
   try {
@@ -73,15 +76,17 @@ export default function HandheldBehavior({
 
     let tab = 0;
     const setTab = (index: number, moveFocus = false) => {
-      tab = (index + TABS.length) % TABS.length;
-      TABS.forEach((id, n) => {
-        const button = document.getElementById("tab-" + id);
-        const panel = document.getElementById("panel-" + id);
+      const buttons = tabButtons();
+      if (!buttons.length) return;
+      tab = (index + buttons.length) % buttons.length;
+      buttons.forEach((button, n) => {
+        const panelId = button.getAttribute("aria-controls") || "";
+        const panel = panelId ? document.getElementById(panelId) : null;
         const on = n === tab;
-        button?.setAttribute("aria-selected", on ? "true" : "false");
-        if (button) button.tabIndex = on ? 0 : -1;
+        button.setAttribute("aria-selected", on ? "true" : "false");
+        button.tabIndex = on ? 0 : -1;
         if (panel) panel.hidden = !on;
-        if (on && moveFocus) button?.focus();
+        if (on && moveFocus) button.focus();
       });
     };
 
@@ -95,9 +100,16 @@ export default function HandheldBehavior({
       if (event.key === "ArrowRight" || event.key === "ArrowDown") { event.preventDefault(); setTab(tab + 1, true); }
       else if (event.key === "ArrowLeft" || event.key === "ArrowUp") { event.preventDefault(); setTab(tab - 1, true); }
       else if (event.key === "Home") { event.preventDefault(); setTab(0, true); }
-      else if (event.key === "End") { event.preventDefault(); setTab(TABS.length - 1, true); }
+      else if (event.key === "End") { event.preventDefault(); setTab(tabButtons().length - 1, true); }
+    };
+    const onTabClick = (event: Event) => {
+      const button = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('.tablist [role="tab"]');
+      if (!button) return;
+      const index = tabButtons().indexOf(button);
+      if (index >= 0) setTab(index);
     };
     document.addEventListener("keydown", onKey);
+    document.addEventListener("click", onTabClick);
 
     const filters = { party: "", chamber: "", state: "", committee: "", name: "" };
     const applyFilters = () => {
@@ -152,6 +164,7 @@ export default function HandheldBehavior({
     return () => {
       window.clearTimeout(bootTimer);
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onTabClick);
     };
   }, [mode, slug, total, slugs, prevHref, nextHref]);
 

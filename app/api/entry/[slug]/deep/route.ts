@@ -23,6 +23,8 @@ function deepJson(slug: string) {
   if (!deep) return null;
   return {
     slug: deep.slug,
+    kind: deep.kind || null,
+    chamber: deep.chamber || null,
     stats: (deep.stats || []).map((stat: { label: string; display: string | null; raw: number | null; max: number; claim?: string | null; source?: string | null; retrieved?: string | null; note?: string; applicable?: boolean }) => {
       const cited = cite(stat.claim);
       return {

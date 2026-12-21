@@ -67,15 +67,19 @@ export default function EntryView({
               <p className="boot-status" id="boot-status">Scanning record…</p>
               <div className="entry-id">
                 <span className="num">{entry.numberLabel ? "No. " + entry.numberLabel : "No. —"}</span>
-                <CitedFact fact={entry.citations.party} chip />
+                {executive ? <span className="party-mark">Executive</span> : <CitedFact fact={entry.citations.party} chip />}
               </div>
               <h1 className="page-title">{entry.name}</h1>
               <p className="species">
                 <CitedFact fact={entry.citations.office} />
-                {" · "}
-                <RegionFacts executive={executive} state={entry.citations.state} district={entry.citations.district} />
+                {executive ? null : (
+                  <>
+                    {" · "}
+                    <RegionFacts executive={executive} state={entry.citations.state} district={entry.citations.district} />
+                  </>
+                )}
               </p>
-              <p className="meta"><CitedFact fact={entry.citations.party} /></p>
+              {executive ? <p className="meta">Executive branch</p> : <p className="meta"><CitedFact fact={entry.citations.party} /></p>}
               {committees.length ? (
                 <div className="badges">
                   {committees.map((item) => {
@@ -87,14 +91,14 @@ export default function EntryView({
                     );
                   })}
                 </div>
-              ) : <span className="na">{executive ? "Not applicable" : "Committee assignments not available"}</span>}
-              <p className="meta">Terms served: <MeterValue fact={entry.terms} executive={executive} /></p>
-              <p className="meta">Current-cycle receipts: <MeterValue fact={entry.receipts} executive={false} /></p>
+              ) : null}
+              {executive ? null : <p className="meta">Terms served: <MeterValue fact={entry.terms} executive={executive} /></p>}
+              {executive && !entry.receipts ? null : <p className="meta">Current-cycle receipts: <MeterValue fact={entry.receipts} executive={false} /></p>}
               {coverage && coverage.length ? <RecordCoverage sections={coverage} /> : null}
             </div>
           </div>
         </section>
-        <DeepRecord slug={entry.slug} />
+        <DeepRecord slug={entry.slug} chamber={entry.chamber} />
       </div>
       <nav className="pager" aria-label="Adjacent entries">
         {entry.prev ? <Link className="console-btn" href={"/p/" + entry.prev.slug}>Previous<span>{entry.prev.numberLabel ? "No. " + entry.prev.numberLabel + " · " : ""}{entry.prev.name}</span></Link> : <span />}

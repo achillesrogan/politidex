@@ -99,7 +99,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
           chamber: entry.chamber,
           bioguide: entry.bioguide,
           memberHref: entry.memberHref,
-          category: null,
+          category: entry.chamber === "executive" ? (entry.values.office ? entry.values.office.value : null) : null,
           office: entry.values.office ? entry.values.office.value : null,
           region: null,
           portrait: entry.values.portrait,
