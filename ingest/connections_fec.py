@@ -101,6 +101,7 @@ def parse_cm():
         out[cid] = {
             "committee_id": cid, "name": c[1].strip(), "designation": c[8].strip(),
             "committee_type": c[9].strip(), "party": c[10].strip(),
+            "city": c[5].strip(), "state": c[6].strip(), "zip": c[7].strip(),
             "org_type": c[12].strip(), "connected_org": c[13].strip(),
             "candidate_id": c[14].strip(),
         }
@@ -195,6 +196,10 @@ def classify(cm_row):
         "org_type": ot, "org_type_full": ORG_TYPE.get(ot) if ot else None,
         "designation": dg, "designation_full": DESIGNATION.get(dg, dg or None),
         "connected_org": (cm_row or {}).get("connected_org") or None,
+        "party": (cm_row or {}).get("party") or None,
+        "city": (cm_row or {}).get("city") or None,
+        "state": (cm_row or {}).get("state") or None,
+        "zip": (cm_row or {}).get("zip") or None,
         "name": (cm_row or {}).get("name"),
     }
 
