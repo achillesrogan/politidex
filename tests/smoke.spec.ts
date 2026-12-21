@@ -48,7 +48,7 @@ for (const path of pages) {
     const response = await page.goto(path);
     expect(response?.status()).toBeLessThan(400);
     await expectHandheld(page, response);
-    if (path === "/compare") await expect(page.getByText("Coming soon.")).toBeVisible();
+    if (path === "/compare") await expect(page.getByText("No officials are on file for comparison in this build.")).toBeVisible();
     if (path === "/corrections") await expect(page.getByText("This form is not open yet.")).toBeVisible();
     if (path === "/login") await expect(page.getByText("Sign-in is not available yet")).toBeVisible();
     if (path === "/reply/verify") await expect(page.getByText("This link is not valid.")).toBeVisible();
