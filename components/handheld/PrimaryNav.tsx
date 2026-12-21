@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { MORE_LINKS, PRIMARY_TABS, activeTab } from "@/lib/device-menu.mjs";
+import HeaderSignIn from "./HeaderSignIn";
 
 const DESKTOP_NAV = "(min-width: 901px)";
 
@@ -141,6 +142,7 @@ export default function PrimaryNav() {
       ) : (
         <Link href={moreTab?.href || "/more"} aria-current={tabClass(current, "more")}>{moreTab?.label || "More"}</Link>
       )}
+      <HeaderSignIn />
       <form className="nav-search" action="/" method="get" role="search">
         <label className="visually-hidden" htmlFor="nav-search">Search officials</label>
         <input id="nav-search" name="q" type="search" placeholder="Name" />

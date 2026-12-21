@@ -44,7 +44,7 @@ export default async function OrgPage({ params }: { params: Promise<{ slug: stri
   const kindLabel = o.kind === "fec-committee" ? "Political committee (FEC)" : o.kind === "lda-client" && o.client_individual ? "LDA client (individual)" : o.kind === "lda-client" ? "LDA client" : o.kind === "lda-registrant" && o.registrant_individual ? "LDA registrant (individual)" : o.kind === "lda-registrant" ? "LDA registrant" : "Organization";
   return (
     <article>
-      <Breadcrumbs items={[{ href: "/connections", label: "Connections" }, { label: o.name }]} />
+      <Breadcrumbs items={[{ href: "/", label: "Browse" }, { label: o.name }]} />
       <header className="mb-6 border-b-4 border-double border-[var(--color-ink)] pb-4">
         <div className="tag text-[var(--color-muted)]">{kindLabel}</div>
         <h1 className="font-display text-4xl sm:text-5xl font-black masthead-shadow mt-1">

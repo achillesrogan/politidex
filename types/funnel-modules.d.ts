@@ -40,3 +40,27 @@ declare module "@/lib/org-display.mjs" {
   export function readableOrgName(name: string): string;
   export function relativeBar(value: number, max: number): number;
 }
+
+declare module "@/lib/profile-summaries.mjs" {
+  export function billsSummary(profile: unknown, claims?: unknown, career?: unknown): string | null;
+  export function backersSummary(profile: unknown, claims?: unknown): string | null;
+  export function statementsSummary(profile: unknown, claims?: unknown): string | null;
+  export function profileSummaries(profile: unknown, claims?: unknown, career?: unknown): {
+    bills: string | null;
+    backers: string | null;
+    statements: string | null;
+  };
+  export function summaryCopyIsNeutral(text: string): boolean;
+}
+
+declare module "@/lib/prior-roles.mjs" {
+  export const BEFORE_GOVERNMENT_HEADING: string;
+  export const PRIOR_ROLES_HEADING: string;
+  export function priorRolesFor(input?: unknown): Array<{
+    text: string;
+    href: string;
+    retrieved_at: string;
+    source_name: string;
+    claim?: string | null;
+  }>;
+}

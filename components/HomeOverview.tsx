@@ -23,13 +23,10 @@ export default function HomeOverview() {
           {SITE.dataEnabled && s.people > 0 ? (
             <p className="mt-4 flex flex-wrap gap-3">
               <Link href="/" className="console-btn">Browse {s.people.toLocaleString()} profiles</Link>
-              <Link href="/connections" className="console-btn">See record-based connections</Link>
-              <Link href="/money-flow" className="console-btn">Reported money out</Link>
             </p>
           ) : (
             <p className="mt-4 flex flex-wrap items-center gap-3 font-sans text-sm text-[var(--color-muted)]">
               <span>Profiles are being built and verified. They will appear here after the automated checks pass.</span>
-              <Link href="/money-flow" className="console-btn">Reported money out</Link>
             </p>
           )}
         </article>

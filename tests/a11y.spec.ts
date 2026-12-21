@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const routes = ["/", "/people", "/privacy", "/money-flow", "/compare", "/connections", "/login", "/methodology", "/terms", "/about", "/data-sources", "/definitions"];
+const routes = ["/", "/privacy", "/methodology", "/terms", "/about", "/data-sources", "/definitions", "/corrections", "/more"];
 
 for (const path of routes) {
   test(path + " has no serious axe violations", async ({ page }) => {
@@ -93,6 +93,15 @@ test("keyboard focus reaches the main screen from the skip link", async ({ page 
   await expect(skip).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("#main")).toBeFocused();
+});
+
+test("open Sign in popover has no serious axe violations", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("dialog", { name: "Sign in" })).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  const serious = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
+  expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);
 });
 
 test("open More menu has no serious axe violations", async ({ page }) => {

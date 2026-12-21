@@ -8,6 +8,7 @@ import {
   reviewRoleAwarePages,
   reviewPatchAndConnections,
   reviewComparePage,
+  reviewProfileIa,
 } from "./check-rendered.mjs";
 
 test("executive pages fail when Congress-only labels render", () => {
@@ -63,6 +64,15 @@ test("patch grids keep the neutral heading and fail on empty placeholders or log
   assert.ok(empty.errors.some((error) => error.includes("placeholder")));
   const logo = reviewPatchAndConnections([{ slug: "ada", kind: "profile", file: "p/ada.html", html: '<section class="patch-strip"><h2>Top Reported Backers & Lobbying Ties</h2><img src="/logo.png" /></section>' }]);
   assert.ok(logo.errors.some((error) => error.includes("image")));
+});
+
+test("profiles carry a correction link and nav omits retired tool routes", () => {
+  const missing = reviewProfileIa([{ slug: "ada", kind: "profile", file: "p/ada.html", html: "<article></article>" }]);
+  assert.ok(missing.errors.some((error) => error.includes("correction link")));
+  const good = reviewProfileIa([{ slug: "ada", kind: "profile", file: "p/ada.html", html: '<nav aria-label="Primary"><a href="/">Browse</a></nav><p>Report an error / Request a correction</p>' }]);
+  assert.deepEqual(good.errors, []);
+  const nav = reviewProfileIa([{ slug: "home", kind: "index", file: "index.html", html: '<nav aria-label="Primary"><a href="/money-flow">Money</a></nav>' }]);
+  assert.ok(nav.errors.some((error) => error.includes("retired")));
 });
 
 test("comparison pages may say no score and no rank", () => {

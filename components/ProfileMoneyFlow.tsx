@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { MONEY_TOP_N, PROFILE_MONEY_NOTE, filterMoneyRows, moneyCategories } from "@/lib/profile-money.mjs";
+import { MONEY_READING } from "@/lib/money-reading.mjs";
 
 type Row = {
   id: string;
@@ -49,6 +50,8 @@ export default function ProfileMoneyFlow({ buckets }: { buckets: Buckets }) {
       <h2 id="money-flow-heading">Money Flow</h2>
       <p className="hint">{PROFILE_MONEY_NOTE}</p>
       <p className="hint">Bar length: relative to the largest filed dollar amount in the selected list. Not a score or rank.</p>
+      {MONEY_READING.map((line) => <p className="hint" key={line}>{line}</p>)}
+      <p className="hint">A repeated FEC transaction ID (SUB_ID) counts once. Zero-dollar rows are excluded. Type 42 recount-account disbursements are included. Negative rows are netted.</p>
       <div className="flow-split">
         <div className="flow-master">
           <div className="flow-chips" role="tablist" aria-label="Money flow lists">

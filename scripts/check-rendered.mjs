@@ -193,6 +193,33 @@ export function reviewPatchAndConnections(pages) {
   return { errors };
 }
 
+const RETIRED_NAV = /href="\/(money-flow|connections|politi-matrix|compare|people|login|sign-in|auth)"/;
+
+export function reviewProfileIa(pages) {
+  const errors = [];
+  for (const page of pages) {
+    const html = String(page.html || "");
+    const text = visibleText(html);
+    const where = page.file || page.slug;
+    if (page.kind === "profile") {
+      if (!/Report an error \/ Request a correction/.test(text) && !html.includes("Report an error / Request a correction")) {
+        errors.push(`${where}: profile is missing the correction link`);
+      }
+      if (/No sponsored bills on file|No public statements on file|Before Government[\s\S]{0,40}Not available/i.test(text)) {
+        errors.push(`${where}: empty summary or prior-role placeholder is rendered`);
+      }
+      if (/\b(sponsors?|owns|bought|leaderboard|battle|verdict)\b/i.test(text) && /profile-summary/.test(html)) {
+        errors.push(`${where}: profile summary uses banned wording`);
+      }
+    }
+    if (page.kind === "index" || page.kind === "profile" || page.kind === "doc") {
+      const nav = html.match(/<nav[^>]*aria-label="Primary"[\s\S]*?<\/nav>/i);
+      if (nav && RETIRED_NAV.test(nav[0])) errors.push(`${where}: primary navigation still links to a retired tool route`);
+    }
+  }
+  return { errors };
+}
+
 export function reviewComparePage(html, file) {
   const errors = [];
   const text = visibleText(html);
@@ -368,6 +395,7 @@ for (const feed of feeds) {
 }
 const qualityPages = [...careerPages, ...indexPages];
 errors.push(...reviewPatchAndConnections(careerPages).errors);
+errors.push(...reviewProfileIa(qualityPages).errors);
 for (const f of html) {
   if (!/(?:^|[\\/])compare(?:[\\/.]|$)/.test(f)) continue;
   errors.push(...reviewComparePage(fs.readFileSync(f, "utf8"), path.relative(root, f)).errors);

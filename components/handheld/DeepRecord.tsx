@@ -23,7 +23,7 @@ type DeepPayload = {
   posts: { name: string; role: string; cite: Cite }[];
   bills: { label: string; title: string | null; date: string | null; url: string | null; cite: Cite }[];
   givers: { name: string; amount: number; count: number; url: string | null; cite: Cite }[];
-  career: { terms: { text: string; href: string; retrieved: string; sourceName: string }[] } | null;
+  career: { terms: { text: string; href: string; retrieved: string; sourceName: string }[]; priorRoles?: { text: string; href: string; retrieved: string; sourceName: string }[] } | null;
   note: { text: string; source: string | null; retrieved: string | null } | null;
 };
 
@@ -74,7 +74,7 @@ export default function DeepRecord({ slug, chamber }: { slug: string; chamber?: 
       <section className="lcd lcd-data" aria-labelledby="deep-signin">
         <h2 id="deep-signin">Sign in to continue</h2>
         <p className="hint">Three records can be opened before an account is needed. Sign in to open more. This is not a score.</p>
-        <p className="lede"><a className="console-btn" href="/login">Sign in</a></p>
+        <p className="lede"><a className="console-btn" href="/?signin=1">Sign in</a></p>
       </section>
     );
   }
@@ -86,6 +86,7 @@ export default function DeepRecord({ slug, chamber }: { slug: string; chamber?: 
     );
   }
   const executive = chamber === "executive" || data.kind === "executive" || data.chamber === "executive";
+  const priorRoles = (data.career && data.career.priorRoles) || [];
   const tabs = executive ? EXECUTIVE_TABS : CONGRESS_TABS;
   return (
     <section className="lcd lcd-data">
@@ -103,6 +104,17 @@ export default function DeepRecord({ slug, chamber }: { slug: string; chamber?: 
         <div className="facts">
           {data.stats.map((stat) => <StatRow key={stat.label} stat={stat} bars={!executive} />)}
         </div>
+        {executive && priorRoles.length ? (
+          <div className="prior-roles">
+            <h3>Before Government</h3>
+            <p className="hint">Prior Roles lists only verified primary-source descriptions stored for this official.</p>
+            <ul className="posts">
+              {priorRoles.map((role) => (
+                <li key={role.text} data-career-fact="" data-source={role.href} data-retrieved={role.retrieved}>{role.text} <a className="cite" href={role.href} rel="noopener noreferrer">{role.sourceName || "source"}</a> <span className="cite">retrieved {fmtDate(role.retrieved)}</span></li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
       {executive ? null : (
         <>
@@ -115,40 +127,55 @@ export default function DeepRecord({ slug, chamber }: { slug: string; chamber?: 
                 ))}
               </ul>
             ) : <p className="na">{missingFactLabel(undefined)}</p>}
-          </div>
-          <div className="tab-panel" role="tabpanel" id="panel-posts" aria-labelledby="tab-posts" hidden>
-            <h2>Posts</h2>
-            {data.posts.length ? (
-              <ul className="posts">
-                {data.posts.map((item) => <li key={item.name}><Cited cite={item.cite}>{item.role || "Member"}, {item.name}</Cited></li>)}
-              </ul>
+            {priorRoles.length ? (
+              <div className="prior-roles">
+                <h3>Before Government</h3>
+                <p className="hint">Prior Roles lists only verified primary-source descriptions stored for this official.</p>
+                <ul className="posts">
+                  {priorRoles.map((role) => (
+                    <li key={role.text} data-career-fact="" data-source={role.href} data-retrieved={role.retrieved}>{role.text} <a className="cite" href={role.href} rel="noopener noreferrer">{role.sourceName || "source"}</a> <span className="cite">retrieved {fmtDate(role.retrieved)}</span></li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
           </div>
-          <div className="tab-panel" role="tabpanel" id="panel-bills" aria-labelledby="tab-bills" hidden>
-            <h2>Recently listed sponsored bills, 119th Congress</h2>
-            {data.bills.length ? (
-              <ul className="bills">
-                {data.bills.map((bill) => (
-                  <li key={bill.label}>
-                    <Cited cite={bill.cite}>{bill.url ? <a href={bill.url} rel="noopener noreferrer">{bill.label}</a> : bill.label} {bill.title || "Title not available"}</Cited>
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="na">Sponsored bills not available</p>}
-          </div>
-          <div className="tab-panel" role="tabpanel" id="panel-givers" aria-labelledby="tab-givers" hidden>
-            <h2>Top political-committee givers, 2025–26 cycle</h2>
-            <p className="hint">Committee-level givers only. Individual donors are not shown.</p>
-            {data.givers.length ? (
-              <div className="pacs">
-                {data.givers.map((giver) => (
-                  <div className="pac" key={giver.name}>
-                    <Cited cite={giver.cite}>{giver.url ? <a href={giver.url} rel="noopener noreferrer">{giver.name}</a> : giver.name} — {usd(giver.amount)}</Cited>
-                  </div>
-                ))}
+          {executive ? null : (
+            <>
+              <div className="tab-panel" role="tabpanel" id="panel-posts" aria-labelledby="tab-posts" hidden>
+                <h2>Posts</h2>
+                {data.posts.length ? (
+                  <ul className="posts">
+                    {data.posts.map((item) => <li key={item.name}><Cited cite={item.cite}>{item.role || "Member"}, {item.name}</Cited></li>)}
+                  </ul>
+                ) : null}
               </div>
-            ) : <p className="na">Committee givers not available</p>}
-          </div>
+              <div className="tab-panel" role="tabpanel" id="panel-bills" aria-labelledby="tab-bills" hidden>
+                <h2>Recently listed sponsored bills, 119th Congress</h2>
+                {data.bills.length ? (
+                  <ul className="bills">
+                    {data.bills.map((bill) => (
+                      <li key={bill.label}>
+                        <Cited cite={bill.cite}>{bill.url ? <a href={bill.url} rel="noopener noreferrer">{bill.label}</a> : bill.label} {bill.title || "Title not available"}</Cited>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="na">Sponsored bills not available</p>}
+              </div>
+              <div className="tab-panel" role="tabpanel" id="panel-givers" aria-labelledby="tab-givers" hidden>
+                <h2>Top political-committee givers, 2025–26 cycle</h2>
+                <p className="hint">Committee-level givers only. Individual donors are not shown.</p>
+                {data.givers.length ? (
+                  <div className="pacs">
+                    {data.givers.map((giver) => (
+                      <div className="pac" key={giver.name}>
+                        <Cited cite={giver.cite}>{giver.url ? <a href={giver.url} rel="noopener noreferrer">{giver.name}</a> : giver.name} — {usd(giver.amount)}</Cited>
+                      </div>
+                    ))}
+                  </div>
+                ) : <p className="na">Committee givers not available</p>}
+              </div>
+            </>
+          )}
         </>
       )}
       <div className="tab-panel" role="tabpanel" id="panel-note" aria-labelledby="tab-note" hidden>

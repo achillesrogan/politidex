@@ -13,7 +13,7 @@ export default async function ReviewQueue({ searchParams }: { searchParams: Prom
   await connection();
   const session = await auth();
   const email = session?.user?.email;
-  if (!email) redirect("/login");
+  if (!email) redirect("/?signin=1");
   const params = await searchParams;
   const allowed = replyFlagOn(process.env) && reviewerAllowed(process.env, email);
   const store = allowed ? replyDb() : null;
