@@ -131,6 +131,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
           chamber={entry.chamber}
           name={entry.name}
           bioguide={entry.bioguide}
+          role={entry.values.office ? entry.values.office.value : null}
           profile={pr}
           others={members.map((row) => ({ slug: row.person.slug, name: row.person.name, office: row.person.role || null }))}
           sources={

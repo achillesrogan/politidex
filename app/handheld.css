@@ -1474,6 +1474,7 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
 .field-app .patch-name { margin: 0; font-weight: 700; line-height: 1.2; }
 .field-app .patch-name a { color: #f4fff8; }
 .field-app .patch-tag { font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--amber); }
+.field-app .patch-desc { margin: 0; font-size: .78rem; line-height: 1.35; color: var(--phosphor-dim); }
 .field-app .patch-amt { font-variant-numeric: tabular-nums; font-size: 1.05rem; }
 .field-app .patch-bar, .field-app .flow-bar { display: block; height: .45rem; background: #1e3d40; }
 .field-app .patch-bar > span, .field-app .flow-bar > span { display: block; height: 100%; background: var(--mint); }
