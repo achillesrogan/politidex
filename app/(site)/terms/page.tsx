@@ -25,6 +25,7 @@ export default function Terms() {
 
         <ReadingFold heading={<h2 id="sources-and-corrections">Sources and corrections</h2>}>
         <p>Facts on the site are meant to restate public records and to link to them. Official records can be late, incomplete, or later amended. Check the linked source. To report an error, email <a href={`mailto:${SITE.correctionsEmail}`}>{SITE.correctionsEmail}</a> with the page link and a public record that shows the correction. Dated corrections are listed on the <a href="/corrections">corrections page</a>. Editorial questions go to <a href={`mailto:${SITE.editorEmail}`}>{SITE.editorEmail}</a>.</p>
+        <p>Correction and right-of-reply submissions are reviewed by a person. Nothing is published automatically. Politidex may decline a submission or edit it before it is logged.</p>
         </ReadingFold>
 
         <ReadingFold heading={<h2 id="acceptable-use">Acceptable use</h2>}>

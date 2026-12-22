@@ -1,4 +1,5 @@
 import { submitCorrection } from "@/app/(site)/corrections/actions";
+import { SOURCE_LINK_ERROR } from "@/lib/correction-source.mjs";
 import { SITE } from "@/lib/site";
 
 export default function ReplyForm({
@@ -17,6 +18,7 @@ export default function ReplyForm({
       <h2 id="reply-title">Send a correction</h2>
       {notice === "sent" ? <p role="status">Check that email for a confirmation link. Nothing is published until a person accepts it.</p> : null}
       {notice === "unavailable" ? <p role="status">The form could not send that correction.</p> : null}
+      {notice === "source" ? <p role="alert">{SOURCE_LINK_ERROR}</p> : null}
       {ready ? null : <p>This form is not open yet. Email <a href={"mailto:" + SITE.correctionsEmail}>{SITE.correctionsEmail}</a>.</p>}
       <fieldset disabled={!ready}>
         <label htmlFor="reply-email">Email</label>
@@ -26,7 +28,8 @@ export default function ReplyForm({
         <label htmlFor="reply-statement">What is wrong</label>
         <textarea id="reply-statement" name="statement" required={ready} rows={5} />
         <label htmlFor="reply-source">Public source link</label>
-        <input id="reply-source" name="source_url" type="url" required={ready} />
+        <input id="reply-source" name="source_url" type="url" required={ready} aria-describedby="reply-source-help" />
+        <p id="reply-source-help">{SOURCE_LINK_ERROR}</p>
         {ready && siteKey ? <div className="cf-turnstile" data-sitekey={siteKey} data-action="reply" /> : null}
         <button className="reply-btn" type="submit">Send</button>
       </fieldset>
