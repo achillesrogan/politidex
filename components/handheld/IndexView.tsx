@@ -100,7 +100,7 @@ export default function IndexView({ cards, query = "" }: { cards: IndexCard[]; q
                       <div className="badges">
                         {committees.map((item) => {
                           const color = committeeColor(item.name);
-                          return <span key={item.name} className="badge" style={{ background: color.bg, color: color.fg }} title={item.role && item.role !== "Member" ? item.name + " · " + item.role : item.name}>{item.name}</span>;
+                          return <span key={item.name} className="badge" data-committee-group={color.group} style={{ background: color.bg, color: color.fg }} title={item.role && item.role !== "Member" ? item.name + " · " + item.role : item.name}>{item.name}</span>;
                         })}
                       </div>
                     ) : null}

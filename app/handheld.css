@@ -30,6 +30,22 @@
   --font-pixel: "VT323", ui-monospace, monospace;
   --font-micro: "Press Start 2P", ui-monospace, monospace;
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --committee-finance-bg: #4a3d12;
+  --committee-finance-fg: #f3e7b8;
+  --committee-security-bg: #24343c;
+  --committee-security-fg: #d0dce4;
+  --committee-justice-bg: #3d2a48;
+  --committee-justice-fg: #ead4f0;
+  --committee-land-bg: #1f4520;
+  --committee-land-fg: #d4efb8;
+  --committee-care-bg: #14503a;
+  --committee-care-fg: #c8f0d8;
+  --committee-commerce-bg: #0e4048;
+  --committee-commerce-fg: #c0eef4;
+  --committee-enterprise-bg: #4a3218;
+  --committee-enterprise-fg: #f0d4b0;
+  --committee-chamber-bg: #3a3428;
+  --committee-chamber-fg: #e8e0d0;
 }
 
 .field-app, .field-app * { box-sizing: border-box; }
@@ -607,6 +623,14 @@
   overflow-wrap: anywhere;
   white-space: normal;
 }
+.field-app .badge[data-committee-group="finance"] { background: var(--committee-finance-bg); color: var(--committee-finance-fg); }
+.field-app .badge[data-committee-group="security"] { background: var(--committee-security-bg); color: var(--committee-security-fg); }
+.field-app .badge[data-committee-group="justice"] { background: var(--committee-justice-bg); color: var(--committee-justice-fg); }
+.field-app .badge[data-committee-group="land"] { background: var(--committee-land-bg); color: var(--committee-land-fg); }
+.field-app .badge[data-committee-group="care"] { background: var(--committee-care-bg); color: var(--committee-care-fg); }
+.field-app .badge[data-committee-group="commerce"] { background: var(--committee-commerce-bg); color: var(--committee-commerce-fg); }
+.field-app .badge[data-committee-group="enterprise"] { background: var(--committee-enterprise-bg); color: var(--committee-enterprise-fg); }
+.field-app .badge[data-committee-group="chamber"] { background: var(--committee-chamber-bg); color: var(--committee-chamber-fg); }
 
 /* Entry LCDs */
 .field-app .lcd-portrait { padding: 12px; display: flex; flex-direction: column; min-height: 0; }
@@ -680,14 +704,14 @@
 .field-app .tab-panel .hint { font-size: .78rem; color: var(--phosphor-dim); margin: 0 0 .8rem; }
 
 .field-app .chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: .45rem; }
-.field-app .stage {
+.field-app .chain .stage {
   background: #0c1e20;
   border: 1px solid #1e3d40;
   padding: .55rem .7rem;
   min-width: 9rem;
   flex: 1;
 }
-.field-app .stage .when { font-size: .75rem; color: var(--phosphor-dim); }
+.field-app .chain .stage .when { font-size: .75rem; color: var(--phosphor-dim); }
 .field-app .arrow { align-self: center; color: var(--amber); font-weight: 700; }
 
 .field-app .posts { margin: 0; padding: 0; list-style: none; display: grid; gap: .4rem; min-width: 0; max-width: 100%; }
@@ -1646,4 +1670,51 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
   .field-app .org-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .field-app .org-fields { grid-template-columns: 14rem minmax(0, 1fr); }
   .field-app .org-fields dt { margin: 0; }
+}
+
+/* Narrow phones: keep the device shell, drop nested frames and extra inset. */
+@media (max-width: 560px) {
+  .field-app .stage {
+    width: calc(100% - .35rem);
+    margin: .35rem auto .8rem;
+  }
+  .field-app .device {
+    padding: 8px 6px 10px;
+    padding-left: max(6px, env(safe-area-inset-left));
+    padding-right: max(6px, env(safe-area-inset-right));
+    border-radius: 22px;
+  }
+  .field-app .device::before { inset: 6px; border-radius: 16px; }
+  .field-app .device-top { padding: 4px 8px 8px; }
+  .field-app .screens-index,
+  .field-app .screens-entry,
+  .field-app .screens-plain { padding: 0 2px 6px; }
+  .field-app .lcd-index,
+  .field-app .lcd-portrait,
+  .field-app .lcd-doc { padding: 10px 8px 12px; }
+  .field-app .lcd-index { min-height: 0; }
+  .field-app .card-body { padding: .1rem .45rem .6rem; }
+  .field-app[data-page="entry"] .lcd.profile-section,
+  .field-app[data-page="entry"] .lcd.lcd-data,
+  .field-app[data-page="entry"] .profile-section,
+  .field-app[data-page="entry"] .profile-connections,
+  .field-app[data-page="doc"] .profile-section {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    border-radius: 0;
+    padding: .55rem 0;
+  }
+  .field-app[data-page="entry"] .lcd.profile-section::after,
+  .field-app[data-page="entry"] .lcd.lcd-data::after { display: none; }
+  .field-app[data-page="entry"] .profile-connections {
+    border-left: 3px solid var(--mint);
+    padding-left: .55rem;
+  }
+  .field-app .org-stat {
+    border: 0;
+    background: transparent;
+    padding: .3rem 0;
+  }
+  .field-app .org-profile-header { margin-bottom: .7rem; padding-bottom: .55rem; }
 }
