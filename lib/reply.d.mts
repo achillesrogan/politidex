@@ -9,7 +9,8 @@ export function replyFlagOn(env: Record<string, string | undefined> | NodeJS.Pro
 export function replyFormReady(env: Record<string, string | undefined> | NodeJS.ProcessEnv | null | undefined): boolean;
 export function replyPublicReady(env: Record<string, string | undefined> | NodeJS.ProcessEnv | null | undefined): boolean;
 export function reviewerAllowed(env: Record<string, string | undefined> | NodeJS.ProcessEnv | null | undefined, email: string | null | undefined): boolean;
-export function publishedView(entry: { date?: string; page?: string; was?: string; now?: string; source?: string } | null): { date: string; page: string; was: string; now: string; source: string } | null;
+export function publishedView(entry: { date?: string; page?: string; was?: string; now?: string; source?: string; status?: string; amendments?: unknown[]; id?: string } | null): { date: string; page: string; was: string; now: string; source: string; status?: string; amendments?: { date: string; kind: string; note: string; now?: string; source?: string }[] } | null;
+export const SOURCE_LINK_ERROR: string;
 
 export type ReplyStore = {
   pruneLimits(cutoffMs: number): Promise<void>;
@@ -24,7 +25,8 @@ export type ReplyStore = {
   acceptSubmission(input: { id: string; was: string; nowText: string; reviewedAt: string }): Promise<{ date: string; page: string; was: string; now: string; source: string } | null>;
   rejectSubmission(id: string, reviewedAt: string): Promise<boolean>;
   removeSubmission(id: string): Promise<boolean>;
-  listPublic(): Promise<{ date: string; page: string; was: string; now: string; source: string }[]>;
+  listPublic(): Promise<{ date: string; page: string; was: string; now: string; source: string; status?: string; amendments?: { date: string; kind: string; note: string }[] }[]>;
+  appendPublicNote?(id: string, note: { date: string; kind: string; note: string; now?: string; source?: string }): Promise<{ date: string; page: string; was: string; now: string; source: string; status?: string; amendments?: { date: string; kind: string; note: string }[] } | null>;
 };
 
 export function verifyTurnstileToken(input: {
@@ -53,7 +55,7 @@ export function submitReply(input: {
   verifyTurnstile: (input: { secret?: string; token?: string; remoteip?: string; hostname?: string; env?: Record<string, string | undefined> | NodeJS.ProcessEnv }) => Promise<boolean>;
   sendMail: (input: { env?: Record<string, string | undefined> | NodeJS.ProcessEnv; to: string; url: string }) => Promise<{ ok: boolean }>;
   origin?: string;
-}): Promise<{ ok: boolean; reason?: string; id?: string }>;
+}): Promise<{ ok: boolean; reason?: string; error?: string; id?: string }>;
 
 export function confirmReply(input: { store?: ReplyStore | null; token?: string; now?: number }): Promise<{ ok: boolean }>;
 export function acceptReply(input: { env?: Record<string, string | undefined> | NodeJS.ProcessEnv; reviewerEmail?: string; id: string; was?: string; nowText?: string; store?: ReplyStore | null; now?: number }): Promise<{ ok: boolean; reason?: string; entry?: { date: string; page: string; was: string; now: string; source: string } | null }>;

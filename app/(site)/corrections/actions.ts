@@ -27,5 +27,7 @@ export async function submitCorrection(formData: FormData) {
     sendMail: sendReplyMail,
     origin: process.env.AUTH_URL || "https://www.politidex.icu",
   });
-  redirect(result.ok ? "/corrections?reply=sent" : "/corrections?reply=unavailable");
+  if (result.ok) redirect("/corrections?reply=sent");
+  if (result.reason === "source") redirect("/corrections?reply=source");
+  redirect("/corrections?reply=unavailable");
 }

@@ -2,6 +2,8 @@
 -- The email address and the statement stay only until a person reviews the row.
 -- Accept and reject blank email, email_hash, and statement on that row.
 -- reply_public keeps the date, page, what the record said, what it says now, and the source link.
+-- A later amendment or retraction appends a dated follow-up. The original public fields stay.
+-- Hard removal of an accepted public row is reserved for a legal, privacy, or PII reason.
 -- An unconfirmed row is deleted once verify_expires has passed (24 hours).
 -- The app runs that delete when it reads or confirms a submission.
 
@@ -34,5 +36,7 @@ CREATE TABLE IF NOT EXISTS reply_public (
   was_text TEXT NOT NULL,
   now_text TEXT NOT NULL,
   source_url TEXT NOT NULL,
-  published_at TIMESTAMPTZ NOT NULL
+  published_at TIMESTAMPTZ NOT NULL,
+  status TEXT NOT NULL DEFAULT 'accepted',
+  amendments JSONB NOT NULL DEFAULT '[]'::jsonb
 );
