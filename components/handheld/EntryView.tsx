@@ -92,7 +92,7 @@ export default function EntryView({
                     const color = committeeColor(item.name);
                     return (
                       <Fact key={item.name} claim={item.claim} className="badge-fact">
-                        <span className="badge" style={{ background: color.bg, color: color.fg }}>{item.name}</span>
+                        <span className="badge" data-committee-group={color.group} style={{ background: color.bg, color: color.fg }}>{item.name}</span>
                       </Fact>
                     );
                   })}
