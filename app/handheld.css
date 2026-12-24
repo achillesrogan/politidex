@@ -607,6 +607,7 @@
 }
 .field-app .card-body { padding: .1rem .6rem .7rem; }
 .field-app .card-body h2 { font-size: 1.45rem; margin-bottom: .1rem; color: var(--phosphor); }
+.field-app .card-compact-meta { display: none; }
 .field-app .meta { font-size: .75rem; color: var(--phosphor-dim); margin: 0 0 .4rem; }
 .field-app .badges { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .45rem .55rem; }
 .field-app .badge-fact { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; max-width: 100%; min-width: 0; }
@@ -911,7 +912,10 @@
   .field-app[data-page="entry"] .device-foot { flex-shrink: 0; }
 }
 @media (max-width: 560px) {
-  .field-app .grid { grid-template-columns: 1fr; }
+  .field-app .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .28rem;
+  }
   .field-app .fact { grid-template-columns: 1fr; }
   .field-app .fact-value { justify-self: start; text-align: left; }
   .field-app .stage { width: calc(100% - .5rem); }
@@ -926,6 +930,48 @@
   .field-app .arrow { transform: rotate(90deg); align-self: center; }
   .field-app .card-top .num { font-size: 1.45rem; }
   .field-app .controls-bottom { justify-content: center; padding: 10px 10px 6px; }
+  .field-app .lcd-index .card {
+    min-height: 44px;
+    border-width: 1px;
+    border-radius: 6px;
+    box-shadow: 0 2px 0 #051011;
+  }
+  .field-app .lcd-index .card-top,
+  .field-app .lcd-index .meta,
+  .field-app .lcd-index .badges { display: none; }
+  .field-app .lcd-index .plate {
+    margin: .2rem .18rem .12rem;
+    width: calc(100% - .36rem);
+    aspect-ratio: 1 / 1;
+    border-width: 1px;
+  }
+  .field-app .lcd-index .plate-ph { font-size: 1.15rem; }
+  .field-app .lcd-index .card-body { padding: .08rem .16rem .28rem; }
+  .field-app .lcd-index .card-body h2 {
+    font-size: .72rem;
+    line-height: 1.15;
+    margin: 0;
+    overflow-wrap: break-word;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .field-app .lcd-index .card-compact-meta {
+    display: flex;
+    flex-direction: column;
+    gap: .04rem;
+    margin: .08rem 0 0;
+    font-size: .5rem;
+    line-height: 1.2;
+    color: var(--phosphor-dim);
+  }
+  .field-app .lcd-index .card-compact-meta span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1693,7 +1739,7 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
   .field-app .lcd-portrait,
   .field-app .lcd-doc { padding: 10px 8px 12px; }
   .field-app .lcd-index { min-height: 0; }
-  .field-app .card-body { padding: .1rem .45rem .6rem; }
+  .field-app .lcd-index .card-body { padding: .08rem .16rem .28rem; }
   .field-app[data-page="entry"] .lcd.profile-section,
   .field-app[data-page="entry"] .lcd.lcd-data,
   .field-app[data-page="entry"] .profile-section,

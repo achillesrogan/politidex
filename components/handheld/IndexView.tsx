@@ -29,8 +29,8 @@ export default function IndexView({ cards, query = "" }: { cards: IndexCard[]; q
       <div className="screens-index">
         <div className="lcd lcd-index" id="main" tabIndex={-1}>
           <p className="kicker">Catalog · {cards.length} entries</p>
-          <h1 className="page-title">Public record catalog</h1>
-          <p className="lede">Each card is a current member of Congress or an executive officeholder. Type pills are current full-committee assignments, colored by committee area. Party is a text label only. Tap a card to open an entry. Filters narrow the list.</p>
+          <h1 className="page-title">A field guide to U.S. federal officials</h1>
+          <p className="lede">Politidex is a free, nonpartisan public-record field guide to current members of Congress and executive officeholders. It brings together officeholders, committees, votes, bills, campaign finance, and lobbying filings from official government records, including Congress.gov, the FEC, Senate LDA, and GovInfo. Every published fact links to its primary source. Open a card to read an entry. Filters narrow the list.</p>
           <form className="filters" id="filters" action="/" method="get" role="search">
             <div className="filter-group">
               <label htmlFor="name-filter">Name</label>
@@ -95,6 +95,10 @@ export default function IndexView({ cards, query = "" }: { cards: IndexCard[]; q
                   <PortraitImage src={card.portrait ? card.portrait.src : null} name={card.name} attribution={card.portrait ? card.portrait.attribution : null} initials={initials(card.name)} backdrop={committeeColor(committees[0]?.name || card.name).bg} />
                   <div className="card-body">
                     <h2>{card.name}</h2>
+                    <p className="card-compact-meta">
+                      <span>{compactPlace(card, executive)}</span>
+                      {!executive && card.party ? <span>{card.party}</span> : null}
+                    </p>
                     <p className="meta">{[card.office, card.region, executive ? null : card.party].filter(Boolean).join(" · ") || "Details not available"}</p>
                     {committees.length ? (
                       <div className="badges">
@@ -114,6 +118,12 @@ export default function IndexView({ cards, query = "" }: { cards: IndexCard[]; q
       </div>
     </Shell>
   );
+}
+
+function compactPlace(card: IndexCard, executive: boolean) {
+  if (executive) return "Executive";
+  const chamber = card.chamber === "senate" ? "Senate" : card.chamber === "house" ? "House" : "";
+  return [chamber, card.state].filter(Boolean).join(" · ") || "Details not available";
 }
 
 function initials(name: string) {

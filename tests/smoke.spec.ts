@@ -46,7 +46,7 @@ for (const path of pages) {
     const response = await page.goto(path);
     expect(response?.status()).toBeLessThan(400);
     await expectHandheld(page, response);
-    if (path === "/") await expect(page.getByRole("heading", { name: "Public record catalog" })).toBeVisible();
+    if (path === "/") await expect(page.getByRole("heading", { name: "A field guide to U.S. federal officials" })).toBeVisible();
     if (path === "/about") {
       await expect(page.getByRole("heading", { name: "An open-source public record of power" })).toBeVisible();
       await expect(page.getByRole("heading", { name: "A field guide to U.S. politicians, built only from verifiable records" })).toBeVisible();
@@ -64,7 +64,7 @@ for (const path of retired) {
     expect(new URL(page.url()).pathname).toBe("/");
     if (path === "/people") expect(new URL(page.url()).searchParams.get("q")).toBe("ada");
     await expectHandheld(page, response);
-    await expect(page.getByRole("heading", { name: "Public record catalog" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "A field guide to U.S. federal officials" })).toBeVisible();
   });
 }
 
@@ -91,20 +91,91 @@ for (const path of missing) {
 
 test("brand link returns to the home page", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Public record catalog" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "A field guide to U.S. federal officials" })).toBeVisible();
   await page.locator("a.brand").click();
   await expect(page).toHaveURL("/");
   await page.goto("/about");
   await page.locator("a.brand").click();
   await expect(page).toHaveURL("/");
-  await expect(page.getByRole("heading", { name: "Public record catalog" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "A field guide to U.S. federal officials" })).toBeVisible();
 });
 
 test("search redirects onto browse and keeps the query", async ({ page }) => {
   await page.goto("/search?q=ada");
   await expect(page).toHaveURL("/?q=ada");
   await expect(page.locator("#name-filter")).toHaveValue("ada");
-  await expect(page.getByRole("heading", { name: "Public record catalog" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "A field guide to U.S. federal officials" })).toBeVisible();
+});
+
+test("home intro describes Politidex from official records", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText(/Catalog · \d+ entries/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "A field guide to U.S. federal officials" })).toBeVisible();
+  await expect(page.getByText("Politidex is a free, nonpartisan public-record field guide to current members of Congress and executive officeholders.")).toBeVisible();
+  await expect(page.getByText("Every published fact links to its primary source.")).toBeVisible();
+});
+
+async function ensureHomeCatalogGrid(page: import("@playwright/test").Page) {
+  await page.goto("/");
+  if (await page.locator("#grid .card").count()) return;
+  await page.evaluate(() => {
+    const main = document.querySelector("#main");
+    main?.querySelector(".na")?.remove();
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    grid.id = "grid";
+    const labels = [
+      ["Alexandria Example-Longname", "House · CA · Democratic"],
+      ["Blair Sample", "Senate · TX · Republican"],
+      ["Casey Placeholder", "Executive"],
+      ["Drew Catalog", "House · NY · Democratic"],
+      ["Eden Record", "Senate · WA · Independent"],
+    ];
+    for (let i = 0; i < 10; i++) {
+      const [name, meta] = labels[i % labels.length];
+      const card = document.createElement("a");
+      card.className = "card";
+      card.href = "/p/example-" + i;
+      card.innerHTML = `
+        <div class="card-top"><span class="num">No. 00${i}</span><span class="party-mark">Democratic</span></div>
+        <div class="plate"><div class="plate-bg"></div><div class="plate-ph">AE</div></div>
+        <div class="card-body">
+          <h2>${name}</h2>
+          <p class="card-compact-meta"><span>${meta}</span></p>
+          <p class="meta">House · Representative · California-12 · Democratic</p>
+          <div class="badges"><span class="badge">Appropriations</span><span class="badge">Judiciary</span></div>
+        </div>`;
+      grid.appendChild(card);
+    }
+    main?.appendChild(grid);
+  });
+}
+
+for (const width of [375, 390, 430]) {
+  test.describe(`home catalog mobile ${width}`, () => {
+    test.use({ viewport: { width, height: 812 } });
+    test(`catalog grid uses five columns at ${width}px`, async ({ page }) => {
+      await ensureHomeCatalogGrid(page);
+      await expect(page.locator("#grid")).toBeVisible();
+      const columns = await page.locator("#grid").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").filter(Boolean).length);
+      expect(columns).toBe(5);
+      await expect(page.locator("#grid .card").first()).toBeVisible();
+      await expect(page.locator("#grid .meta").first()).toBeHidden();
+      const badges = page.locator("#grid .badges");
+      if (await badges.count()) await expect(badges.first()).toBeHidden();
+      const firstName = (await page.locator("#grid .card h2").first().innerText()).trim();
+      await expect(page.getByRole("link", { name: new RegExp(firstName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) }).first()).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+    });
+  });
+}
+
+test("home catalog stays within a desktop viewport", async ({ page }) => {
+  await ensureHomeCatalogGrid(page);
+  const columns = await page.locator("#grid").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").filter(Boolean).length);
+  expect(columns).toBe(4);
+  await expect(page.locator("#grid .meta").first()).toBeVisible();
+  await expectNoHorizontalOverflow(page);
 });
 
 test("header sign-in opens the magic-link form", async ({ page }) => {
