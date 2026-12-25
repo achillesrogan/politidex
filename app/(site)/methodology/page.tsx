@@ -92,6 +92,10 @@ export default function Methodology() {
         </ul>
         <p>Each count links to the official roll-call source. These figures are not a score, rank, grade, or verdict. A reserved flag, <code>POLITIDEX_ARCHETYPES</code>, stays off and is not used to publish ideological labels.</p>
         </ReadingFold>
+        <ReadingFold heading={<h3 id="texas-state-legislature-pilot">Texas state legislature pilot</h3>}>
+
+        <p>The Browse ZIP lookup can also show Texas Senate and Texas House districts from the Census Bureau SLDU and SLDL to 2020 ZCTA relationship files. Open States data is used only as an index. A Texas legislator is published only when the official House or Senate roster, the official member page, and the Texas Legislative Reference Library listing confirm the name, district, chamber, and party. Personal contact fields are omitted. Roll-call material is limited to official journal links labeled “Official roll-call record” unless a primary journal file is parsed. Split ZIPs list every overlapping district with land-area share. Street addresses are not collected. The official address lookup is <a href="https://wrm.capitol.texas.gov/">Who Represents Me?</a>.</p>
+        </ReadingFold>
         <ReadingFold heading={<h3 id="limits">Limits</h3>}>
 
         <ul>

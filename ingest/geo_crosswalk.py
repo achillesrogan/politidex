@@ -1,4 +1,4 @@
-"""Build a ZIP/ZCTA-to-congressional-district snapshot from official Census files.
+"""Build a ZIP/ZCTA-to-district snapshot from official Census files.
 
 Reads the Census Bureau 119th or 120th Congressional District to 2020 ZCTA
 relationship file (pipe-delimited). An optional HUD USPS ZIP-ZCTA crosswalk
@@ -6,13 +6,21 @@ maps a 5-digit USPS ZIP to one or more ZCTAs. When a 120th CD-ZCTA file is
 not published, a 120th Block Equivalency File can be joined to the Census
 ZCTA-to-block relationship file.
 
+State legislative districts use the Census SLDU (upper chamber) and SLDL
+(lower chamber) to 2020 ZCTA relationship files. The 2026 national ZCTA
+relationship files were not published at the 2024 path as of this writing;
+Texas legislative boundaries for 2026 are unchanged from 2024, so the 2024
+files are the current official ZCTA crosswalk for the Texas pilot.
+
 The output is data/build/site/geo/zip-districts.json. Lookup of a ZIP happens
 in the browser; this script never receives a visitor ZIP.
 
 CLI:
   python3 ingest/geo_crosswalk.py --relationship PATH [--congress 119|120]
       [--hud PATH] [--bef PATH] [--zcta-block PATH] [--out PATH]
-  python3 ingest/geo_crosswalk.py --download [--congress 119|120]
+      [--sldu PATH] [--sldl PATH] [--sld-year 2024] [--state TX]
+  python3 ingest/geo_crosswalk.py --download [--congress 119|120] [--sld]
+      [--sld-year 2024] [--state TX]
 """
 from __future__ import annotations
 
@@ -51,6 +59,14 @@ ZCTA_BLOCK_URL = "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta52
 BEF_PAGE = "https://www.census.gov/geographies/mapping-files/2027/dec/rdo/120-congressional-district-bef.html"
 HUD_PAGE = "https://www.huduser.gov/portal/datasets/usps_crosswalk.html"
 LAYOUT_URL = "https://www.census.gov/programs-surveys/geography/technical-documentation/records-layout/2020-CD-SLD-record-layout.html"
+SLD_LAYOUT_URL = LAYOUT_URL
+SLD_RELATIONSHIP_URLS = {
+    ("sldu", 2024): "https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_sldu202420_zcta520_natl.txt",
+    ("sldl", 2024): "https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_sldl202420_zcta520_natl.txt",
+    ("sldu", 2026): "https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_sldu202620_zcta520_natl.txt",
+    ("sldl", 2026): "https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_sldl202620_zcta520_natl.txt",
+}
+SLD_PAGE_2026 = "https://www.census.gov/programs-surveys/decennial-census/about/rdo/state-legislative-district.2026.html"
 
 
 def digits(value, width):
@@ -72,6 +88,28 @@ def parse_cd_geoid(geoid):
     if district in (0, 98):
         district = 0
     return {"state": state, "district": district, "geoid": code}
+
+
+def parse_sld_geoid(geoid, chamber):
+    """Parse a Census SLDU/SLDL GEOID: 2-digit state FIPS + 3-digit district."""
+    code = digits(geoid, 5)
+    if len(code) != 5:
+        return None
+    state = FIPS_TO_STATE.get(code[:2])
+    if not state:
+        return None
+    district = int(code[2:])
+    if district <= 0:
+        return None
+    chamber_key = "sldu" if chamber == "sldu" else "sldl"
+    prefix = "SD" if chamber_key == "sldu" else "HD"
+    return {
+        "state": state,
+        "district": district,
+        "geoid": code,
+        "chamber": chamber_key,
+        "label": f"{state}-{prefix}-{district}",
+    }
 
 
 def _header_map(line):
@@ -117,6 +155,49 @@ def parse_relationship_text(text):
             "state": parsed["state"],
             "district": parsed["district"],
             "geoid": parsed["geoid"],
+            "land_part": land_part,
+            "land_zcta": land_zcta,
+        })
+    return rows
+
+
+def parse_sld_relationship_text(text, chamber, state=None):
+    """Parse a Census SLDU- or SLDL-to-ZCTA relationship file. Skip rows with no ZCTA."""
+    chamber_key = "sldu" if str(chamber).lower() == "sldu" else "sldl"
+    geoid_needle = "GEOID_SLDU" if chamber_key == "sldu" else "GEOID_SLDL"
+    lines = [line for line in str(text or "").splitlines() if line.strip()]
+    if not lines:
+        return []
+    header = _header_map(lines[0])
+    dist_i = _col(header, geoid_needle)
+    zcta_i = _col(header, "GEOID_ZCTA")
+    land_part_i = _col(header, "AREALAND_PART")
+    land_zcta_i = _col(header, "AREALAND_ZCTA")
+    if dist_i is None or zcta_i is None:
+        raise ValueError(f"relationship file is missing {geoid_needle} or GEOID_ZCTA columns")
+    wanted = str(state or "").upper() or None
+    rows = []
+    for line in lines[1:]:
+        parts = line.split("|")
+        if max(dist_i, zcta_i) >= len(parts):
+            continue
+        zcta = digits(parts[zcta_i], 5)
+        parsed = parse_sld_geoid(parts[dist_i], chamber_key)
+        if not zcta or not parsed:
+            continue
+        if wanted and parsed["state"] != wanted:
+            continue
+        land_part = _int(parts[land_part_i]) if land_part_i is not None and land_part_i < len(parts) else 0
+        land_zcta = _int(parts[land_zcta_i]) if land_zcta_i is not None and land_zcta_i < len(parts) else 0
+        if land_part <= 0:
+            continue
+        rows.append({
+            "zcta": zcta,
+            "state": parsed["state"],
+            "district": parsed["district"],
+            "geoid": parsed["geoid"],
+            "chamber": parsed["chamber"],
+            "label": parsed["label"],
             "land_part": land_part,
             "land_zcta": land_zcta,
         })
@@ -267,6 +348,92 @@ def index_zctas(rows):
     return zips
 
 
+def index_sld_zctas(rows):
+    grouped = defaultdict(list)
+    for row in rows:
+        grouped[row["zcta"]].append(row)
+    zips = {}
+    for zcta, items in grouped.items():
+        total = sum(item["land_part"] for item in items) or 1
+        districts = []
+        seen = set()
+        for item in sorted(items, key=lambda row: (-row["land_part"], row["state"], row["district"])):
+            key = (item["state"], item["district"])
+            if key in seen:
+                continue
+            seen.add(key)
+            share = round(item["land_part"] / total, 4)
+            districts.append({
+                "state": item["state"],
+                "district": item["district"],
+                "geoid": item["geoid"],
+                "chamber": item["chamber"],
+                "label": item["label"],
+                "share": share,
+            })
+        zips[zcta] = districts
+    return zips
+
+
+def apply_hud_sld(zcta_index, hud_map):
+    """Index USPS ZIPs through the HUD ZIP-ZCTA crosswalk for SLDU/SLDL rows."""
+    if not hud_map:
+        return zcta_index
+    out = dict(zcta_index)
+    for zip_code, zctas in hud_map.items():
+        collected = []
+        land_total = 0
+        for zcta in zctas:
+            for district in zcta_index.get(zcta) or []:
+                collected.append(district)
+                land_total += district.get("land_part") or 0
+        if not collected:
+            continue
+        # Compact SLD rows omit land_part; fall back to equal weights via share.
+        if land_total <= 0:
+            land_total = sum(max(row.get("share") or 0, 0) for row in collected) or 1
+            weight = lambda row: row.get("share") or 0
+        else:
+            weight = lambda row: row.get("land_part") or 0
+        districts = []
+        seen = set()
+        for district in sorted(collected, key=lambda row: (-weight(row), row["state"], row["district"])):
+            key = (district["state"], district["district"])
+            if key in seen:
+                continue
+            seen.add(key)
+            districts.append({
+                **{k: district[k] for k in ("state", "district", "geoid", "chamber", "label") if k in district},
+                "share": round(weight(district) / land_total, 4),
+            })
+        if districts:
+            out[zip_code] = districts
+    return out
+
+
+def attach_sld(zips, sldu_rows=None, sldl_rows=None, hud_map=None):
+    """Attach compact sldu/sldl arrays to ZIP entries without changing cd districts."""
+    sldu_index = apply_hud_sld(index_sld_zctas(sldu_rows or []), hud_map or {})
+    sldl_index = apply_hud_sld(index_sld_zctas(sldl_rows or []), hud_map or {})
+    keys = set(zips) | set(sldu_index) | set(sldl_index)
+    for zip_code in keys:
+        entry = zips.get(zip_code) or {
+            "zcta": zip_code,
+            "split": False,
+            "districts": [],
+        }
+        sldu = sldu_index.get(zip_code) or []
+        sldl = sldl_index.get(zip_code) or []
+        if sldu:
+            entry["sldu"] = sldu
+            entry["sldu_split"] = len(sldu) > 1
+        if sldl:
+            entry["sldl"] = sldl
+            entry["sldl_split"] = len(sldl) > 1
+        zips[zip_code] = entry
+    return zips
+
+
 def apply_hud(zcta_index, hud_map):
     """Index USPS ZIPs through the HUD ZIP-ZCTA crosswalk when provided."""
     if not hud_map:
@@ -304,9 +471,13 @@ def apply_hud(zcta_index, hud_map):
     return out
 
 
-def build_snapshot(relationship_rows, *, congress, hud_map=None, source_url=None, retrieved_at=None):
+def build_snapshot(relationship_rows, *, congress, hud_map=None, source_url=None, retrieved_at=None,
+                   sldu_rows=None, sldl_rows=None, sld_year=None, sld_state=None,
+                   sldu_source_url=None, sldl_source_url=None):
     zips = apply_hud(index_zctas(relationship_rows), hud_map or {})
-    return {
+    if sldu_rows or sldl_rows:
+        attach_sld(zips, sldu_rows or [], sldl_rows or [], hud_map or {})
+    snapshot = {
         "generated_at": retrieved_at or now_iso(),
         "congress": int(congress),
         "source_name": "U.S. Census Bureau Congressional District to 2020 ZCTA relationship file",
@@ -318,6 +489,20 @@ def build_snapshot(relationship_rows, *, congress, hud_map=None, source_url=None
         "zip_count": len(zips),
         "zips": zips,
     }
+    if sldu_rows or sldl_rows:
+        year = int(sld_year or 2024)
+        snapshot["sld_year"] = year
+        snapshot["sld_state"] = str(sld_state).upper() if sld_state else None
+        snapshot["sld_source_name"] = "U.S. Census Bureau State Legislative District to 2020 ZCTA relationship files"
+        snapshot["sldu_source_url"] = sldu_source_url or SLD_RELATIONSHIP_URLS.get(("sldu", year), SLD_LAYOUT_URL)
+        snapshot["sldl_source_url"] = sldl_source_url or SLD_RELATIONSHIP_URLS.get(("sldl", year), SLD_LAYOUT_URL)
+        snapshot["sld_layout_url"] = SLD_LAYOUT_URL
+        snapshot["sld_note"] = (
+            "sldu is the state senate / upper chamber. sldl is the state house / lower chamber. "
+            "Split ZIPs list every overlapping state legislative district with land-area share. "
+            "Street addresses are not collected."
+        )
+    return snapshot
 
 
 def download(url, dest):
@@ -350,6 +535,11 @@ def main(argv=None):
     parser.add_argument("--bef", help="Optional 120th Congressional District Block Equivalency File")
     parser.add_argument("--zcta-block", help="Census ZCTA-to-block relationship file, used with --bef")
     parser.add_argument("--download", action="store_true", help="Download the official Census relationship file for --congress")
+    parser.add_argument("--sld", action="store_true", help="Also attach SLDU/SLDL ZCTA relationship rows")
+    parser.add_argument("--sldu", help="Census SLDU-to-ZCTA relationship file (txt or zip)")
+    parser.add_argument("--sldl", help="Census SLDL-to-ZCTA relationship file (txt or zip)")
+    parser.add_argument("--sld-year", type=int, default=2024, choices=(2024, 2026))
+    parser.add_argument("--state", help="Optional state postal code filter for SLDU/SLDL rows, e.g. TX")
     parser.add_argument("--out", default=str(DEFAULT_OUT))
     args = parser.parse_args(argv)
 
@@ -368,6 +558,7 @@ def main(argv=None):
             print("BEF documentation:", BEF_PAGE, file=sys.stderr)
             if not (args.bef and args.zcta_block):
                 raise
+        args.sld = True
 
     if args.relationship:
         rows = parse_relationship_text(maybe_unzip_text(args.relationship))
@@ -380,10 +571,61 @@ def main(argv=None):
     else:
         parser.error("provide --relationship, or --bef with --zcta-block, or --download")
 
+    sld_year = args.sld_year
+    sldu_url = SLD_RELATIONSHIP_URLS.get(("sldu", sld_year))
+    sldl_url = SLD_RELATIONSHIP_URLS.get(("sldl", sld_year))
+    if args.sld or args.download:
+        if not args.sldu:
+            dest = RAW / "geo" / f"tab20_sldu{sld_year}20_zcta520_natl.txt"
+            try:
+                download(sldu_url, dest)
+                args.sldu = str(dest)
+            except SystemExit:
+                if sld_year == 2026:
+                    print("2026 SLDU-ZCTA relationship file is not published; falling back to 2024.", file=sys.stderr)
+                    sld_year = 2024
+                    sldu_url = SLD_RELATIONSHIP_URLS[("sldu", 2024)]
+                    dest = RAW / "geo" / "tab20_sldu202420_zcta520_natl.txt"
+                    download(sldu_url, dest)
+                    args.sldu = str(dest)
+                else:
+                    raise
+        if not args.sldl:
+            dest = RAW / "geo" / f"tab20_sldl{sld_year}20_zcta520_natl.txt"
+            try:
+                download(sldl_url if sld_year == args.sld_year else SLD_RELATIONSHIP_URLS[("sldl", 2024)], dest)
+                args.sldl = str(dest)
+            except SystemExit:
+                if args.sld_year == 2026:
+                    print("2026 SLDL-ZCTA relationship file is not published; falling back to 2024.", file=sys.stderr)
+                    sld_year = 2024
+                    sldl_url = SLD_RELATIONSHIP_URLS[("sldl", 2024)]
+                    dest = RAW / "geo" / "tab20_sldl202420_zcta520_natl.txt"
+                    download(sldl_url, dest)
+                    args.sldl = str(dest)
+                else:
+                    raise
+
+    state = str(args.state).upper() if args.state else None
+    sldu_rows = parse_sld_relationship_text(maybe_unzip_text(args.sldu), "sldu", state=state) if args.sldu else []
+    sldl_rows = parse_sld_relationship_text(maybe_unzip_text(args.sldl), "sldl", state=state) if args.sldl else []
+
     hud_map = parse_hud_text(maybe_unzip_text(args.hud)) if args.hud else {}
-    snapshot = build_snapshot(rows, congress=args.congress, hud_map=hud_map, source_url=source_url)
+    snapshot = build_snapshot(
+        rows,
+        congress=args.congress,
+        hud_map=hud_map,
+        source_url=source_url,
+        sldu_rows=sldu_rows,
+        sldl_rows=sldl_rows,
+        sld_year=sld_year if (sldu_rows or sldl_rows) else None,
+        sld_state=state,
+        sldu_source_url=sldu_url,
+        sldl_source_url=sldl_url if sld_year == args.sld_year else SLD_RELATIONSHIP_URLS.get(("sldl", sld_year)),
+    )
     write_json(args.out, snapshot)
-    print("wrote", args.out, "zips", snapshot["zip_count"], "congress", snapshot["congress"])
+    print("wrote", args.out, "zips", snapshot["zip_count"], "congress", snapshot["congress"],
+          "sldu", bool(sldu_rows), "sldl", bool(sldl_rows), "state", state or "all")
     return snapshot
 
 

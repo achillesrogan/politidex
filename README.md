@@ -115,9 +115,11 @@ python3 moneyflow.py build             # pilot money-flow shards; fails if a sha
 python3 verify.py --stage connections
 python3 summaries.py        # optional drafts; not part of npm run build
 python3 ingest/geo_crosswalk.py --download --congress 120   # Census ZCTA-to-district snapshot; falls back if the 120th file is unpublished
+python3 ingest/geo_crosswalk.py --relationship data/raw/geo/tab20_cd11920_zcta520_natl.txt --congress 119 --sld --sld-year 2024 --state TX
 python3 ingest/election_offices.py                         # official state election-office links
 python3 ingest/candidates_fec.py --download                # 2027/2028 FEC filings; mailing addresses dropped
 python3 ingest/vote_patterns.py                            # neutral roll-call pattern counts
+python3 ingest/state_legislature_tx.py --download          # Texas legislators; Open States is an index only
 cd ..
 npm run build               # prebuild runs match tests; build fails if any rendered fact lacks a verified claim
 ```

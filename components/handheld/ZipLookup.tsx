@@ -8,11 +8,16 @@ import {
   lookupZip,
   matchCandidates,
   matchRoster,
+  matchStateLegislator,
   normalizeZip,
   officeFor,
+  sldLabel,
+  texasDistricts,
+  vacantStateSeat,
 } from "@/lib/geo-lookup.mjs";
 
-type District = { state: string; district: number; share?: number };
+type District = { state: string; district: number; share?: number; label?: string; chamber?: string };
+type StateLegislator = { slug: string; name: string; chamber: string; district: number; party?: string | null };
 type Member = { slug: string; name: string; chamber: string; state: string; district: number | null; party: string | null };
 type Candidate = {
   slug: string;
@@ -38,6 +43,10 @@ type Store = {
   missing: boolean;
   zipDoc: any;
   lookedUp: boolean;
+  sldu: District[];
+  sldl: District[];
+  sldSplit: boolean;
+  legislators: { legislators: StateLegislator[]; vacant?: { sldu?: number[]; sldl?: number[] } };
 };
 
 const initial: Store = {
@@ -52,6 +61,10 @@ const initial: Store = {
   missing: false,
   zipDoc: null,
   lookedUp: false,
+  sldu: [],
+  sldl: [],
+  sldSplit: false,
+  legislators: { legislators: [], vacant: { sldu: [], sldl: [] } },
 };
 
 let store: Store = { ...initial };
@@ -86,7 +99,8 @@ function ensureLoaded() {
     fetch("/api/geo/election-offices").then((res) => res.json()).catch(() => ({ present: false, offices: {} })),
     fetch("/api/geo/candidates").then((res) => res.json()).catch(() => ({ present: false, candidates: [] })),
     fetch("/api/geo/roster").then((res) => res.json()).catch(() => ({ members: [] })),
-  ]).then(([zipDoc, officeDoc, candDoc, rosterDoc]) => {
+    fetch("/api/geo/state-legislators").then((res) => res.json()).catch(() => ({ present: false, legislators: [], vacant: { sldu: [], sldl: [] } })),
+  ]).then(([zipDoc, officeDoc, candDoc, rosterDoc, stateDoc]) => {
     let zip = store.zip;
     try {
       const saved = localStorage.getItem(ZIP_STORAGE_KEY) || "";
@@ -97,6 +111,7 @@ function ensureLoaded() {
       offices: officeDoc,
       candidates: candDoc.candidates || [],
       roster: rosterDoc || { members: [] },
+      legislators: stateDoc || { legislators: [], vacant: { sldu: [], sldl: [] } },
       missing: !zipDoc || zipDoc.present === false,
       ready: true,
       zip,
@@ -107,22 +122,26 @@ function ensureLoaded() {
 function runLookup(value: string) {
   const code = normalizeZip(value);
   if (!code) {
-    setStore({ zip: value, districts: [], split: false, lookedUp: true, status: "Enter a 5-digit ZIP. The lookup stays in this browser." });
+    setStore({ zip: value, districts: [], sldu: [], sldl: [], sldSplit: false, split: false, lookedUp: true, status: "Enter a 5-digit ZIP. The lookup stays in this browser." });
     return;
   }
   try { localStorage.setItem(ZIP_STORAGE_KEY, code); } catch { /* private mode */ }
   if (store.missing) {
-    setStore({ zip: code, districts: [], split: false, lookedUp: true, status: "District lookup files are not in this checkout." });
+    setStore({ zip: code, districts: [], sldu: [], sldl: [], sldSplit: false, split: false, lookedUp: true, status: "District lookup files are not in this checkout." });
     return;
   }
   const hit = lookupZip(store.zipDoc, code);
   if (!hit) {
-    setStore({ zip: code, districts: [], split: false, lookedUp: true, status: "No Census ZCTA match for that ZIP in the stored relationship file." });
+    setStore({ zip: code, districts: [], sldu: [], sldl: [], sldSplit: false, split: false, lookedUp: true, status: "No Census ZCTA match for that ZIP in the stored relationship file." });
     return;
   }
+  const texas = texasDistricts(hit);
   setStore({
     zip: code,
     districts: hit.districts || [],
+    sldu: texas.sldu,
+    sldl: texas.sldl,
+    sldSplit: Boolean(hit.sldu_split || hit.sldl_split),
     split: Boolean(hit.split),
     lookedUp: true,
     status: hit.split
@@ -137,6 +156,8 @@ export default function ZipLookup({ fieldsOnly = false, resultsOnly = false }: {
 
   const states = [...new Set(state.districts.map((row) => row.state))];
   const matchedCandidates = matchCandidates({ candidates: state.candidates }, state.districts);
+  const texasOffice = officeFor(state.offices, "TX");
+  const showTexas = state.sldu.length + state.sldl.length > 0;
 
   if (fieldsOnly) {
     return (
@@ -173,7 +194,7 @@ export default function ZipLookup({ fieldsOnly = false, resultsOnly = false }: {
       <h2 id="zip-lookup-heading">ZIP lookup</h2>
       <p className="hint">The 5-digit ZIP stays in this browser. It is not placed in the page URL, a query string, or a server lookup. Optional: this device can remember the last ZIP in localStorage.</p>
       <p className="hint" id="zip-lookup-status" role="status">{state.ready ? state.status : "Loading district files…"}</p>
-      {state.districts.length ? (
+      {state.districts.length || showTexas ? (
         <div id="zip-lookup-results">
           {state.split ? <p className="zip-split-note">Split ZIP: more than one congressional district overlaps this Census ZCTA.</p> : null}
           <ul className="zip-district-list">
@@ -221,6 +242,79 @@ export default function ZipLookup({ fieldsOnly = false, resultsOnly = false }: {
               })}
               <a href="https://vote.gov/" rel="noopener noreferrer">https://vote.gov/</a>
             </p>
+          ) : null}
+          {showTexas ? (
+            <div id="zip-state-legislature">
+              <h3>State Legislature (Texas Pilot)</h3>
+              <p className="hint">Texas Senate (sldu) and Texas House (sldl) districts come from the Census ZCTA relationship files. Split ZIPs list every overlapping district with land-area share. Confirm a residence with Who Represents Me. Politidex does not collect street addresses.</p>
+              {state.sldu.length ? (
+                <ul className="zip-sldu-list">
+                  {state.sldu.map((district) => {
+                    const member = matchStateLegislator(state.legislators, "sldu", district.district);
+                    const vacant = vacantStateSeat(state.legislators, "sldu", district.district);
+                    return (
+                      <li key={"sldu-" + district.district}>
+                        <p>
+                          <strong>Texas Senate {sldLabel(district, "sldu")}</strong>
+                          {district.share != null ? " · overlap share " + Math.round(district.share * 100) + "%" : ""}
+                        </p>
+                        <p>
+                          State senator: {member
+                            ? <Link href={"/p/" + member.slug}>{member.name}</Link>
+                            : vacant
+                              ? "The official Senate roster lists this seat as vacant."
+                              : "Current state senator is not in this checkout."}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+              {state.sldl.length ? (
+                <ul className="zip-sldl-list">
+                  {state.sldl.map((district) => {
+                    const member = matchStateLegislator(state.legislators, "sldl", district.district);
+                    const vacant = vacantStateSeat(state.legislators, "sldl", district.district);
+                    return (
+                      <li key={"sldl-" + district.district}>
+                        <p>
+                          <strong>Texas House {sldLabel(district, "sldl")}</strong>
+                          {district.share != null ? " · overlap share " + Math.round(district.share * 100) + "%" : ""}
+                        </p>
+                        <p>
+                          State representative: {member
+                            ? <Link href={"/p/" + member.slug}>{member.name}</Link>
+                            : vacant
+                              ? "The official House roster lists this seat as vacant."
+                              : "Current state representative is not in this checkout."}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+              {state.sldSplit ? (
+                <p className="zip-split-note">Split ZIP: more than one Texas legislative district overlaps this Census ZCTA.</p>
+              ) : null}
+              <p>
+                Official district lookup: <a href="https://wrm.capitol.texas.gov/" rel="noopener noreferrer">Who Represents Me? (wrm.capitol.texas.gov)</a>
+              </p>
+              {texasOffice ? (
+                <p>
+                  Texas statewide candidate filings: <a href={texasOffice.statewide_candidates_url || texasOffice.election_url} rel="noopener noreferrer">Texas Secretary of State</a>
+                  {" · "}
+                  Voter registration: <a href={texasOffice.voter_registration_url || "https://www.votetexas.gov/register-to-vote/index.html"} rel="noopener noreferrer">VoteTexas.gov</a>
+                </p>
+              ) : (
+                <p>
+                  Texas statewide candidate filings: <a href="https://www.sos.texas.gov/elections/find-current-election-information" rel="noopener noreferrer">Texas Secretary of State</a>
+                  {" · "}
+                  Voter registration: <a href="https://www.votetexas.gov/register-to-vote/index.html" rel="noopener noreferrer">VoteTexas.gov</a>
+                </p>
+              )}
+            </div>
+          ) : states.includes("TX") ? (
+            <p className="hint">Texas state legislative districts are not in this checkout. Use the official <a href="https://wrm.capitol.texas.gov/" rel="noopener noreferrer">Who Represents Me?</a> lookup.</p>
           ) : null}
           <div id="zip-candidate-results">
             <h3>2027 and 2028 federal FEC filings</h3>
