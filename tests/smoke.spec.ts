@@ -108,6 +108,100 @@ test("search redirects onto browse and keeps the query", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "A field guide to U.S. federal officials" })).toBeVisible();
 });
 
+test("browse ZIP lookup stays in the browser and does not put the ZIP in the URL", async ({ page }) => {
+  await page.goto("/");
+  const zip = page.locator("#zip-filter");
+  await expect(page.locator("#state-filter")).toBeVisible();
+  await expect(zip).toBeVisible();
+  await zip.fill("85033");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-lookup-status")).toBeVisible();
+  expect(page.url()).not.toContain("85033");
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+  await expect(page.locator("#zip-lookup-status")).toContainText(/not in this checkout|Census ZCTA|5-digit ZIP|Loading district/i);
+});
+
+test("split ZIP rendering lists every overlapping district when lookup files are mocked", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "85033": {
+            split: true,
+            districts: [
+              { state: "AZ", district: 9, share: 0.6 },
+              { state: "AZ", district: 8, share: 0.4 },
+            ],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: {
+          AZ: {
+            name: "Arizona",
+            office: "Elections Division, Office of the Secretary of State",
+            election_url: "https://azsos.gov/elections",
+            address_lookup_url: "https://azsos.gov/elections",
+            vote_gov_url: "https://vote.gov/",
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        members: [
+          { slug: "example-house-9", name: "House Nine", chamber: "house", state: "AZ", district: 9, party: "Democratic" },
+          { slug: "example-house-8", name: "House Eight", chamber: "house", state: "AZ", district: 8, party: "Republican" },
+          { slug: "example-senate", name: "Senate Example", chamber: "senate", state: "AZ", district: null, party: "Independent" },
+        ],
+      }),
+    });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        candidates: [
+          { slug: "fec-h6az01234", name: "EXAMPLE, HOUSE", office: "House", state: "AZ", district: 9, election_year: 2028, party: "DEM", filing_label: "FEC filing, not certified ballot access" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("85033");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-lookup-results")).toBeVisible();
+  await expect(page.locator("#zip-lookup-results").getByText("AZ-9", { exact: true })).toBeVisible();
+  await expect(page.locator("#zip-lookup-results").getByText("AZ-8", { exact: true })).toBeVisible();
+  await expect(page.getByText("Split ZIP")).toBeVisible();
+  await expect(page.getByRole("link", { name: "House Nine" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Vote.gov" }).first()).toBeVisible();
+  await expect(page.getByText("FEC filing, not certified ballot access").first()).toBeVisible();
+  expect(page.url()).not.toContain("85033");
+});
+
+test("a candidate profile degrades when the FEC snapshot is absent", async ({ page }) => {
+  const response = await page.goto("/p/fec-h6az01234");
+  expect(response?.status()).toBe(404);
+  await expect(page.locator(".field-app")).toBeVisible();
+});
+
 test("home intro describes Politidex from official records", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText(/Catalog · \d+ entries/)).toBeVisible();
@@ -516,6 +610,7 @@ test.describe("mobile home catalog above the fold", () => {
     await page.locator(".filter-toggle").click();
     await expect(page.locator("#filter-more")).toHaveJSProperty("open", true);
     await expect(page.locator("#state-filter")).toBeVisible();
+    await expect(page.locator("#zip-filter")).toBeVisible();
     await page.getByRole("button", { name: "Senate" }).click();
     await expect(page.locator("#filter-count")).toHaveText("1");
     await expectNoHorizontalOverflow(page);

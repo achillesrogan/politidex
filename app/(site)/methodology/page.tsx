@@ -81,6 +81,17 @@ export default function Methodology() {
 
         <p>For measures that received both a procedural roll call (such as cloture, a motion to proceed, or ordering the previous question) and a final-passage roll call under the same measure number, the number of measures where the member’s procedural vote and passage vote point in opposite directions. This can have ordinary explanations; it is shown as a pattern in the record, not as a judgment.</p>
         </ReadingFold>
+        <ReadingFold heading={<h3 id="voting-pattern-breakdown">Voting-pattern counts</h3>}>
+
+        <p>Profiles may also show a Voting &amp; Policy Pattern Breakdown computed from the same official House Clerk and Senate roll-call files, plus Congress.gov bill policy areas. The counts are:</p>
+        <ul>
+          <li>On party-split Yea/Nay votes, where the Democratic majority position and the Republican majority position differ, the number of votes with the member’s own party majority and the number with the other party majority. Ties are excluded. Independents are omitted from this count.</li>
+          <li>The share of listed cosponsored bills whose sponsor is from another major party, using the party stored on each member record.</li>
+          <li>Yea and Nay counts grouped by Congress.gov policy area into Defense &amp; Foreign Policy, Trade, Fiscal &amp; Spending, Healthcare, Energy &amp; Environment, and Other.</li>
+          <li>Senate nomination votes, listed separately because a nomination has no bill policy area.</li>
+        </ul>
+        <p>Each count links to the official roll-call source. These figures are not a score, rank, grade, or verdict. A reserved flag, <code>POLITIDEX_ARCHETYPES</code>, stays off and is not used to publish ideological labels.</p>
+        </ReadingFold>
         <ReadingFold heading={<h3 id="limits">Limits</h3>}>
 
         <ul>

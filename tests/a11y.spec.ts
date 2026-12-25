@@ -25,6 +25,9 @@ const SOURCE_NAMES = [
   "The White House — The Cabinet",
   "U.S. Senate — senators’ contact information (XML)",
   "unitedstates/congress-legislators",
+  "U.S. Census Bureau — Congressional District relationship files",
+  "Federal Election Commission — candidate master",
+  "Vote.gov and state election offices",
 ];
 
 test("each data source name appears once and its link is the click target", async ({ page }) => {
@@ -135,6 +138,7 @@ test.describe("mobile home filters", () => {
     expect(collapsed.violations.filter((item) => item.impact === "serious" || item.impact === "critical").map((item) => item.id + " " + item.help)).toEqual([]);
     await page.locator(".filter-toggle").click();
     await expect(page.locator("#state-filter")).toBeVisible();
+    await expect(page.locator("#zip-filter")).toBeVisible();
     const open = await new AxeBuilder({ page }).analyze();
     expect(open.violations.filter((item) => item.impact === "serious" || item.impact === "critical").map((item) => item.id + " " + item.help)).toEqual([]);
   });

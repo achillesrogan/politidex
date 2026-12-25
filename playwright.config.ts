@@ -10,6 +10,7 @@ const closedFlags = [
   "POLITIDEX_FOLLOWS=",
   "POLITIDEX_RECORD_COVERAGE=",
   "POLITIDEX_RIGHT_OF_REPLY=",
+  "POLITIDEX_ARCHETYPES=",
 ].join(" ");
 
 export default defineConfig({

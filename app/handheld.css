@@ -553,6 +553,34 @@
   color: #d7eadc;
 }
 .field-app .result-count { margin-left: auto; align-self: center; color: var(--phosphor-dim); }
+.field-app .zip-lookup {
+  margin: 0 0 1rem;
+  padding: .35rem 0 0;
+}
+.field-app .zip-lookup:not(:has(#zip-lookup-results)) .hint { font-size: .78rem; }
+.field-app .zip-lookup h2, .field-app .zip-lookup h3 {
+  font-family: var(--font-micro);
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.field-app .zip-lookup-controls { max-width: 16rem; }
+.field-app .zip-lookup input {
+  font-family: var(--font-sans);
+  font-size: .8rem;
+  background: #0e2326;
+  border: 1px solid #2c555c;
+  color: var(--phosphor);
+  padding: .28rem .6rem;
+  border-radius: 4px;
+  min-height: 44px;
+}
+.field-app .zip-district-list, .field-app #zip-candidate-results ul {
+  margin: .4rem 0 0;
+  padding-left: 1.1rem;
+}
+.field-app .zip-split-note { color: var(--amber); }
 
 .field-app .grid {
   display: grid;

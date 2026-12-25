@@ -10,6 +10,7 @@ import {
   reviewComparePage,
   reviewProfileIa,
   reviewRoleRecords,
+  reviewProfileBanned,
 } from "./check-rendered.mjs";
 
 test("organization profile pages need filing tabs, a grounded summary, and a correction link", () => {
@@ -194,6 +195,13 @@ test("U.S. Delegate and Resident Commissioner pages omit missed-vote figures", (
     { slug: "example-representative", kind: "profile", file: "p/example-representative.html", html: "<p>Missed votes: 1.0% (1/100)</p>" },
   ], people);
   assert.equal(omitted.errors.filter((error) => error.includes("missed-floor-vote") || error.includes("non-voting")).length, 0);
+});
+
+test("profile pages fail when grade, score, rank, or verdict wording appears", () => {
+  const bad = reviewProfileBanned([{ slug: "ada", kind: "profile", file: "p/ada.html", html: "<p>This member has a score of 12.</p>" }]);
+  assert.ok(bad.errors.some((error) => error.includes("banned wording")));
+  const ok = reviewProfileBanned([{ slug: "ada", kind: "profile", file: "p/ada.html", html: "<p>These figures are not a score, rank, grade, or verdict.</p>" }]);
+  assert.deepEqual(ok.errors, []);
 });
 
 test("role-record checks require descriptions on clickable org cards when those cards render", () => {

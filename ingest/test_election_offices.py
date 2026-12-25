@@ -1,0 +1,44 @@
+"""Election-office snapshot covers every state, DC, and territory."""
+import sys
+from pathlib import Path
+from urllib.parse import urlparse
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import election_offices as E
+
+failures = []
+NEEDED = {
+    "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN",
+    "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH",
+    "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT",
+    "VT", "VA", "WA", "WV", "WI", "WY", "AS", "GU", "MP", "PR", "VI",
+}
+
+
+def check(label, ok, detail=""):
+    print(("  ok  " if ok else " FAIL ") + label + ((" — " + detail) if detail and not ok else ""))
+    if not ok:
+        failures.append(label)
+
+
+def main():
+    doc = E.build_document(retrieved_at="2026-12-25T00:00:00+00:00")
+    codes = set(doc["offices"])
+    check("covers 50 states, DC, and territories", codes == NEEDED, f"missing {sorted(NEEDED - codes)} extra {sorted(codes - NEEDED)}")
+    check("office_count matches", doc["office_count"] == len(NEEDED))
+    check("Vote.gov is the federal voting link", doc["vote_gov_url"] == "https://vote.gov/")
+    check("FEC directory is the source", "fec.gov" in doc["source_url"])
+    for code, row in doc["offices"].items():
+        parsed = urlparse(row["election_url"])
+        check(f"{code} uses https", parsed.scheme == "https")
+        check(f"{code} host is accepted", E.official_host(row["election_url"]), row["election_url"])
+        check(f"{code} includes Vote.gov", row["vote_gov_url"] == "https://vote.gov/")
+        check(f"{code} has an address-lookup link", bool(row["address_lookup_url"]))
+    if failures:
+        print("FAILED", len(failures))
+        sys.exit(1)
+    print("election_offices tests passed")
+
+
+if __name__ == "__main__":
+    main()

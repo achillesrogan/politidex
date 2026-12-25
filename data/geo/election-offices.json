@@ -1,0 +1,570 @@
+{
+ "generated_at": "2026-12-25T03:15:08+00:00",
+ "source_name": "Federal Election Commission — State Election Offices",
+ "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/",
+ "vote_gov_url": "https://vote.gov/",
+ "note": "Links go to the official state or territory election office listed by the FEC, plus Vote.gov. Politidex does not collect street addresses. A split ZIP lists every overlapping district; confirm a residence on the official election-office site.",
+ "office_count": 56,
+ "offices": {
+  "AL": {
+   "state": "AL",
+   "name": "Alabama",
+   "office": "Elections Division, Office of the Secretary of State",
+   "election_url": "https://www.sos.alabama.gov/alabama-votes",
+   "address_lookup_url": "https://www.sos.alabama.gov/alabama-votes",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "AK": {
+   "state": "AK",
+   "name": "Alaska",
+   "office": "Division of Elections, Office of the Lieutenant Governor",
+   "election_url": "https://www.elections.alaska.gov/",
+   "address_lookup_url": "https://www.elections.alaska.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "AZ": {
+   "state": "AZ",
+   "name": "Arizona",
+   "office": "Elections Division, Office of the Secretary of State",
+   "election_url": "https://azsos.gov/elections",
+   "address_lookup_url": "https://azsos.gov/elections",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "AR": {
+   "state": "AR",
+   "name": "Arkansas",
+   "office": "Elections Division, Office of the Secretary of State",
+   "election_url": "https://www.sos.arkansas.gov/elections",
+   "address_lookup_url": "https://www.sos.arkansas.gov/elections",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "CA": {
+   "state": "CA",
+   "name": "California",
+   "office": "Elections Division, Office of the Secretary of State",
+   "election_url": "https://www.sos.ca.gov/elections",
+   "address_lookup_url": "https://www.sos.ca.gov/elections",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "CO": {
+   "state": "CO",
+   "name": "Colorado",
+   "office": "Elections Division, Office of the Secretary of State",
+   "election_url": "https://www.sos.state.co.us/pubs/elections/main.html",
+   "address_lookup_url": "https://www.sos.state.co.us/pubs/elections/main.html",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "CT": {
+   "state": "CT",
+   "name": "Connecticut",
+   "office": "Office of the Secretary of the State, elections",
+   "election_url": "https://portal.ct.gov/en/SOTS/Common-Elements/V5-Template---Redesign/Elections--Voting--Home-Page",
+   "address_lookup_url": "https://portal.ct.gov/en/SOTS/Common-Elements/V5-Template---Redesign/Elections--Voting--Home-Page",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "DE": {
+   "state": "DE",
+   "name": "Delaware",
+   "office": "Office of the State Election Commissioner",
+   "election_url": "https://elections.delaware.gov/",
+   "address_lookup_url": "https://elections.delaware.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "DC": {
+   "state": "DC",
+   "name": "District of Columbia",
+   "office": "Board of Elections",
+   "election_url": "https://www.dcboe.org/",
+   "address_lookup_url": "https://www.dcboe.org/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "FL": {
+   "state": "FL",
+   "name": "Florida",
+   "office": "Division of Elections, Florida Department of State",
+   "election_url": "https://dos.fl.gov/elections/",
+   "address_lookup_url": "https://dos.fl.gov/elections/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "GA": {
+   "state": "GA",
+   "name": "Georgia",
+   "office": "Elections Division, Office of the Secretary of State",
+   "election_url": "https://sos.ga.gov/elections-division-georgia-secretary-states-office",
+   "address_lookup_url": "https://sos.ga.gov/elections-division-georgia-secretary-states-office",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "HI": {
+   "state": "HI",
+   "name": "Hawaii",
+   "office": "Office of Elections",
+   "election_url": "https://elections.hawaii.gov/",
+   "address_lookup_url": "https://elections.hawaii.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "ID": {
+   "state": "ID",
+   "name": "Idaho",
+   "office": "Idaho Secretary of State elections",
+   "election_url": "https://voteidaho.gov/",
+   "address_lookup_url": "https://voteidaho.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "IL": {
+   "state": "IL",
+   "name": "Illinois",
+   "office": "Illinois State Board of Elections",
+   "election_url": "https://www.elections.il.gov/",
+   "address_lookup_url": "https://www.elections.il.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "IN": {
+   "state": "IN",
+   "name": "Indiana",
+   "office": "Indiana Election Division",
+   "election_url": "https://www.in.gov/sos/elections/",
+   "address_lookup_url": "https://www.in.gov/sos/elections/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "IA": {
+   "state": "IA",
+   "name": "Iowa",
+   "office": "Office of the Secretary of State",
+   "election_url": "https://sos.iowa.gov/",
+   "address_lookup_url": "https://sos.iowa.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "KS": {
+   "state": "KS",
+   "name": "Kansas",
+   "office": "Office of the Secretary of State",
+   "election_url": "https://sos.ks.gov/elections/elections.html",
+   "address_lookup_url": "https://sos.ks.gov/elections/elections.html",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "KY": {
+   "state": "KY",
+   "name": "Kentucky",
+   "office": "State Board of Elections",
+   "election_url": "https://elect.ky.gov/Pages/default.aspx",
+   "address_lookup_url": "https://elect.ky.gov/Pages/default.aspx",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "LA": {
+   "state": "LA",
+   "name": "Louisiana",
+   "office": "Office of the Secretary of State",
+   "election_url": "https://www.sos.la.gov/",
+   "address_lookup_url": "https://www.sos.la.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "ME": {
+   "state": "ME",
+   "name": "Maine",
+   "office": "Bureau of Corporations, Elections and Commissions",
+   "election_url": "https://www.maine.gov/sos/cec/elec/index.html",
+   "address_lookup_url": "https://www.maine.gov/sos/cec/elec/index.html",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "MD": {
+   "state": "MD",
+   "name": "Maryland",
+   "office": "State Board of Elections",
+   "election_url": "https://www.elections.maryland.gov/",
+   "address_lookup_url": "https://www.elections.maryland.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "MA": {
+   "state": "MA",
+   "name": "Massachusetts",
+   "office": "Elections Division, Secretary of the Commonwealth",
+   "election_url": "https://www.sec.state.ma.us/divisions/elections/elections-and-voting.htm",
+   "address_lookup_url": "https://www.sec.state.ma.us/divisions/elections/elections-and-voting.htm",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "MI": {
+   "state": "MI",
+   "name": "Michigan",
+   "office": "Bureau of Elections, Department of State",
+   "election_url": "https://www.michigan.gov/sos/elections",
+   "address_lookup_url": "https://www.michigan.gov/sos/elections",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "MN": {
+   "state": "MN",
+   "name": "Minnesota",
+   "office": "Elections Division, Office of the Secretary of State",
+   "election_url": "https://www.sos.mn.gov/elections-voting/",
+   "address_lookup_url": "https://www.sos.mn.gov/elections-voting/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "MS": {
+   "state": "MS",
+   "name": "Mississippi",
+   "office": "Elections Division, Office of the Secretary of State",
+   "election_url": "https://www.sos.ms.gov/elections-voting",
+   "address_lookup_url": "https://www.sos.ms.gov/elections-voting",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "MO": {
+   "state": "MO",
+   "name": "Missouri",
+   "office": "Office of the Secretary of State, elections",
+   "election_url": "https://www.sos.mo.gov/elections/",
+   "address_lookup_url": "https://www.sos.mo.gov/elections/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "MT": {
+   "state": "MT",
+   "name": "Montana",
+   "office": "Office of the Secretary of State, elections",
+   "election_url": "https://sosmt.gov/elections/",
+   "address_lookup_url": "https://sosmt.gov/elections/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "NE": {
+   "state": "NE",
+   "name": "Nebraska",
+   "office": "Office of the Secretary of State, elections",
+   "election_url": "https://sos.nebraska.gov/elections",
+   "address_lookup_url": "https://sos.nebraska.gov/elections",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "NV": {
+   "state": "NV",
+   "name": "Nevada",
+   "office": "Office of the Secretary of State, elections",
+   "election_url": "https://www.nvsos.gov/sos/elections",
+   "address_lookup_url": "https://www.nvsos.gov/sos/elections",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "NH": {
+   "state": "NH",
+   "name": "New Hampshire",
+   "office": "Office of the Secretary of State",
+   "election_url": "https://www.sos.nh.gov/elections",
+   "address_lookup_url": "https://www.sos.nh.gov/elections",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "NJ": {
+   "state": "NJ",
+   "name": "New Jersey",
+   "office": "Division of Elections",
+   "election_url": "https://www.nj.gov/state/elections/",
+   "address_lookup_url": "https://www.nj.gov/state/elections/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "NM": {
+   "state": "NM",
+   "name": "New Mexico",
+   "office": "Office of the Secretary of State",
+   "election_url": "https://www.sos.nm.gov/voting-and-elections/",
+   "address_lookup_url": "https://www.sos.nm.gov/voting-and-elections/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "NY": {
+   "state": "NY",
+   "name": "New York",
+   "office": "New York State Board of Elections",
+   "election_url": "https://www.elections.ny.gov/",
+   "address_lookup_url": "https://www.elections.ny.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "NC": {
+   "state": "NC",
+   "name": "North Carolina",
+   "office": "State Board of Elections",
+   "election_url": "https://www.ncsbe.gov/",
+   "address_lookup_url": "https://www.ncsbe.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "ND": {
+   "state": "ND",
+   "name": "North Dakota",
+   "office": "Office of the Secretary of State, elections",
+   "election_url": "https://www.sos.nd.gov/elections",
+   "address_lookup_url": "https://www.sos.nd.gov/elections",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "OH": {
+   "state": "OH",
+   "name": "Ohio",
+   "office": "Elections Division, Office of the Secretary of State",
+   "election_url": "https://www.ohiosos.gov/elections/",
+   "address_lookup_url": "https://www.ohiosos.gov/elections/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "OK": {
+   "state": "OK",
+   "name": "Oklahoma",
+   "office": "State Election Board",
+   "election_url": "https://oklahoma.gov/elections.html",
+   "address_lookup_url": "https://oklahoma.gov/elections.html",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "OR": {
+   "state": "OR",
+   "name": "Oregon",
+   "office": "Elections Division, Office of the Secretary of State",
+   "election_url": "https://sos.oregon.gov/elections/pages/default.aspx",
+   "address_lookup_url": "https://sos.oregon.gov/elections/pages/default.aspx",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "PA": {
+   "state": "PA",
+   "name": "Pennsylvania",
+   "office": "Voting and elections, Department of State",
+   "election_url": "https://www.pa.gov/agencies/vote",
+   "address_lookup_url": "https://www.pa.gov/agencies/vote",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "RI": {
+   "state": "RI",
+   "name": "Rhode Island",
+   "office": "State Board of Elections",
+   "election_url": "https://elections.ri.gov/",
+   "address_lookup_url": "https://elections.ri.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "SC": {
+   "state": "SC",
+   "name": "South Carolina",
+   "office": "State Election Commission",
+   "election_url": "https://www.scvotes.gov/",
+   "address_lookup_url": "https://www.scvotes.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "SD": {
+   "state": "SD",
+   "name": "South Dakota",
+   "office": "Office of the Secretary of State, elections",
+   "election_url": "https://sdsos.gov/elections-voting/default.aspx",
+   "address_lookup_url": "https://sdsos.gov/elections-voting/default.aspx",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "TN": {
+   "state": "TN",
+   "name": "Tennessee",
+   "office": "Elections Division, Office of the Secretary of State",
+   "election_url": "https://sos.tn.gov/elections",
+   "address_lookup_url": "https://sos.tn.gov/elections",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "TX": {
+   "state": "TX",
+   "name": "Texas",
+   "office": "Elections Division, Office of the Secretary of State",
+   "election_url": "https://www.sos.texas.gov/elections",
+   "address_lookup_url": "https://www.sos.texas.gov/elections",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "UT": {
+   "state": "UT",
+   "name": "Utah",
+   "office": "Elections Office, Office of the Lieutenant Governor",
+   "election_url": "https://vote.utah.gov/",
+   "address_lookup_url": "https://vote.utah.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "VT": {
+   "state": "VT",
+   "name": "Vermont",
+   "office": "Office of the Secretary of State, elections",
+   "election_url": "https://sos.vermont.gov/elections/",
+   "address_lookup_url": "https://sos.vermont.gov/elections/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "VA": {
+   "state": "VA",
+   "name": "Virginia",
+   "office": "Virginia Department of Elections",
+   "election_url": "https://www.elections.virginia.gov/",
+   "address_lookup_url": "https://www.elections.virginia.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "WA": {
+   "state": "WA",
+   "name": "Washington",
+   "office": "Elections Division, Office of the Secretary of State",
+   "election_url": "https://www.sos.wa.gov/elections/",
+   "address_lookup_url": "https://www.sos.wa.gov/elections/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "WV": {
+   "state": "WV",
+   "name": "West Virginia",
+   "office": "Office of the Secretary of State, elections",
+   "election_url": "https://sos.wv.gov/elections/Pages/default.aspx",
+   "address_lookup_url": "https://sos.wv.gov/elections/Pages/default.aspx",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "WI": {
+   "state": "WI",
+   "name": "Wisconsin",
+   "office": "Wisconsin Elections Commission",
+   "election_url": "https://elections.wi.gov/",
+   "address_lookup_url": "https://elections.wi.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "WY": {
+   "state": "WY",
+   "name": "Wyoming",
+   "office": "Office of the Secretary of State, elections",
+   "election_url": "https://sos.wyo.gov/Elections/Default.aspx",
+   "address_lookup_url": "https://sos.wyo.gov/Elections/Default.aspx",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "AS": {
+   "state": "AS",
+   "name": "American Samoa",
+   "office": "Election Office",
+   "election_url": "https://aselectionoffice.gov/",
+   "address_lookup_url": "https://aselectionoffice.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "GU": {
+   "state": "GU",
+   "name": "Guam",
+   "office": "Guam Election Commission",
+   "election_url": "https://gec.guam.gov/",
+   "address_lookup_url": "https://gec.guam.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "MP": {
+   "state": "MP",
+   "name": "Northern Mariana Islands",
+   "office": "Commonwealth Election Commission",
+   "election_url": "https://www.votecnmi.gov.mp/",
+   "address_lookup_url": "https://www.votecnmi.gov.mp/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "PR": {
+   "state": "PR",
+   "name": "Puerto Rico",
+   "office": "Puerto Rico State Elections Commission",
+   "election_url": "https://ww2.ceepur.org/",
+   "address_lookup_url": "https://ww2.ceepur.org/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  },
+  "VI": {
+   "state": "VI",
+   "name": "U.S. Virgin Islands",
+   "office": "Office of the Supervisor of Elections",
+   "election_url": "https://www.vivote.gov/",
+   "address_lookup_url": "https://www.vivote.gov/",
+   "vote_gov_url": "https://vote.gov/",
+   "source_name": "Federal Election Commission — State Election Offices",
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  }
+ }
+}

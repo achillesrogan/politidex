@@ -1,0 +1,132 @@
+"""Official state and territory election-office URLs for ZIP lookup.
+
+The curated list is taken from the FEC directory of state election offices
+and Vote.gov. Only .gov or official state election portals are stored.
+This script writes data/build/site/election-offices.json.
+
+  python3 ingest/election_offices.py
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from urllib.parse import urlparse
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import BUILD, ROOT, now_iso, write_json
+
+SITE = BUILD / "site"
+CURATED = ROOT / "data" / "geo" / "election-offices.json"
+FEC_DIRECTORY = "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+VOTE_GOV = "https://vote.gov/"
+
+# Official websites listed by the FEC state election office directory.
+# http URLs from that directory are stored as https.
+OFFICES = [
+    ("AL", "Alabama", "Elections Division, Office of the Secretary of State", "https://www.sos.alabama.gov/alabama-votes"),
+    ("AK", "Alaska", "Division of Elections, Office of the Lieutenant Governor", "https://www.elections.alaska.gov/"),
+    ("AZ", "Arizona", "Elections Division, Office of the Secretary of State", "https://azsos.gov/elections"),
+    ("AR", "Arkansas", "Elections Division, Office of the Secretary of State", "https://www.sos.arkansas.gov/elections"),
+    ("CA", "California", "Elections Division, Office of the Secretary of State", "https://www.sos.ca.gov/elections"),
+    ("CO", "Colorado", "Elections Division, Office of the Secretary of State", "https://www.sos.state.co.us/pubs/elections/main.html"),
+    ("CT", "Connecticut", "Office of the Secretary of the State, elections", "https://portal.ct.gov/en/SOTS/Common-Elements/V5-Template---Redesign/Elections--Voting--Home-Page"),
+    ("DE", "Delaware", "Office of the State Election Commissioner", "https://elections.delaware.gov/"),
+    ("DC", "District of Columbia", "Board of Elections", "https://www.dcboe.org/"),
+    ("FL", "Florida", "Division of Elections, Florida Department of State", "https://dos.fl.gov/elections/"),
+    ("GA", "Georgia", "Elections Division, Office of the Secretary of State", "https://sos.ga.gov/elections-division-georgia-secretary-states-office"),
+    ("HI", "Hawaii", "Office of Elections", "https://elections.hawaii.gov/"),
+    ("ID", "Idaho", "Idaho Secretary of State elections", "https://voteidaho.gov/"),
+    ("IL", "Illinois", "Illinois State Board of Elections", "https://www.elections.il.gov/"),
+    ("IN", "Indiana", "Indiana Election Division", "https://www.in.gov/sos/elections/"),
+    ("IA", "Iowa", "Office of the Secretary of State", "https://sos.iowa.gov/"),
+    ("KS", "Kansas", "Office of the Secretary of State", "https://sos.ks.gov/elections/elections.html"),
+    ("KY", "Kentucky", "State Board of Elections", "https://elect.ky.gov/Pages/default.aspx"),
+    ("LA", "Louisiana", "Office of the Secretary of State", "https://www.sos.la.gov/"),
+    ("ME", "Maine", "Bureau of Corporations, Elections and Commissions", "https://www.maine.gov/sos/cec/elec/index.html"),
+    ("MD", "Maryland", "State Board of Elections", "https://www.elections.maryland.gov/"),
+    ("MA", "Massachusetts", "Elections Division, Secretary of the Commonwealth", "https://www.sec.state.ma.us/divisions/elections/elections-and-voting.htm"),
+    ("MI", "Michigan", "Bureau of Elections, Department of State", "https://www.michigan.gov/sos/elections"),
+    ("MN", "Minnesota", "Elections Division, Office of the Secretary of State", "https://www.sos.mn.gov/elections-voting/"),
+    ("MS", "Mississippi", "Elections Division, Office of the Secretary of State", "https://www.sos.ms.gov/elections-voting"),
+    ("MO", "Missouri", "Office of the Secretary of State, elections", "https://www.sos.mo.gov/elections/"),
+    ("MT", "Montana", "Office of the Secretary of State, elections", "https://sosmt.gov/elections/"),
+    ("NE", "Nebraska", "Office of the Secretary of State, elections", "https://sos.nebraska.gov/elections"),
+    ("NV", "Nevada", "Office of the Secretary of State, elections", "https://www.nvsos.gov/sos/elections"),
+    ("NH", "New Hampshire", "Office of the Secretary of State", "https://www.sos.nh.gov/elections"),
+    ("NJ", "New Jersey", "Division of Elections", "https://www.nj.gov/state/elections/"),
+    ("NM", "New Mexico", "Office of the Secretary of State", "https://www.sos.nm.gov/voting-and-elections/"),
+    ("NY", "New York", "New York State Board of Elections", "https://www.elections.ny.gov/"),
+    ("NC", "North Carolina", "State Board of Elections", "https://www.ncsbe.gov/"),
+    ("ND", "North Dakota", "Office of the Secretary of State, elections", "https://www.sos.nd.gov/elections"),
+    ("OH", "Ohio", "Elections Division, Office of the Secretary of State", "https://www.ohiosos.gov/elections/"),
+    ("OK", "Oklahoma", "State Election Board", "https://oklahoma.gov/elections.html"),
+    ("OR", "Oregon", "Elections Division, Office of the Secretary of State", "https://sos.oregon.gov/elections/pages/default.aspx"),
+    ("PA", "Pennsylvania", "Voting and elections, Department of State", "https://www.pa.gov/agencies/vote"),
+    ("RI", "Rhode Island", "State Board of Elections", "https://elections.ri.gov/"),
+    ("SC", "South Carolina", "State Election Commission", "https://www.scvotes.gov/"),
+    ("SD", "South Dakota", "Office of the Secretary of State, elections", "https://sdsos.gov/elections-voting/default.aspx"),
+    ("TN", "Tennessee", "Elections Division, Office of the Secretary of State", "https://sos.tn.gov/elections"),
+    ("TX", "Texas", "Elections Division, Office of the Secretary of State", "https://www.sos.texas.gov/elections"),
+    ("UT", "Utah", "Elections Office, Office of the Lieutenant Governor", "https://vote.utah.gov/"),
+    ("VT", "Vermont", "Office of the Secretary of State, elections", "https://sos.vermont.gov/elections/"),
+    ("VA", "Virginia", "Virginia Department of Elections", "https://www.elections.virginia.gov/"),
+    ("WA", "Washington", "Elections Division, Office of the Secretary of State", "https://www.sos.wa.gov/elections/"),
+    ("WV", "West Virginia", "Office of the Secretary of State, elections", "https://sos.wv.gov/elections/Pages/default.aspx"),
+    ("WI", "Wisconsin", "Wisconsin Elections Commission", "https://elections.wi.gov/"),
+    ("WY", "Wyoming", "Office of the Secretary of State, elections", "https://sos.wyo.gov/Elections/Default.aspx"),
+    ("AS", "American Samoa", "Election Office", "https://aselectionoffice.gov/"),
+    ("GU", "Guam", "Guam Election Commission", "https://gec.guam.gov/"),
+    ("MP", "Northern Mariana Islands", "Commonwealth Election Commission", "https://www.votecnmi.gov.mp/"),
+    ("PR", "Puerto Rico", "Puerto Rico State Elections Commission", "https://ww2.ceepur.org/"),
+    ("VI", "U.S. Virgin Islands", "Office of the Supervisor of Elections", "https://www.vivote.gov/"),
+]
+
+
+def official_host(url):
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if parsed.scheme != "https" or not host:
+        return False
+    if host.endswith(".gov") or host.endswith(".gov.mp") or host.endswith(".us"):
+        return True
+    # Official election boards listed by the FEC that are not on a .gov or .us host.
+    allowed = {"www.dcboe.org", "dcboe.org", "ww2.ceepur.org", "ceepur.org"}
+    return host in allowed
+
+
+def build_document(retrieved_at=None):
+    offices = {}
+    for code, name, office, url in OFFICES:
+        if not official_host(url):
+            raise ValueError(f"{code} election URL is not an official election host: {url}")
+        offices[code] = {
+            "state": code,
+            "name": name,
+            "office": office,
+            "election_url": url,
+            "address_lookup_url": url,
+            "vote_gov_url": VOTE_GOV,
+            "source_name": "Federal Election Commission — State Election Offices",
+            "source_url": FEC_DIRECTORY,
+        }
+    return {
+        "generated_at": retrieved_at or now_iso(),
+        "source_name": "Federal Election Commission — State Election Offices",
+        "source_url": FEC_DIRECTORY,
+        "vote_gov_url": VOTE_GOV,
+        "note": "Links go to the official state or territory election office listed by the FEC, plus Vote.gov. Politidex does not collect street addresses. A split ZIP lists every overlapping district; confirm a residence on the official election-office site.",
+        "office_count": len(offices),
+        "offices": offices,
+    }
+
+
+def main():
+    doc = build_document()
+    write_json(CURATED, doc)
+    write_json(SITE / "election-offices.json", doc)
+    print("wrote", SITE / "election-offices.json", "offices", doc["office_count"])
+    return doc
+
+
+if __name__ == "__main__":
+    main()
