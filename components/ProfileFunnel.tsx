@@ -56,7 +56,7 @@ export default function ProfileFunnel({
   const priorRoles = priorRolesFor({ bioguide, slug, profile, claims });
   const officeRole = role || record.role || (profile && profile.person && profile.person.role) || null;
   const nonvoting = isNonvotingRole(officeRole);
-  const hasVotes = !executive && Boolean(profile && (profile.analysis || (profile.recent_votes || []).length || nonvoting || record.notes.length));
+  const hasVotes = !executive && Boolean(profile && (profile.analysis || profile.vote_patterns || (profile.recent_votes || []).length || nonvoting || record.notes.length));
   const hasActions = Boolean(record.notes.length || record.actions.length);
   const hasCosponsors = !executive && Boolean(profile && (profile.cosponsors || []).length);
   const hasPath = Boolean(priorRoles.length || (!executive && bioguide));
@@ -88,7 +88,7 @@ export default function ProfileFunnel({
           <DeepRecordPanel panel="record" hidePriorRoles={priorRoles.length > 0} showStatus />
         </section>
         {hasActions ? <ProfileActions notes={record.notes} actions={record.actions} /> : null}
-        {hasVotes ? <ProfileVotingRecord analysis={profile.analysis} recentVotes={profile.recent_votes} nonvoting={nonvoting} notes={record.notes} /> : null}
+        {hasVotes ? <ProfileVotingRecord analysis={profile.analysis} recentVotes={profile.recent_votes} nonvoting={nonvoting} notes={record.notes} votePatterns={profile.vote_patterns} /> : null}
         {executive ? <DeepRecordPanel panel="note" /> : null}
       </>
     ),

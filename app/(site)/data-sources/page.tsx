@@ -13,6 +13,9 @@ const SOURCES = [
   ["The White House — The Cabinet", "https://www.whitehouse.gov/administration/cabinet/", "Current Cabinet officials and titles.", "U.S. government work."],
   ["U.S. Senate — senators’ contact information (XML)", "https://www.senate.gov/general/contact_information/senators_cfm.xml", "Senate roster fields used to join official records (state, class, and official listings).", "U.S. government work."],
   ["unitedstates/congress-legislators", "https://github.com/unitedstates/congress-legislators", "Cross-reference IDs (Bioguide, FEC, Senate LIS) used to join records.", "CC0 1.0 (public domain dedication). Used as an index; facts are verified against official sources."],
+  ["U.S. Census Bureau — Congressional District relationship files", "https://www.census.gov/geographies/reference-files/time-series/geo/relationship-files.2020.html", "ZCTA-to-congressional-district overlap used for the Browse ZIP lookup. A 5-digit ZIP is matched in the browser; street addresses are not collected.", "U.S. government work."],
+  ["Federal Election Commission — candidate master", "https://www.fec.gov/campaign-finance-data/candidate-master-file-description/", "2027 and 2028 federal candidate filings. Mailing addresses and personal contact fields are omitted. A filing is not certified ballot access.", "Public records. Same 52 U.S.C. § 30111(a)(4) restriction."],
+  ["Vote.gov and state election offices", "https://vote.gov/", "Official federal voting information, plus the state or territory election office listed by the FEC.", "Official government voter information."],
 ];
 export default function DataSources() {
   return (

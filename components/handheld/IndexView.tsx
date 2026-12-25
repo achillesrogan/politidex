@@ -3,6 +3,7 @@ import { committeeColor, committeeFilterOptions, listedCommittees } from "@/lib/
 import Shell from "./Shell";
 import HandheldBehavior from "./HandheldBehavior";
 import PortraitImage from "./PortraitImage";
+import ZipLookup from "./ZipLookup";
 
 export type IndexCard = {
   slug: string;
@@ -67,6 +68,7 @@ export default function IndexView({ cards, query = "" }: { cards: IndexCard[]; q
                     {states.map((state) => <option key={state} value={state}>{state}</option>)}
                   </select>
                 </div>
+                <ZipLookup fieldsOnly />
                 <div className="filter-group">
                   <label htmlFor="committee-filter">Committee</label>
                   <select id="committee-filter" defaultValue="all">
@@ -77,6 +79,7 @@ export default function IndexView({ cards, query = "" }: { cards: IndexCard[]; q
             </details>
             <p className="result-count" id="result-count">Showing {cards.length} of {cards.length} entries</p>
           </form>
+          <ZipLookup resultsOnly />
           {cards.length === 0 ? <p className="na">Member profiles are not in this checkout.</p> : (
             <div className="grid" id="grid">
               {cards.map((card) => {

@@ -390,6 +390,25 @@ export function reviewProfileIa(pages) {
   return { errors };
 }
 
+const PROFILE_BANNED = /\b(grade|score|rank|verdict)\b/i;
+const PROFILE_BANNED_OK = /not a score|no score|not a rank|score or rank|score, rank, grade, or verdict/i;
+
+export function reviewProfileBanned(pages) {
+  const errors = [];
+  for (const page of pages) {
+    if (page.kind !== "profile") continue;
+    const text = visibleText(page.html);
+    const stripped = text
+      .replace(/not a score, rank, grade, or verdict/gi, " ")
+      .replace(/not a score or rank/gi, " ")
+      .replace(/no score, no rank/gi, " ")
+      .replace(/not a score/gi, " ");
+    const match = stripped.match(PROFILE_BANNED);
+    if (match) errors.push(`${page.file || page.slug}: profile uses banned wording "${match[0]}"`);
+  }
+  return { errors };
+}
+
 export function reviewComparePage(html, file) {
   const errors = [];
   const text = visibleText(html);
@@ -566,6 +585,7 @@ for (const feed of feeds) {
 const qualityPages = [...careerPages, ...indexPages];
 errors.push(...reviewPatchAndConnections(careerPages).errors);
 errors.push(...reviewProfileIa(qualityPages).errors);
+errors.push(...reviewProfileBanned(careerPages).errors);
 for (const f of html) {
   if (!/(?:^|[\\/])compare(?:[\\/.]|$)/.test(f)) continue;
   errors.push(...reviewComparePage(fs.readFileSync(f, "utf8"), path.relative(root, f)).errors);

@@ -1,0 +1,250 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  ZIP_STORAGE_KEY,
+  districtLabel,
+  lookupZip,
+  matchCandidates,
+  matchRoster,
+  normalizeZip,
+  officeFor,
+} from "@/lib/geo-lookup.mjs";
+
+type District = { state: string; district: number; share?: number };
+type Member = { slug: string; name: string; chamber: string; state: string; district: number | null; party: string | null };
+type Candidate = {
+  slug: string;
+  name: string;
+  office: string;
+  state: string | null;
+  district: number | null;
+  election_year: number;
+  party: string | null;
+  incumbent_slug?: string | null;
+  filing_label?: string;
+};
+
+type Store = {
+  zip: string;
+  status: string;
+  districts: District[];
+  split: boolean;
+  roster: { members: Member[] };
+  candidates: Candidate[];
+  offices: any;
+  ready: boolean;
+  missing: boolean;
+  zipDoc: any;
+  lookedUp: boolean;
+};
+
+const initial: Store = {
+  zip: "",
+  status: "Enter a 5-digit ZIP. The lookup stays in this browser.",
+  districts: [],
+  split: false,
+  roster: { members: [] },
+  candidates: [],
+  offices: null,
+  ready: false,
+  missing: false,
+  zipDoc: null,
+  lookedUp: false,
+};
+
+let store: Store = { ...initial };
+const listeners = new Set<() => void>();
+
+function emit() {
+  listeners.forEach((listener) => listener());
+}
+
+function setStore(patch: Partial<Store>) {
+  store = { ...store, ...patch };
+  emit();
+}
+
+function useZipStore() {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const listener = () => setTick((value) => value + 1);
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+  }, []);
+  return store;
+}
+
+let loadStarted = false;
+
+function ensureLoaded() {
+  if (loadStarted) return;
+  loadStarted = true;
+  Promise.all([
+    fetch("/api/geo/zip-districts").then((res) => res.json()).catch(() => ({ present: false, zips: {} })),
+    fetch("/api/geo/election-offices").then((res) => res.json()).catch(() => ({ present: false, offices: {} })),
+    fetch("/api/geo/candidates").then((res) => res.json()).catch(() => ({ present: false, candidates: [] })),
+    fetch("/api/geo/roster").then((res) => res.json()).catch(() => ({ members: [] })),
+  ]).then(([zipDoc, officeDoc, candDoc, rosterDoc]) => {
+    let zip = store.zip;
+    try {
+      const saved = localStorage.getItem(ZIP_STORAGE_KEY) || "";
+      if (normalizeZip(saved)) zip = saved;
+    } catch { /* private mode */ }
+    setStore({
+      zipDoc,
+      offices: officeDoc,
+      candidates: candDoc.candidates || [],
+      roster: rosterDoc || { members: [] },
+      missing: !zipDoc || zipDoc.present === false,
+      ready: true,
+      zip,
+    });
+  });
+}
+
+function runLookup(value: string) {
+  const code = normalizeZip(value);
+  if (!code) {
+    setStore({ zip: value, districts: [], split: false, lookedUp: true, status: "Enter a 5-digit ZIP. The lookup stays in this browser." });
+    return;
+  }
+  try { localStorage.setItem(ZIP_STORAGE_KEY, code); } catch { /* private mode */ }
+  if (store.missing) {
+    setStore({ zip: code, districts: [], split: false, lookedUp: true, status: "District lookup files are not in this checkout." });
+    return;
+  }
+  const hit = lookupZip(store.zipDoc, code);
+  if (!hit) {
+    setStore({ zip: code, districts: [], split: false, lookedUp: true, status: "No Census ZCTA match for that ZIP in the stored relationship file." });
+    return;
+  }
+  setStore({
+    zip: code,
+    districts: hit.districts || [],
+    split: Boolean(hit.split),
+    lookedUp: true,
+    status: hit.split
+      ? "This ZIP overlaps more than one congressional district. Every overlapping district is listed. Confirm a residence with the official election office. Politidex does not collect street addresses."
+      : "Matched from the Census ZCTA-to-district relationship file. Confirm with the official election office.",
+  });
+}
+
+export default function ZipLookup({ fieldsOnly = false, resultsOnly = false }: { fieldsOnly?: boolean; resultsOnly?: boolean }) {
+  const state = useZipStore();
+  useEffect(() => { ensureLoaded(); }, []);
+
+  const states = [...new Set(state.districts.map((row) => row.state))];
+  const matchedCandidates = matchCandidates({ candidates: state.candidates }, state.districts);
+
+  if (fieldsOnly) {
+    return (
+      <div className="filter-group zip-lookup-controls">
+        <label htmlFor="zip-filter">ZIP</label>
+        <input
+          id="zip-filter"
+          inputMode="numeric"
+          autoComplete="postal-code"
+          maxLength={5}
+          value={state.zip}
+          placeholder="5-digit ZIP"
+          onChange={(event) => setStore({ zip: event.target.value.replace(/\D/g, "").slice(0, 5) })}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              runLookup(state.zip);
+            }
+          }}
+        />
+        <button type="button" className="chip" id="zip-lookup-go" onClick={() => runLookup(state.zip)}>Look up ZIP</button>
+      </div>
+    );
+  }
+
+  if (!resultsOnly && !fieldsOnly) {
+    return null;
+  }
+
+  if (!state.lookedUp) return null;
+
+  return (
+    <section className="zip-lookup" id="zip-lookup" aria-labelledby="zip-lookup-heading">
+      <h2 id="zip-lookup-heading">ZIP lookup</h2>
+      <p className="hint">The 5-digit ZIP stays in this browser. It is not placed in the page URL, a query string, or a server lookup. Optional: this device can remember the last ZIP in localStorage.</p>
+      <p className="hint" id="zip-lookup-status" role="status">{state.ready ? state.status : "Loading district files…"}</p>
+      {state.districts.length ? (
+        <div id="zip-lookup-results">
+          {state.split ? <p className="zip-split-note">Split ZIP: more than one congressional district overlaps this Census ZCTA.</p> : null}
+          <ul className="zip-district-list">
+            {state.districts.map((district) => {
+              const matched = matchRoster(state.roster, district);
+              const office = officeFor(state.offices, district.state);
+              return (
+                <li key={district.state + "-" + district.district}>
+                  <p>
+                    <strong>{districtLabel(district)}</strong>
+                    {district.share != null ? " · overlap share " + Math.round(district.share * 100) + "%" : ""}
+                  </p>
+                  <p>
+                    Representative: {matched.house.length
+                      ? matched.house.map((member) => <Link key={member.slug} href={"/p/" + member.slug}>{member.name}</Link>)
+                      : "Current representative is not in this checkout."}
+                  </p>
+                  <p>
+                    Senators: {matched.senate.length
+                      ? matched.senate.map((member, index) => <span key={member.slug}>{index ? ", " : ""}<Link href={"/p/" + member.slug}>{member.name}</Link></span>)
+                      : "Current senators are not in this checkout."}
+                  </p>
+                  {office ? (
+                    <p>
+                      Official election office: <a href={office.address_lookup_url} rel="noopener noreferrer">{office.office}</a>
+                      {" · "}
+                      <a href={office.vote_gov_url} rel="noopener noreferrer">Vote.gov</a>
+                    </p>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+          {states.length ? (
+            <p className="hint">
+              Voting information: {states.map((code) => {
+                const office = officeFor(state.offices, code);
+                if (!office) return null;
+                return (
+                  <span key={code}>
+                    <a href={office.election_url} rel="noopener noreferrer">{office.name} election office</a>
+                    {" · "}
+                  </span>
+                );
+              })}
+              <a href="https://vote.gov/" rel="noopener noreferrer">https://vote.gov/</a>
+            </p>
+          ) : null}
+          <div id="zip-candidate-results">
+            <h3>2027 and 2028 federal FEC filings</h3>
+            <p className="hint">These rows are FEC candidate-master filings for the matched state or district. A filing is not certified ballot access.</p>
+            {matchedCandidates.length ? (
+              <ul>
+                {matchedCandidates.map((row) => (
+                  <li key={row.slug + row.election_year}>
+                    <Link href={"/p/" + (row.incumbent_slug || row.slug)}>{row.name}</Link>
+                    {" · "}
+                    {row.election_year} {row.office}
+                    {row.state ? " · " + row.state : ""}
+                    {row.district ? "-" + row.district : ""}
+                    {row.party ? " · " + row.party : ""}
+                    {" · FEC filing, not certified ballot access"}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="na">No 2027 or 2028 FEC filings for this state or district are in this checkout.</p>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}

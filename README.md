@@ -114,6 +114,10 @@ python3 moneyflow.py fetch             # official FEC bulk files for the 2026 cy
 python3 moneyflow.py build             # pilot money-flow shards; fails if a shard does not reconcile
 python3 verify.py --stage connections
 python3 summaries.py        # optional drafts; not part of npm run build
+python3 ingest/geo_crosswalk.py --download --congress 120   # Census ZCTA-to-district snapshot; falls back if the 120th file is unpublished
+python3 ingest/election_offices.py                         # official state election-office links
+python3 ingest/candidates_fec.py --download                # 2027/2028 FEC filings; mailing addresses dropped
+python3 ingest/vote_patterns.py                            # neutral roll-call pattern counts
 cd ..
 npm run build               # prebuild runs match tests; build fails if any rendered fact lacks a verified claim
 ```

@@ -1,0 +1,6 @@
+export function zipDistricts(): any;
+export function electionOffices(): any;
+export function candidatesSnapshot(): any;
+export function candidateBySlug(slug: string): any;
+export function candidateSlugs(): string[];
+export function rosterSnapshot(): { members: any[] };
