@@ -183,6 +183,13 @@ test("split ZIP rendering lists every overlapping district when lookup files are
       }),
     });
   });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ present: false, legislators: [], vacant: { sldu: [], sldl: [] } }),
+    });
+  });
   await page.goto("/");
   await page.locator("#zip-filter").fill("85033");
   await page.locator("#zip-lookup-go").click();
@@ -198,6 +205,122 @@ test("split ZIP rendering lists every overlapping district when lookup files are
 
 test("a candidate profile degrades when the FEC snapshot is absent", async ({ page }) => {
   const response = await page.goto("/p/fec-h6az01234");
+  expect(response?.status()).toBe(404);
+  await expect(page.locator(".field-app")).toBeVisible();
+});
+
+test("Texas ZIP lookup shows state legislative districts and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "77008": {
+            split: true,
+            districts: [
+              { state: "TX", district: 18, share: 0.51 },
+              { state: "TX", district: 7, share: 0.49 },
+            ],
+            sldu: [{ state: "TX", district: 15, label: "TX-SD-15", share: 1 }],
+            sldu_split: false,
+            sldl: [
+              { state: "TX", district: 145, label: "TX-HD-145", share: 0.65 },
+              { state: "TX", district: 134, label: "TX-HD-134", share: 0.35 },
+            ],
+            sldl_split: true,
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: {
+          TX: {
+            name: "Texas",
+            office: "Elections Division, Office of the Secretary of State",
+            election_url: "https://www.sos.texas.gov/elections",
+            address_lookup_url: "https://www.sos.texas.gov/elections",
+            vote_gov_url: "https://vote.gov/",
+            statewide_candidates_url: "https://www.sos.texas.gov/elections/find-current-election-information",
+            voter_registration_url: "https://www.votetexas.gov/register-to-vote/index.html",
+            who_represents_me_url: "https://wrm.capitol.texas.gov/",
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        legislators: [
+          { slug: "tx-sen-15", name: "Molly Cook", chamber: "senate", district: 15, party: "Democratic" },
+          { slug: "tx-rep-134", name: "Ann Johnson", chamber: "house", district: 134, party: "Democratic" },
+          { slug: "tx-rep-145", name: "Christina Morales", chamber: "house", district: 145, party: "Democratic" },
+        ],
+        vacant: { sldu: [14], sldl: [1, 93, 96, 98] },
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("77008");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-state-legislature")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "State Legislature (Texas Pilot)" })).toBeVisible();
+  await expect(page.getByText("TX-SD-15")).toBeVisible();
+  await expect(page.getByText("TX-HD-145")).toBeVisible();
+  await expect(page.getByText("TX-HD-134")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Molly Cook" })).toHaveAttribute("href", "/p/tx-sen-15");
+  await expect(page.getByRole("link", { name: "Ann Johnson" })).toHaveAttribute("href", "/p/tx-rep-134");
+  await expect(page.getByRole("link", { name: /Who Represents Me/ })).toHaveAttribute("href", "https://wrm.capitol.texas.gov/");
+  await expect(page.getByRole("link", { name: "Texas Secretary of State" })).toBeVisible();
+  expect(page.url()).not.toContain("77008");
+});
+
+test("a non-Texas ZIP does not show the Texas legislature pilot section", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "85033": {
+            split: true,
+            districts: [
+              { state: "AZ", district: 9, share: 0.6 },
+              { state: "AZ", district: 8, share: 0.4 },
+            ],
+          },
+        },
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("85033");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-lookup-results")).toBeVisible();
+  await expect(page.locator("#zip-state-legislature")).toHaveCount(0);
+  expect(page.url()).not.toContain("85033");
+});
+
+test("a Texas state legislator profile degrades when the snapshot is absent", async ({ page }) => {
+  const response = await page.goto("/p/tx-sen-15");
   expect(response?.status()).toBe(404);
   await expect(page.locator(".field-app")).toBeVisible();
 });

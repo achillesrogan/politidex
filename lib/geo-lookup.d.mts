@@ -1,7 +1,11 @@
 export const ZIP_STORAGE_KEY: string;
 export function normalizeZip(value: unknown): string;
 export function lookupZip(snapshot: any, zip: unknown): any;
-export function districtLabel(row: { state?: string; district?: number } | null): string;
+export function districtLabel(row: { state?: string; district?: number; label?: string } | null): string;
+export function sldLabel(row: any, chamber?: string): string;
+export function texasDistricts(entry: any): { sldu: any[]; sldl: any[]; texas: boolean };
+export function matchStateLegislator(index: any, chamber: string, district: number): any;
+export function vacantStateSeat(index: any, chamber: string, district: number): boolean;
 export function matchRoster(roster: any, district: any): { house: any[]; senate: any[] };
 export function sameDistrict(stored: unknown, wanted: unknown): boolean;
 export function matchCandidates(snapshot: any, districts: any[]): any[];

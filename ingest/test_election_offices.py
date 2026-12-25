@@ -34,6 +34,11 @@ def main():
         check(f"{code} host is accepted", E.official_host(row["election_url"]), row["election_url"])
         check(f"{code} includes Vote.gov", row["vote_gov_url"] == "https://vote.gov/")
         check(f"{code} has an address-lookup link", bool(row["address_lookup_url"]))
+    texas = doc["offices"]["TX"]
+    check("Texas SOS elections URL is official", texas["election_url"].startswith("https://www.sos.texas.gov/elections"))
+    check("Texas statewide candidate listing is the SOS page", texas["statewide_candidates_url"] == "https://www.sos.texas.gov/elections/find-current-election-information")
+    check("Texas voter registration uses VoteTexas", texas["voter_registration_url"].startswith("https://www.votetexas.gov/"))
+    check("Texas Who Represents Me is the Capitol lookup", texas["who_represents_me_url"] == "https://wrm.capitol.texas.gov/")
     if failures:
         print("FAILED", len(failures))
         sys.exit(1)

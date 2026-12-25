@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T03:15:08+00:00",
+ "generated_at": "2026-12-25T21:21:48+00:00",
  "source_name": "Federal Election Commission — State Election Offices",
  "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/",
  "vote_gov_url": "https://vote.gov/",
@@ -444,7 +444,12 @@
    "address_lookup_url": "https://www.sos.texas.gov/elections",
    "vote_gov_url": "https://vote.gov/",
    "source_name": "Federal Election Commission — State Election Offices",
-   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+   "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/",
+   "statewide_candidates_url": "https://www.sos.texas.gov/elections/find-current-election-information",
+   "voter_registration_url": "https://www.votetexas.gov/register-to-vote/index.html",
+   "who_represents_me_url": "https://wrm.capitol.texas.gov/",
+   "district_lookup_url": "https://wrm.capitol.texas.gov/",
+   "sos_elections_url": "https://www.sos.texas.gov/elections"
   },
   "UT": {
    "state": "UT",
