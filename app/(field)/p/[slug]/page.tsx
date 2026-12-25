@@ -15,14 +15,18 @@ import { headerSummary } from "@/lib/profile-summaries.mjs";
 import { jsonLdScript, memberSeo } from "@/lib/seo.mjs";
 import { SITE } from "@/lib/site";
 import CandidateEntry from "@/components/CandidateEntry";
-import { candidateBySlug, candidateSlugs } from "@/lib/geo-files.mjs";
+import StateLegislatorEntry from "@/components/StateLegislatorEntry";
+import { candidateBySlug, candidateSlugs, stateLegislatorBySlug, stateLegislatorSlugs } from "@/lib/geo-files.mjs";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
   const slugs = loadCatalog().members.map((row) => ({ slug: row.person.slug }));
   const extra = candidateSlugs().filter((slug) => !slugs.some((row) => row.slug === slug)).map((slug) => ({ slug }));
-  const all = slugs.concat(extra);
+  const stateExtra = stateLegislatorSlugs()
+    .filter((slug) => !slugs.some((row) => row.slug === slug) && !extra.some((row) => row.slug === slug))
+    .map((slug) => ({ slug }));
+  const all = slugs.concat(extra, stateExtra);
   return all.length ? all : [{ slug: "_none" }];
 }
 
@@ -31,6 +35,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const candidate = candidateBySlug(slug);
   if (candidate && !candidate.incumbent_slug) {
     return { title: candidate.name, robots: { index: false, follow: false } };
+  }
+  const legislator = stateLegislatorBySlug(slug);
+  if (legislator) {
+    return { title: legislator.name, robots: { index: false, follow: false } };
   }
   const entry = teaserFor(slug);
   if (!entry) return { title: "Profile", robots: { index: false, follow: false } };
@@ -81,6 +89,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
   const candidate = candidateBySlug(slug);
   if (candidate && !candidate.incumbent_slug && verified(candidate.claim)) {
     return <CandidateEntry candidate={candidate} />;
+  }
+  const legislator = stateLegislatorBySlug(slug);
+  const legislatorProfile = legislator ? profile(slug) : null;
+  if (legislator && verified(legislator.claim)) {
+    return <StateLegislatorEntry legislator={legislator} profile={legislatorProfile} />;
   }
   const entry = teaserFor(slug);
   const pr = profile(slug);

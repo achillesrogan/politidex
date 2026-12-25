@@ -109,6 +109,18 @@ def build_document(retrieved_at=None):
             "source_name": "Federal Election Commission — State Election Offices",
             "source_url": FEC_DIRECTORY,
         }
+    texas = offices["TX"]
+    texas["statewide_candidates_url"] = "https://www.sos.texas.gov/elections/find-current-election-information"
+    texas["voter_registration_url"] = "https://www.votetexas.gov/register-to-vote/index.html"
+    texas["who_represents_me_url"] = "https://wrm.capitol.texas.gov/"
+    texas["district_lookup_url"] = "https://wrm.capitol.texas.gov/"
+    texas["sos_elections_url"] = "https://www.sos.texas.gov/elections"
+    for key in ("statewide_candidates_url", "voter_registration_url", "who_represents_me_url", "district_lookup_url", "sos_elections_url"):
+        if not official_host(texas[key]) and urlparse(texas[key]).hostname not in {"wrm.capitol.texas.gov", "www.votetexas.gov", "votetexas.gov"}:
+            raise ValueError(f"Texas {key} is not an official host: {texas[key]}")
+        parsed = urlparse(texas[key])
+        if parsed.scheme != "https":
+            raise ValueError(f"Texas {key} must be https")
     return {
         "generated_at": retrieved_at or now_iso(),
         "source_name": "Federal Election Commission — State Election Offices",
