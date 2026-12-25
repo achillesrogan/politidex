@@ -125,6 +125,12 @@ export default function HandheldBehavior({
       const visible = cards().length;
       const count = document.getElementById("result-count");
       if (count) count.textContent = "Showing " + visible + " of " + total + " entries";
+      const active = [filters.party, filters.chamber, filters.state, filters.committee].filter(Boolean).length;
+      const badge = document.getElementById("filter-count");
+      if (badge) {
+        badge.hidden = active === 0;
+        badge.textContent = active ? String(active) : "";
+      }
     };
     const onFilter = (event: Event) => {
       const button = (event.target as HTMLElement).closest<HTMLElement>(".chip");
@@ -144,6 +150,11 @@ export default function HandheldBehavior({
       applyFilters();
     };
     const nameFilter = document.getElementById("name-filter") as HTMLInputElement | null;
+    const filterMore = document.getElementById("filter-more") as HTMLDetailsElement | null;
+    const syncFilterDisclosure = () => {
+      if (!filterMore) return;
+      if (window.matchMedia("(min-width: 561px)").matches) filterMore.open = true;
+    };
     const onName = () => {
       filters.name = nameFilter?.value || "";
       applyFilters();
@@ -152,9 +163,11 @@ export default function HandheldBehavior({
     document.getElementById("state-filter")?.addEventListener("change", onSelect);
     document.getElementById("committee-filter")?.addEventListener("change", onSelect);
     nameFilter?.addEventListener("input", onName);
+    window.addEventListener("resize", syncFilterDisclosure);
     if (mode === "index") {
       filters.name = nameFilter?.value || "";
       applyFilters();
+      syncFilterDisclosure();
     }
 
     if ("serviceWorker" in navigator) {
@@ -165,6 +178,7 @@ export default function HandheldBehavior({
       window.clearTimeout(bootTimer);
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onTabClick);
+      window.removeEventListener("resize", syncFilterDisclosure);
     };
   }, [mode, slug, total, slugs, prevHref, nextHref]);
 

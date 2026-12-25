@@ -32,41 +32,49 @@ export default function IndexView({ cards, query = "" }: { cards: IndexCard[]; q
           <h1 className="page-title">A field guide to U.S. federal officials</h1>
           <p className="lede">Politidex is a free, nonpartisan public-record field guide to current members of Congress and executive officeholders. It brings together officeholders, committees, votes, bills, campaign finance, and lobbying filings from official government records, including Congress.gov, the FEC, Senate LDA, and GovInfo. Every published fact links to its primary source. Open a card to read an entry. Filters narrow the list.</p>
           <form className="filters" id="filters" action="/" method="get" role="search">
-            <div className="filter-group">
+            <div className="filter-group filter-name">
               <label htmlFor="name-filter">Name</label>
               <input id="name-filter" name="q" type="search" defaultValue={query} placeholder="Name" />
             </div>
-            <div className="filter-group">
-              <label>Party</label>
-              <div className="chips">
-                <button type="button" className="chip" data-filter="party" data-value="" aria-pressed="true">All</button>
-                {parties.map((party) => (
-                  <button type="button" className="chip" key={party} data-filter="party" data-value={party} aria-pressed="false">{party}</button>
-                ))}
+            <details className="filter-more" id="filter-more">
+              <summary className="filter-toggle">
+                Filters
+                <span className="filter-count" id="filter-count" hidden></span>
+              </summary>
+              <div className="filter-more-body">
+                <div className="filter-group">
+                  <label>Party</label>
+                  <div className="chips">
+                    <button type="button" className="chip" data-filter="party" data-value="" aria-pressed="true">All</button>
+                    {parties.map((party) => (
+                      <button type="button" className="chip" key={party} data-filter="party" data-value={party} aria-pressed="false">{party}</button>
+                    ))}
+                  </div>
+                </div>
+                <div className="filter-group">
+                  <label>Chamber</label>
+                  <div className="chips">
+                    <button type="button" className="chip" data-filter="chamber" data-value="" aria-pressed="true">All</button>
+                    <button type="button" className="chip" data-filter="chamber" data-value="senate" aria-pressed="false">Senate</button>
+                    <button type="button" className="chip" data-filter="chamber" data-value="house" aria-pressed="false">House</button>
+                    <button type="button" className="chip" data-filter="chamber" data-value="executive" aria-pressed="false">Executive</button>
+                  </div>
+                </div>
+                <div className="filter-group">
+                  <label htmlFor="state-filter">State</label>
+                  <select id="state-filter" defaultValue="">
+                    <option value="">All states</option>
+                    {states.map((state) => <option key={state} value={state}>{state}</option>)}
+                  </select>
+                </div>
+                <div className="filter-group">
+                  <label htmlFor="committee-filter">Committee</label>
+                  <select id="committee-filter" defaultValue="all">
+                    {committeeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  </select>
+                </div>
               </div>
-            </div>
-            <div className="filter-group">
-              <label>Chamber</label>
-              <div className="chips">
-                <button type="button" className="chip" data-filter="chamber" data-value="" aria-pressed="true">All</button>
-                <button type="button" className="chip" data-filter="chamber" data-value="senate" aria-pressed="false">Senate</button>
-                <button type="button" className="chip" data-filter="chamber" data-value="house" aria-pressed="false">House</button>
-                <button type="button" className="chip" data-filter="chamber" data-value="executive" aria-pressed="false">Executive</button>
-              </div>
-            </div>
-            <div className="filter-group">
-              <label htmlFor="state-filter">State</label>
-              <select id="state-filter" defaultValue="">
-                <option value="">All states</option>
-                {states.map((state) => <option key={state} value={state}>{state}</option>)}
-              </select>
-            </div>
-            <div className="filter-group">
-              <label htmlFor="committee-filter">Committee</label>
-              <select id="committee-filter" defaultValue="all">
-                {committeeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-              </select>
-            </div>
+            </details>
             <p className="result-count" id="result-count">Showing {cards.length} of {cards.length} entries</p>
           </form>
           {cards.length === 0 ? <p className="na">Member profiles are not in this checkout.</p> : (

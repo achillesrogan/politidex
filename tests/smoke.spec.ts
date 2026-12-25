@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page, type Response } from "@playwright/test";
 
 const pages = [
@@ -175,6 +176,10 @@ test("home catalog stays within a desktop viewport", async ({ page }) => {
   const columns = await page.locator("#grid").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").filter(Boolean).length);
   expect(columns).toBe(4);
   await expect(page.locator("#grid .meta").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Senate" })).toBeVisible();
+  await expect(page.locator("#state-filter")).toBeVisible();
+  await expect(page.locator("#committee-filter")).toBeVisible();
+  await expect(page.locator(".filter-toggle")).toBeHidden();
   await expectNoHorizontalOverflow(page);
 });
 
@@ -352,4 +357,167 @@ test("a published organization profile exposes filing tabs when data pages exist
   await expect(page.locator("#recipients")).toBeVisible();
   await page.setViewportSize({ width: 375, height: 812 });
   await expectNoHorizontalOverflow(page);
+});
+
+async function ensureEntryLayout(page: Page) {
+  const path = await firstProfilePath(page);
+  if (path) {
+    const response = await page.goto(path);
+    expect(response?.status()).toBeLessThan(400);
+    await expect(page.locator("#entry-screens")).toBeVisible();
+    return path;
+  }
+  await page.goto("/");
+  await page.evaluate(() => {
+    const app = document.querySelector(".field-app");
+    app?.setAttribute("data-page", "entry");
+    const host = document.querySelector(".screens-index") || document.querySelector("#main");
+    if (!host) return;
+    host.className = "";
+    host.innerHTML = `
+      <div id="main" tabindex="-1">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Browse</a></li><li><span aria-current="page">Alexandria Example-Longname</span></li></ol></nav>
+        <div class="screens-entry" id="entry-screens">
+          <section class="lcd lcd-portrait" id="overview">
+            <div class="lcd-body">
+              <div class="plate"><div class="plate-bg"></div><div class="plate-ph">AE</div></div>
+              <p class="caption">Official portrait <a class="cite" href="https://www.congress.gov">source</a> <span class="cite">retrieved 2026-11-11</span></p>
+              <div class="entry-copy-id">
+                <p class="boot-status is-ready" id="boot-status">Entry loaded</p>
+                <div class="entry-id"><span class="num">No. 032</span><span class="party-mark">Democratic</span></div>
+                <h1 class="page-title">Alexandria Example-Longname</h1>
+                <p class="species"><span data-fact="">U.S. Senator<span class="fact-source"><a class="cite" href="https://www.congress.gov">[source]</a> <span class="cite">retrieved 2026-11-11</span></span></span> · <span data-fact="">California<span class="fact-source"><a class="cite" href="https://www.congress.gov">[source]</a> <span class="cite">retrieved 2026-11-11</span></span></span></p>
+                <p class="meta"><span data-fact="">Democratic<span class="fact-source"><a class="cite" href="https://www.congress.gov">[source]</a> <span class="cite">retrieved 2026-11-11</span></span></span></p>
+                <div class="badges">
+                  <span class="badge-fact" data-fact=""><span class="badge">Committee on Agriculture, Nutrition, and Forestry</span><span class="fact-source"><a class="cite" href="https://www.congress.gov">[source]</a> <span class="cite">retrieved 2026-11-17</span></span></span>
+                  <span class="badge-fact" data-fact=""><span class="badge">Committee on Environment and Public Works</span><span class="fact-source"><a class="cite" href="https://www.congress.gov">[source]</a> <span class="cite">retrieved 2026-11-17</span></span></span>
+                  <span class="badge-fact" data-fact=""><span class="badge">Committee on the Judiciary</span><span class="fact-source"><a class="cite" href="https://www.congress.gov">[source]</a> <span class="cite">retrieved 2026-11-17</span></span></span>
+                  <span class="badge-fact" data-fact=""><span class="badge">Committee on Small Business and Entrepreneurship</span><span class="fact-source"><a class="cite" href="https://www.congress.gov">[source]</a> <span class="cite">retrieved 2026-11-17</span></span></span>
+                </div>
+                <p class="meta">Terms served: 14 terms <a class="cite" href="https://www.congress.gov">source</a> <span class="cite">retrieved 2026-11-17</span></p>
+                <p class="meta">Current-cycle receipts: $10,403,472 <span class="fact-source"><a class="cite" href="https://www.fec.gov">[source]</a> <span class="cite">retrieved 2026-11-17</span></span></p>
+                <p class="profile-summary profile-header-summary">Alexandria Example-Longname is listed as U.S. Senator for California. Party: Democratic. Terms served: 14 terms. Current-cycle receipts: $10,403,472.</p>
+              </div>
+            </div>
+          </section>
+          <div class="profile-funnel">
+            <div class="profile-tabs" data-tabs-ready="true">
+              <div class="profile-tablist" role="tablist" aria-label="Profile categories">
+                <button type="button" role="tab" id="profile-tab-record" aria-selected="true">Record</button>
+                <button type="button" role="tab" id="profile-tab-givers" aria-selected="false">Givers</button>
+                <button type="button" role="tab" id="profile-tab-sources" aria-selected="false">Sources</button>
+              </div>
+              <div class="profile-panel" role="tabpanel" id="profile-panel-record">
+                <section class="profile-section"><h2>Role-relevant Record</h2><p class="hint">Raw counts and dollar amounts.</p><div style="height: 2200px">Long record body for scroll checks.</div></section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  });
+  await expect(page.locator("#entry-screens")).toBeVisible();
+  return null;
+}
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }]) {
+  test.describe(`desktop profile ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport });
+    test(`desktop profile scrolls with the page at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await ensureEntryLayout(page);
+      const screens = page.locator("#entry-screens");
+      await expect(screens).toBeVisible();
+      const trap = await screens.evaluate((node) => {
+        const style = getComputedStyle(node);
+        const device = document.querySelector(".field-app[data-page='entry'] .device");
+        const deviceStyle = device ? getComputedStyle(device) : null;
+        return {
+          overflowY: style.overflowY,
+          clientHeight: node.clientHeight,
+          scrollHeight: node.scrollHeight,
+          deviceMaxHeight: deviceStyle?.maxHeight || "",
+          deviceHeight: device ? device.getBoundingClientRect().height : 0,
+        };
+      });
+      expect(trap.overflowY === "auto" && trap.clientHeight < 560 && trap.scrollHeight > trap.clientHeight + 200).toBe(false);
+      expect(trap.deviceMaxHeight === "none" || trap.deviceHeight > viewport.height - 8).toBe(true);
+
+      const portrait = page.locator("#overview .plate");
+      const name = page.locator("#overview h1, #overview .page-title").first();
+      await expect(portrait).toBeVisible();
+      await expect(name).toBeVisible();
+      const portraitBox = await portrait.boundingBox();
+      const nameBox = await name.boundingBox();
+      expect(portraitBox && nameBox).toBeTruthy();
+      expect(nameBox!.y).toBeGreaterThan(portraitBox!.y + portraitBox!.height - 2);
+      expect(nameBox!.y).toBeLessThan(viewport.height);
+      expect(nameBox!.y + nameBox!.height).toBeLessThanOrEqual(viewport.height + 1);
+      await expect(page.locator("#overview .species, #overview .meta").first()).toBeVisible();
+      const overviewHeight = await page.locator("#overview").evaluate((node) => node.getBoundingClientRect().height);
+      expect(overviewHeight).toBeLessThan(980);
+      await expect(page.locator("#overview a.cite, #overview .cite").first()).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+    });
+  });
+}
+
+test.describe("mobile profile starts at the portrait", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("mobile profile loads at the top with the portrait visible", async ({ page }) => {
+    await ensureEntryLayout(page);
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    const portrait = page.locator("#overview .plate");
+    await expect(portrait).toBeVisible();
+    const box = await portrait.boundingBox();
+    expect(box).toBeTruthy();
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+    expect(box!.y).toBeLessThan(844);
+    await expectNoHorizontalOverflow(page);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const clearance = await page.evaluate(() => {
+      const nav = document.querySelector("nav.primary-nav");
+      const main = document.querySelector("#main");
+      if (!nav || !main) return 0;
+      const navBox = nav.getBoundingClientRect();
+      const lastNode = [...main.querySelectorAll("p, button, a, h1, h2")].at(-1);
+      if (!lastNode) return 0;
+      return navBox.top - lastNode.getBoundingClientRect().bottom;
+    });
+    expect(clearance).toBeGreaterThanOrEqual(0);
+  });
+});
+
+test("profile tabs center horizontally without scrolling the window", async () => {
+  const source = readFileSync("components/ProfileCategoryTabs.tsx", "utf8");
+  expect(source).not.toContain('scrollIntoView({ inline: "nearest", block: "nearest" })');
+  expect(source).toContain("list.scrollLeft");
+});
+
+test.describe("mobile home catalog above the fold", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("mobile home keeps five columns and shows catalog cards above the fold", async ({ page }) => {
+    await ensureHomeCatalogGrid(page);
+    await expect(page.getByRole("heading", { name: "A field guide to U.S. federal officials" })).toBeVisible();
+    await expect(page.getByText("Politidex is a free, nonpartisan public-record field guide to current members of Congress and executive officeholders.")).toBeVisible();
+    await expect(page.locator("#name-filter")).toBeVisible();
+    await expect(page.locator(".filter-toggle")).toBeVisible();
+    await expect(page.locator("#filter-more")).not.toHaveJSProperty("open", true);
+    await expect(page.locator("#state-filter")).toBeHidden();
+    const columns = await page.locator("#grid").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").filter(Boolean).length);
+    expect(columns).toBe(5);
+    const card = page.locator("#grid .card").first();
+    await expect(card).toBeVisible();
+    const cardBox = await card.boundingBox();
+    const navBox = await page.getByRole("navigation", { name: "Primary" }).boundingBox();
+    expect(cardBox && navBox).toBeTruthy();
+    expect(cardBox!.y).toBeLessThan(navBox!.y);
+    expect(cardBox!.y + Math.min(cardBox!.height, 24)).toBeLessThan(navBox!.y);
+    await expectNoHorizontalOverflow(page);
+    await page.locator(".filter-toggle").click();
+    await expect(page.locator("#filter-more")).toHaveJSProperty("open", true);
+    await expect(page.locator("#state-filter")).toBeVisible();
+    await page.getByRole("button", { name: "Senate" }).click();
+    await expect(page.locator("#filter-count")).toHaveText("1");
+    await expectNoHorizontalOverflow(page);
+  });
 });
