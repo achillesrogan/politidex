@@ -5,6 +5,7 @@ import OrgRecipientFilters from "@/components/OrgRecipientList";
 import PageTrust from "@/components/PageTrust";
 import SourceCard from "@/components/SourceCard";
 import { fmtUSD, verified } from "@/lib/data";
+import { fmtDate } from "@/lib/dates";
 import { committeeTypeLabel, designationLabel, orgCategoryLabel } from "@/lib/labels";
 import { publicSourceHref, renderedSourceHref } from "@/lib/source-href.mjs";
 import type { SourceCardInfo, SourceLink } from "@/components/SourceCard";
@@ -67,7 +68,7 @@ export default function OrgProfile({
           {model.badges.map((badge) => <span key={badge} className="org-badge">{badge}</span>)}
         </div>
         <h1 className="org-profile-name">{org.name}</h1>
-        <div className="mt-3"><PageTrust retrieved={retrieved} /></div>
+        {fmtDate(retrieved) ? <p className="org-as-of">Data as of {fmtDate(retrieved)}</p> : null}
         <p className="org-summary" data-org-desc="">{model.summary}</p>
         <dl className="org-stats">
           {model.stats.map((stat) => (

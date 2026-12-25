@@ -124,3 +124,18 @@ test("profile category tabs have no serious axe violations", async ({ page }) =>
   const serious = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
   expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);
 });
+
+test.describe("mobile home filters", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("collapsed catalog filters have no serious axe violations", async ({ page }) => {
+    await page.goto("/");
+    await page.locator(".field-app").waitFor();
+    await expect(page.locator(".filter-toggle")).toBeVisible();
+    const collapsed = await new AxeBuilder({ page }).analyze();
+    expect(collapsed.violations.filter((item) => item.impact === "serious" || item.impact === "critical").map((item) => item.id + " " + item.help)).toEqual([]);
+    await page.locator(".filter-toggle").click();
+    await expect(page.locator("#state-filter")).toBeVisible();
+    const open = await new AxeBuilder({ page }).analyze();
+    expect(open.violations.filter((item) => item.impact === "serious" || item.impact === "critical").map((item) => item.id + " " + item.help)).toEqual([]);
+  });
+});

@@ -76,7 +76,12 @@ export default function ProfileCategoryTabs({
 
   useEffect(() => {
     const button = document.getElementById("profile-tab-" + active);
-    button?.scrollIntoView({ inline: "nearest", block: "nearest" });
+    const list = button?.closest<HTMLElement>(".profile-tablist");
+    if (!button || !list) return;
+    const left = button.offsetLeft;
+    const right = left + button.offsetWidth;
+    if (left < list.scrollLeft) list.scrollLeft = Math.max(0, left - 8);
+    else if (right > list.scrollLeft + list.clientWidth) list.scrollLeft = right - list.clientWidth + 8;
   }, [active]);
 
   const move = (index: number, focus = false) => {
