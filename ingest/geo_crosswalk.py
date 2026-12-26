@@ -12,6 +12,10 @@ relationship files were not published at the 2024 path as of this writing;
 Texas legislative boundaries for 2026 are unchanged from 2024, so the 2024
 files are the current official ZCTA crosswalk for the Texas pilot.
 
+County and place overlap uses the Census 2020 ZCTA-to-County and
+ZCTA-to-Place relationship files. Those fields are attached when --state TX
+or --local-pilot is set, without changing cd120 or sldu/sldl rows.
+
 The output is data/build/site/geo/zip-districts.json. Lookup of a ZIP happens
 in the browser; this script never receives a visitor ZIP.
 
@@ -19,8 +23,9 @@ CLI:
   python3 ingest/geo_crosswalk.py --relationship PATH [--congress 119|120]
       [--hud PATH] [--bef PATH] [--zcta-block PATH] [--out PATH]
       [--sldu PATH] [--sldl PATH] [--sld-year 2024] [--state TX]
+      [--county PATH] [--place PATH] [--local-pilot]
   python3 ingest/geo_crosswalk.py --download [--congress 119|120] [--sld]
-      [--sld-year 2024] [--state TX]
+      [--sld-year 2024] [--state TX] [--local-pilot]
 """
 from __future__ import annotations
 
@@ -67,6 +72,9 @@ SLD_RELATIONSHIP_URLS = {
     ("sldl", 2026): "https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_sldl202620_zcta520_natl.txt",
 }
 SLD_PAGE_2026 = "https://www.census.gov/programs-surveys/decennial-census/about/rdo/state-legislative-district.2026.html"
+COUNTY_RELATIONSHIP_URL = "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt"
+PLACE_RELATIONSHIP_URL = "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_place20_natl.txt"
+ZCTA_LAYOUT_URL = "https://www.census.gov/programs-surveys/geography/technical-documentation/records-layout/2020-zcta-record-layout.html"
 
 
 def digits(value, width):
@@ -202,6 +210,82 @@ def parse_sld_relationship_text(text, chamber, state=None):
             "land_zcta": land_zcta,
         })
     return rows
+
+
+def parse_county_geoid(geoid):
+    """Parse a Census county GEOID: 2-digit state FIPS + 3-digit county."""
+    code = digits(geoid, 5)
+    if len(code) != 5:
+        return None
+    state = FIPS_TO_STATE.get(code[:2])
+    if not state:
+        return None
+    return {"state": state, "fips": code, "geoid": code}
+
+
+def parse_place_geoid(geoid):
+    """Parse a Census place GEOID: 2-digit state FIPS + 5-digit place."""
+    code = digits(geoid, 7)
+    if len(code) != 7:
+        return None
+    state = FIPS_TO_STATE.get(code[:2])
+    if not state:
+        return None
+    return {"state": state, "fips": code, "geoid": code}
+
+
+def parse_geo_relationship_text(text, kind, state=None):
+    """Parse a Census ZCTA-to-County or ZCTA-to-Place relationship file."""
+    kind_key = "county" if str(kind).lower() == "county" else "place"
+    geoid_needle = "GEOID_COUNTY" if kind_key == "county" else "GEOID_PLACE"
+    name_needle = "NAMELSAD_COUNTY" if kind_key == "county" else "NAMELSAD_PLACE"
+    lines = [line for line in str(text or "").splitlines() if line.strip()]
+    if not lines:
+        return []
+    header = _header_map(lines[0])
+    zcta_i = _col(header, "GEOID_ZCTA")
+    geo_i = _col(header, geoid_needle)
+    name_i = _col(header, name_needle)
+    land_part_i = _col(header, "AREALAND_PART")
+    land_zcta_i = _col(header, "AREALAND_ZCTA")
+    if zcta_i is None or geo_i is None:
+        raise ValueError(f"relationship file is missing GEOID_ZCTA or {geoid_needle} columns")
+    wanted = str(state or "").upper() or None
+    rows = []
+    for line in lines[1:]:
+        parts = line.split("|")
+        if max(zcta_i, geo_i) >= len(parts):
+            continue
+        zcta = digits(parts[zcta_i], 5)
+        parsed = parse_county_geoid(parts[geo_i]) if kind_key == "county" else parse_place_geoid(parts[geo_i])
+        if not zcta or not parsed:
+            continue
+        if wanted and parsed["state"] != wanted:
+            continue
+        land_part = _int(parts[land_part_i]) if land_part_i is not None and land_part_i < len(parts) else 0
+        land_zcta = _int(parts[land_zcta_i]) if land_zcta_i is not None and land_zcta_i < len(parts) else 0
+        if land_part <= 0:
+            continue
+        name = parts[name_i].strip() if name_i is not None and name_i < len(parts) else ""
+        rows.append({
+            "zcta": zcta,
+            "state": parsed["state"],
+            "fips": parsed["fips"],
+            "geoid": parsed["geoid"],
+            "name": name,
+            "kind": kind_key,
+            "land_part": land_part,
+            "land_zcta": land_zcta,
+        })
+    return rows
+
+
+def parse_county_relationship_text(text, state=None):
+    return parse_geo_relationship_text(text, "county", state=state)
+
+
+def parse_place_relationship_text(text, state=None):
+    return parse_geo_relationship_text(text, "place", state=state)
 
 
 def _int(value):
@@ -411,6 +495,91 @@ def apply_hud_sld(zcta_index, hud_map):
     return out
 
 
+def index_geo_zctas(rows):
+    grouped = defaultdict(list)
+    for row in rows:
+        grouped[row["zcta"]].append(row)
+    zips = {}
+    for zcta, items in grouped.items():
+        total = sum(item["land_part"] for item in items) or 1
+        entries = []
+        seen = set()
+        for item in sorted(items, key=lambda row: (-row["land_part"], row["fips"])):
+            if item["fips"] in seen:
+                continue
+            seen.add(item["fips"])
+            entries.append({
+                "fips": item["fips"],
+                "name": item["name"],
+                "land_share": round(item["land_part"] / total, 4),
+                "land_part": item["land_part"],
+            })
+        zips[zcta] = entries
+    return zips
+
+
+def apply_hud_geo(zcta_index, hud_map):
+    """Index USPS ZIPs through the HUD ZIP-ZCTA crosswalk for county/place rows."""
+    if not hud_map:
+        return zcta_index
+    out = dict(zcta_index)
+    for zip_code, zctas in hud_map.items():
+        collected = []
+        land_total = 0
+        for zcta in zctas:
+            for row in zcta_index.get(zcta) or []:
+                collected.append(row)
+                land_total += row.get("land_part") or 0
+        if not collected:
+            continue
+        if land_total <= 0:
+            land_total = sum(max(row.get("land_share") or 0, 0) for row in collected) or 1
+            weight = lambda row: row.get("land_share") or 0
+        else:
+            weight = lambda row: row.get("land_part") or 0
+        entries = []
+        seen = set()
+        for row in sorted(collected, key=lambda item: (-weight(item), item["fips"])):
+            if row["fips"] in seen:
+                continue
+            seen.add(row["fips"])
+            entries.append({
+                "fips": row["fips"],
+                "name": row["name"],
+                "land_share": round(weight(row) / land_total, 4),
+            })
+        if entries:
+            out[zip_code] = entries
+    return out
+
+
+def compact_geo_rows(rows):
+    return [{k: row[k] for k in ("fips", "name", "land_share") if k in row} for row in rows]
+
+
+def attach_local_geo(zips, county_rows=None, place_rows=None, hud_map=None):
+    """Attach compact counties/places arrays without changing cd or sld fields."""
+    county_index = apply_hud_geo(index_geo_zctas(county_rows or []), hud_map or {})
+    place_index = apply_hud_geo(index_geo_zctas(place_rows or []), hud_map or {})
+    keys = set(zips) | set(county_index) | set(place_index)
+    for zip_code in keys:
+        entry = zips.get(zip_code) or {
+            "zcta": zip_code,
+            "split": False,
+            "districts": [],
+        }
+        counties = compact_geo_rows(county_index.get(zip_code) or [])
+        places = compact_geo_rows(place_index.get(zip_code) or [])
+        if counties:
+            entry["counties"] = counties
+            entry["county_split"] = len(counties) > 1
+        if places:
+            entry["places"] = places
+            entry["place_split"] = len(places) > 1
+        zips[zip_code] = entry
+    return zips
+
+
 def attach_sld(zips, sldu_rows=None, sldl_rows=None, hud_map=None):
     """Attach compact sldu/sldl arrays to ZIP entries without changing cd districts."""
     sldu_index = apply_hud_sld(index_sld_zctas(sldu_rows or []), hud_map or {})
@@ -473,10 +642,14 @@ def apply_hud(zcta_index, hud_map):
 
 def build_snapshot(relationship_rows, *, congress, hud_map=None, source_url=None, retrieved_at=None,
                    sldu_rows=None, sldl_rows=None, sld_year=None, sld_state=None,
-                   sldu_source_url=None, sldl_source_url=None):
+                   sldu_source_url=None, sldl_source_url=None,
+                   county_rows=None, place_rows=None,
+                   county_source_url=None, place_source_url=None):
     zips = apply_hud(index_zctas(relationship_rows), hud_map or {})
     if sldu_rows or sldl_rows:
         attach_sld(zips, sldu_rows or [], sldl_rows or [], hud_map or {})
+    if county_rows or place_rows:
+        attach_local_geo(zips, county_rows or [], place_rows or [], hud_map or {})
     snapshot = {
         "generated_at": retrieved_at or now_iso(),
         "congress": int(congress),
@@ -500,6 +673,17 @@ def build_snapshot(relationship_rows, *, congress, hud_map=None, source_url=None
         snapshot["sld_note"] = (
             "sldu is the state senate / upper chamber. sldl is the state house / lower chamber. "
             "Split ZIPs list every overlapping state legislative district with land-area share. "
+            "Street addresses are not collected."
+        )
+    if county_rows or place_rows:
+        snapshot["county_source_name"] = "U.S. Census Bureau 2020 ZCTA to County relationship file"
+        snapshot["place_source_name"] = "U.S. Census Bureau 2020 ZCTA to Place relationship file"
+        snapshot["county_source_url"] = county_source_url or COUNTY_RELATIONSHIP_URL
+        snapshot["place_source_url"] = place_source_url or PLACE_RELATIONSHIP_URL
+        snapshot["zcta_layout_url"] = ZCTA_LAYOUT_URL
+        snapshot["local_note"] = (
+            "counties and places come from the Census 2020 ZCTA relationship files. "
+            "A ZIP can overlap more than one county or place. Land-area share is listed. "
             "Street addresses are not collected."
         )
     return snapshot
@@ -540,6 +724,9 @@ def main(argv=None):
     parser.add_argument("--sldl", help="Census SLDL-to-ZCTA relationship file (txt or zip)")
     parser.add_argument("--sld-year", type=int, default=2024, choices=(2024, 2026))
     parser.add_argument("--state", help="Optional state postal code filter for SLDU/SLDL rows, e.g. TX")
+    parser.add_argument("--county", help="Census ZCTA-to-County relationship file (txt or zip)")
+    parser.add_argument("--place", help="Census ZCTA-to-Place relationship file (txt or zip)")
+    parser.add_argument("--local-pilot", action="store_true", help="Attach Census county and place ZCTA rows for the local pilot")
     parser.add_argument("--out", default=str(DEFAULT_OUT))
     args = parser.parse_args(argv)
 
@@ -610,6 +797,21 @@ def main(argv=None):
     sldu_rows = parse_sld_relationship_text(maybe_unzip_text(args.sldu), "sldu", state=state) if args.sldu else []
     sldl_rows = parse_sld_relationship_text(maybe_unzip_text(args.sldl), "sldl", state=state) if args.sldl else []
 
+    local_pilot = bool(args.local_pilot or state == "TX")
+    if local_pilot:
+        if not args.county:
+            dest = RAW / "geo" / "tab20_zcta520_county20_natl.txt"
+            if not dest.exists():
+                download(COUNTY_RELATIONSHIP_URL, dest)
+            args.county = str(dest)
+        if not args.place:
+            dest = RAW / "geo" / "tab20_zcta520_place20_natl.txt"
+            if not dest.exists():
+                download(PLACE_RELATIONSHIP_URL, dest)
+            args.place = str(dest)
+    county_rows = parse_county_relationship_text(maybe_unzip_text(args.county), state=state or ("TX" if args.local_pilot else None)) if args.county else []
+    place_rows = parse_place_relationship_text(maybe_unzip_text(args.place), state=state or ("TX" if args.local_pilot else None)) if args.place else []
+
     hud_map = parse_hud_text(maybe_unzip_text(args.hud)) if args.hud else {}
     snapshot = build_snapshot(
         rows,
@@ -622,10 +824,15 @@ def main(argv=None):
         sld_state=state,
         sldu_source_url=sldu_url,
         sldl_source_url=sldl_url if sld_year == args.sld_year else SLD_RELATIONSHIP_URLS.get(("sldl", sld_year)),
+        county_rows=county_rows,
+        place_rows=place_rows,
+        county_source_url=COUNTY_RELATIONSHIP_URL,
+        place_source_url=PLACE_RELATIONSHIP_URL,
     )
     write_json(args.out, snapshot)
     print("wrote", args.out, "zips", snapshot["zip_count"], "congress", snapshot["congress"],
-          "sldu", bool(sldu_rows), "sldl", bool(sldl_rows), "state", state or "all")
+          "sldu", bool(sldu_rows), "sldl", bool(sldl_rows), "state", state or "all",
+          "counties", bool(county_rows), "places", bool(place_rows))
     return snapshot
 
 

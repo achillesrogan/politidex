@@ -325,6 +325,86 @@ test("a Texas state legislator profile degrades when the snapshot is absent", as
   await expect(page.locator(".field-app")).toBeVisible();
 });
 
+test("Houston / Harris ZIP lookup shows local officials and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "77008": {
+            split: true,
+            districts: [
+              { state: "TX", district: 18, share: 0.51 },
+              { state: "TX", district: 7, share: 0.49 },
+            ],
+            sldu: [{ state: "TX", district: 15, label: "TX-SD-15", share: 1 }],
+            sldl: [
+              { state: "TX", district: 145, label: "TX-HD-145", share: 0.65 },
+              { state: "TX", district: 134, label: "TX-HD-134", share: 0.35 },
+            ],
+            counties: [{ fips: "48201", name: "Harris County", land_share: 1 }],
+            places: [{ fips: "4835000", name: "Houston city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48201": { lookup_url: "https://www.harriscountytx.gov/Harris-County-Commissioner-Court-Precincts", offices: [{ office: "Harris County Clerk Elections", url: "https://www.harrisvotes.com/" }] },
+          "4835000": { lookup_url: "https://www.houstontx.gov/council/whoismycm.html", offices: [{ office: "City Secretary / Elections", url: "https://www.houstontx.gov/citysec/" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        officials: [
+          { slug: "tx-harris-county-judge", name: "Lina Hidalgo", office: "Harris County Judge", jurisdiction: "harris", scope: "countywide" },
+          { slug: "tx-houston-mayor", name: "John Whitmire", office: "Mayor of Houston", jurisdiction: "houston", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("77008");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local Officials & Elections (Houston / Harris County Pilot)" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Lina Hidalgo" })).toHaveAttribute("href", "/p/tx-harris-county-judge");
+  await expect(page.getByRole("link", { name: "John Whitmire" })).toHaveAttribute("href", "/p/tx-houston-mayor");
+  await expect(page.getByRole("link", { name: "Harris County Clerk Elections" })).toHaveAttribute("href", "https://www.harrisvotes.com/");
+  await expect(page.getByRole("link", { name: "City of Houston City Secretary / Elections" })).toHaveAttribute("href", "https://www.houstontx.gov/citysec/");
+  expect(page.url()).not.toContain("77008");
+});
+
+test("a Houston local official profile degrades when the snapshot is absent", async ({ page }) => {
+  const response = await page.goto("/p/tx-houston-mayor");
+  expect(response?.status()).toBe(404);
+  await expect(page.locator(".field-app")).toBeVisible();
+});
+
 test("home intro describes Politidex from official records", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText(/Catalog · \d+ entries/)).toBeVisible();

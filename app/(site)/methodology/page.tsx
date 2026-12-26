@@ -96,6 +96,10 @@ export default function Methodology() {
 
         <p>The Browse ZIP lookup can also show Texas Senate and Texas House districts from the Census Bureau SLDU and SLDL to 2020 ZCTA relationship files. Open States data is used only as an index. A Texas legislator is published only when the official House or Senate roster, the official member page, and the Texas Legislative Reference Library listing confirm the name, district, chamber, and party. Personal contact fields are omitted. Roll-call material is limited to official journal links labeled “Official roll-call record” unless a primary journal file is parsed. Split ZIPs list every overlapping district with land-area share. Street addresses are not collected. The official address lookup is <a href="https://wrm.capitol.texas.gov/">Who Represents Me?</a>.</p>
         </ReadingFold>
+        <ReadingFold heading={<h3 id="houston-harris-local-pilot">Houston / Harris County local pilot</h3>}>
+
+        <p>The Browse ZIP lookup can also show Harris County and City of Houston overlap from the Census Bureau 2020 ZCTA-to-County and ZCTA-to-Place relationship files. A local official is published only when an official Harris County or City of Houston page lists the name and office. Personal contact fields are omitted. ZIP codes do not map 1:1 to commissioner precincts or council districts, so the lookup lists the piloted officials and links to the official Harris County precinct page and Houston Who Is My Council Member page. Street addresses are not collected. Official election links are <a href="https://www.harrisvotes.com/">Harris County Clerk Elections</a> and the <a href="https://www.houstontx.gov/citysec/">City of Houston City Secretary</a>.</p>
+        </ReadingFold>
         <ReadingFold heading={<h3 id="limits">Limits</h3>}>
 
         <ul>

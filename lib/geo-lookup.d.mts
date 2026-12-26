@@ -10,4 +10,7 @@ export function matchRoster(roster: any, district: any): { house: any[]; senate:
 export function sameDistrict(stored: unknown, wanted: unknown): boolean;
 export function matchCandidates(snapshot: any, districts: any[]): any[];
 export function officeFor(officesDoc: any, state: string): any;
+export function localPilotPlaces(entry: any): { counties: any[]; places: any[]; harris: boolean; houston: boolean; local: boolean };
+export function localOfficeFor(officesDoc: any, fips: string): any;
+export function matchLocalOfficials(index: any, scope?: string): any[];
 export function zipLeaked(url: unknown, zip: unknown): boolean;

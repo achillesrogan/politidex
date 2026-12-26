@@ -6,4 +6,7 @@ export function candidateSlugs(): string[];
 export function stateLegislatorsSnapshot(): any;
 export function stateLegislatorBySlug(slug: string): any;
 export function stateLegislatorSlugs(): string[];
+export function localOfficialsSnapshot(): any;
+export function localOfficialBySlug(slug: string): any;
+export function localOfficialSlugs(): string[];
 export function rosterSnapshot(): { members: any[] };

@@ -94,6 +94,60 @@ def official_host(url):
     return host in allowed
 
 
+LOCAL_HOSTS = {
+    "houstontx.gov",
+    "harriscountytx.gov",
+    "harrisvotes.com",
+    "census.gov",
+    "sos.state.tx.us",
+    "sos.texas.gov",
+}
+
+
+def official_local_host(url):
+    parsed = urlparse(str(url or ""))
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if parsed.scheme != "https" or not host:
+        return False
+    if host in LOCAL_HOSTS:
+        return True
+    return any(host.endswith("." + allowed) for allowed in LOCAL_HOSTS)
+
+
+LOCAL_OFFICES = {
+    "48201": {
+        "kind": "county",
+        "fips": "48201",
+        "name": "Harris County",
+        "state": "TX",
+        "lookup_url": "https://www.harriscountytx.gov/Harris-County-Commissioner-Court-Precincts",
+        "offices": [
+            {
+                "office": "Harris County Clerk Elections",
+                "url": "https://www.harrisvotes.com/",
+            },
+            {
+                "office": "Harris County",
+                "url": "https://www.harriscountytx.gov/",
+            },
+        ],
+    },
+    "4835000": {
+        "kind": "place",
+        "fips": "4835000",
+        "name": "City of Houston",
+        "state": "TX",
+        "lookup_url": "https://www.houstontx.gov/council/whoismycm.html",
+        "offices": [
+            {
+                "office": "City Secretary / Elections",
+                "url": "https://www.houstontx.gov/citysec/",
+            },
+        ],
+    },
+}
+
+
 def build_document(retrieved_at=None):
     offices = {}
     for code, name, office, url in OFFICES:
@@ -121,6 +175,13 @@ def build_document(retrieved_at=None):
         parsed = urlparse(texas[key])
         if parsed.scheme != "https":
             raise ValueError(f"Texas {key} must be https")
+    local_offices = {}
+    for fips, row in LOCAL_OFFICES.items():
+        urls = [row["lookup_url"]] + [item["url"] for item in row["offices"]]
+        for url in urls:
+            if not official_local_host(url):
+                raise ValueError(f"{fips} local URL is not an official local host: {url}")
+        local_offices[fips] = row
     return {
         "generated_at": retrieved_at or now_iso(),
         "source_name": "Federal Election Commission — State Election Offices",
@@ -129,6 +190,7 @@ def build_document(retrieved_at=None):
         "note": "Links go to the official state or territory election office listed by the FEC, plus Vote.gov. Politidex does not collect street addresses. A split ZIP lists every overlapping district; confirm a residence on the official election-office site.",
         "office_count": len(offices),
         "offices": offices,
+        "local_offices": local_offices,
     }
 
 
