@@ -39,6 +39,19 @@ def main():
     check("Texas statewide candidate listing is the SOS page", texas["statewide_candidates_url"] == "https://www.sos.texas.gov/elections/find-current-election-information")
     check("Texas voter registration uses VoteTexas", texas["voter_registration_url"].startswith("https://www.votetexas.gov/"))
     check("Texas Who Represents Me is the Capitol lookup", texas["who_represents_me_url"] == "https://wrm.capitol.texas.gov/")
+    local = doc.get("local_offices") or {}
+    harris = local.get("48201") or {}
+    houston = local.get("4835000") or {}
+    check("Harris County local offices are present", harris.get("name") == "Harris County")
+    check("Houston local offices are present", houston.get("name") == "City of Houston")
+    harris_urls = [item["url"] for item in harris.get("offices") or []]
+    houston_urls = [item["url"] for item in houston.get("offices") or []]
+    check("Harris County Clerk Elections uses harrisvotes.com", "https://www.harrisvotes.com/" in harris_urls)
+    check("Harris County government link is official", "https://www.harriscountytx.gov/" in harris_urls)
+    check("Houston City Secretary elections link is official", "https://www.houstontx.gov/citysec/" in houston_urls)
+    for url in harris_urls + houston_urls + [harris.get("lookup_url"), houston.get("lookup_url")]:
+        check("local office URL is an official local host", E.official_local_host(url), url)
+    check("non-official local hosts are rejected", not E.official_local_host("https://ballotpedia.org/") and not E.official_local_host("https://bit.ly/harris"))
     if failures:
         print("FAILED", len(failures))
         sys.exit(1)

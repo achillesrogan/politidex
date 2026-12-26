@@ -16,7 +16,8 @@ import { jsonLdScript, memberSeo } from "@/lib/seo.mjs";
 import { SITE } from "@/lib/site";
 import CandidateEntry from "@/components/CandidateEntry";
 import StateLegislatorEntry from "@/components/StateLegislatorEntry";
-import { candidateBySlug, candidateSlugs, stateLegislatorBySlug, stateLegislatorSlugs } from "@/lib/geo-files.mjs";
+import LocalOfficialEntry from "@/components/LocalOfficialEntry";
+import { candidateBySlug, candidateSlugs, localOfficialBySlug, localOfficialSlugs, stateLegislatorBySlug, stateLegislatorSlugs } from "@/lib/geo-files.mjs";
 
 export const dynamicParams = false;
 
@@ -26,7 +27,10 @@ export function generateStaticParams() {
   const stateExtra = stateLegislatorSlugs()
     .filter((slug) => !slugs.some((row) => row.slug === slug) && !extra.some((row) => row.slug === slug))
     .map((slug) => ({ slug }));
-  const all = slugs.concat(extra, stateExtra);
+  const localExtra = localOfficialSlugs()
+    .filter((slug) => !slugs.some((row) => row.slug === slug) && !extra.some((row) => row.slug === slug) && !stateExtra.some((row) => row.slug === slug))
+    .map((slug) => ({ slug }));
+  const all = slugs.concat(extra, stateExtra, localExtra);
   return all.length ? all : [{ slug: "_none" }];
 }
 
@@ -39,6 +43,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const legislator = stateLegislatorBySlug(slug);
   if (legislator) {
     return { title: legislator.name, robots: { index: false, follow: false } };
+  }
+  const localOfficial = localOfficialBySlug(slug);
+  if (localOfficial) {
+    return { title: localOfficial.name, robots: { index: false, follow: false } };
   }
   const entry = teaserFor(slug);
   if (!entry) return { title: "Profile", robots: { index: false, follow: false } };
@@ -94,6 +102,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
   const legislatorProfile = legislator ? profile(slug) : null;
   if (legislator && verified(legislator.claim)) {
     return <StateLegislatorEntry legislator={legislator} profile={legislatorProfile} />;
+  }
+  const localOfficial = localOfficialBySlug(slug);
+  const localProfile = localOfficial ? profile(slug) : null;
+  if (localOfficial && verified(localOfficial.claim)) {
+    return <LocalOfficialEntry official={localOfficial} profile={localProfile} />;
   }
   const entry = teaserFor(slug);
   const pr = profile(slug);

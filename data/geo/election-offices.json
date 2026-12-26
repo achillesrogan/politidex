@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T21:21:48+00:00",
+ "generated_at": "2026-12-26T22:18:28+00:00",
  "source_name": "Federal Election Commission — State Election Offices",
  "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/",
  "vote_gov_url": "https://vote.gov/",
@@ -570,6 +570,38 @@
    "vote_gov_url": "https://vote.gov/",
    "source_name": "Federal Election Commission — State Election Offices",
    "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/"
+  }
+ },
+ "local_offices": {
+  "48201": {
+   "kind": "county",
+   "fips": "48201",
+   "name": "Harris County",
+   "state": "TX",
+   "lookup_url": "https://www.harriscountytx.gov/Harris-County-Commissioner-Court-Precincts",
+   "offices": [
+    {
+     "office": "Harris County Clerk Elections",
+     "url": "https://www.harrisvotes.com/"
+    },
+    {
+     "office": "Harris County",
+     "url": "https://www.harriscountytx.gov/"
+    }
+   ]
+  },
+  "4835000": {
+   "kind": "place",
+   "fips": "4835000",
+   "name": "City of Houston",
+   "state": "TX",
+   "lookup_url": "https://www.houstontx.gov/council/whoismycm.html",
+   "offices": [
+    {
+     "office": "City Secretary / Elections",
+     "url": "https://www.houstontx.gov/citysec/"
+    }
+   ]
   }
  }
 }
