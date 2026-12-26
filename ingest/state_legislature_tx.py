@@ -56,6 +56,8 @@ PARTY_MAP = {
     "DEMOCRATIC": "Democratic",
     "REPUBLICAN": "Republican",
 }
+NAME_SUFFIXES = {"jr", "sr", "ii", "iii", "iv", "2nd", "3rd"}
+JS_UNICODE_ESCAPE = re.compile(r"\\u([0-9a-fA-F]{4})")
 
 
 def claim_id(*parts):
@@ -93,6 +95,12 @@ def party_name(value):
 def strip_html(value):
     text = html_lib.unescape(re.sub(r"<[^>]+>", " ", str(value or "")))
     return re.sub(r"\s+", " ", text).strip()
+
+
+def decode_official_text(value):
+    """Decode HTML entities and JavaScript \\uXXXX escapes used on official rosters."""
+    text = html_lib.unescape(str(value or ""))
+    return JS_UNICODE_ESCAPE.sub(lambda match: chr(int(match.group(1), 16)), text)
 
 
 def contains_pii(obj):
@@ -185,7 +193,7 @@ def parse_house_roster(html):
         r'\{"member_name":"(.*?)","member_bill_code":(\d+),"id":(\d+),"image":"(.*?)","link":"(.*?)","active":(\d+)\}',
         text,
     ):
-        name = html_lib.unescape(match.group(1).replace('\\"', '"'))
+        name = decode_official_text(match.group(1).replace('\\"', '"')).strip()
         district = int(match.group(3))
         active = int(match.group(6))
         url = f"https://house.texas.gov/members/{district}"
@@ -221,7 +229,7 @@ def parse_senate_roster(html):
         re.S,
     ):
         district = int(match.group(1))
-        name = strip_html(match.group(2)).replace("*", "").strip()
+        name = decode_official_text(strip_html(match.group(2))).replace("*", "").strip()
         url = f"https://senate.texas.gov/member.php?d={district}"
         if not name or "constituent services" in name.lower() or "vacant" in name.lower():
             vacant.append(district)
@@ -237,9 +245,9 @@ def parse_senate_roster(html):
     return members, sorted(set(vacant))
 
 
-def parse_lrl_search(html, chamber):
+def parse_lrl_rows(html, chamber):
     text = str(html or "")
-    rows = {}
+    rows = []
     for match in re.finditer(r'<th data-text="([^"]+)"[^>]*>.*?</tr>', text, re.S):
         block = match.group(0)
         name_match = re.search(r'memberDisplay\.cfm\?memberID=(\d+)[^>]*>.*?&nbsp;&nbsp;\s*([^<]+)</a>', block, re.S)
@@ -257,8 +265,8 @@ def parse_lrl_search(html, chamber):
         if not name_match or not district:
             continue
         member_id = name_match.group(1)
-        name = strip_html(name_match.group(2))
-        rows[district] = {
+        name = decode_official_text(strip_html(name_match.group(2)))
+        rows.append({
             "name": name,
             "district": district,
             "chamber": chamber,
@@ -266,27 +274,49 @@ def parse_lrl_search(html, chamber):
             "member_id": member_id,
             "url": f"https://lrl.texas.gov/legeLeaders/members/memberDisplay.cfm?memberID={member_id}",
             "search_url": LRL_SENATE if chamber == "upper" else LRL_HOUSE,
-        }
+        })
+    return rows
+
+
+def parse_lrl_search(html, chamber):
+    rows = {}
+    for row in parse_lrl_rows(html, chamber):
+        rows[row["district"]] = row
     return rows
 
 
 def fold_name(value):
-    text = unicodedata.normalize("NFKD", str(value or ""))
+    text = unicodedata.normalize("NFKD", decode_official_text(value))
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
     text = text.lower().replace("lll", "iii")
     return text
 
 
-def names_match(left, right):
-    def tokens(value):
-        text = fold_name(value)
-        nicknames = re.findall(r"[\"']([^\"']+)[\"']", text)
-        text = re.sub(r"[\"'].*?[\"']", " ", text)
-        text = re.sub(r"[^a-z\s]", " ", text)
-        parts = [part for part in text.split() if part not in {"jr", "sr", "ii", "iii", "iv"}]
-        return parts, [fold_name(n) for n in nicknames]
-    a, a_nicks = tokens(left)
-    b, b_nicks = tokens(right)
+def name_tokens(value):
+    text = fold_name(value)
+    nicknames = re.findall(r"[\"']([^\"']+)[\"']", text)
+    text = re.sub(r"[\"'].*?[\"']", " ", text)
+    text = re.sub(r"[^a-z\s]", " ", text)
+    parts = [part for part in text.split() if part not in NAME_SUFFIXES]
+    nicks = []
+    for nick in nicknames:
+        nicks.extend(part for part in re.sub(r"[^a-z\s]", " ", fold_name(nick)).split() if part not in NAME_SUFFIXES)
+    return parts, nicks
+
+
+def comma_swapped_name(value):
+    text = decode_official_text(value).strip()
+    if "," not in text:
+        return None
+    last, first = [part.strip() for part in text.split(",", 1)]
+    if not last or not first:
+        return None
+    return f"{first} {last}"
+
+
+def names_match_tokens(left, right):
+    a, a_nicks = name_tokens(left)
+    b, b_nicks = name_tokens(right)
     if not a or not b:
         return False
     if a[-1] != b[-1]:
@@ -295,15 +325,75 @@ def names_match(left, right):
     given_b = set(b[:-1] + b_nicks)
     if given_a & given_b:
         return True
-    if a[0] == b[0] or a[0][0] == b[0][0]:
+    initials_a = {part[0] for part in given_a if part}
+    initials_b = {part[0] for part in given_b if part}
+    if given_a and given_b and (a[0] == b[0] or a[0][0] == b[0][0]):
+        return True
+    if initials_a and initials_b and initials_a & initials_b and (
+        any(len(part) == 1 for part in given_a) or any(len(part) == 1 for part in given_b)
+    ):
         return True
     return False
 
 
+def names_match(left, right):
+    left_forms = [left]
+    right_forms = [right]
+    swapped_left = comma_swapped_name(left)
+    swapped_right = comma_swapped_name(right)
+    if swapped_left:
+        left_forms.append(swapped_left)
+    if swapped_right:
+        right_forms.append(swapped_right)
+    return any(names_match_tokens(a, b) for a in left_forms for b in right_forms)
+
+
+def lrl_name_matches(lrl_row, roster_row):
+    return names_match(lrl_row.get("name"), roster_row.get("name")) or names_match(
+        lrl_row.get("name"), roster_row.get("roster_name")
+    )
+
+
+def resolve_lrl_row(roster_row, same_chamber_rows, other_chamber_rows):
+    """Match an official LRL row by district and name, then by unique name.
+
+    District-only fallback is used only when that seat has one LRL row and the
+    names already match after folding. A stale district occupant is never kept.
+    Chamber-transition matches require a unique name hit on the other chamber.
+    """
+    same_chamber_rows = list(same_chamber_rows or [])
+    other_chamber_rows = list(other_chamber_rows or [])
+    district = int(roster_row["district"])
+    district_hits = [row for row in same_chamber_rows if int(row["district"]) == district]
+    named_district = [row for row in district_hits if lrl_name_matches(row, roster_row)]
+    if len(named_district) == 1:
+        return named_district[0]
+    if len(district_hits) == 1 and lrl_name_matches(district_hits[0], roster_row):
+        return district_hits[0]
+    same_name = [row for row in same_chamber_rows if lrl_name_matches(row, roster_row)]
+    if len(same_name) == 1:
+        return same_name[0]
+    other_name = [row for row in other_chamber_rows if lrl_name_matches(row, roster_row)]
+    if len(other_name) == 1:
+        return other_name[0]
+    return None
+
+
+def last_name_token(name):
+    parts, _nicks = name_tokens(name)
+    if parts:
+        return parts[-1]
+    swapped = comma_swapped_name(name)
+    if swapped:
+        parts, _nicks = name_tokens(swapped)
+        if parts:
+            return parts[-1]
+    return ""
+
+
 def page_confirms(html, name, district, chamber):
     text = fold_name(strip_html(html))
-    last = re.sub(r"[^a-z\s]", " ", fold_name(name)).split()
-    last = last[-1] if last else ""
+    last = last_name_token(name)
     if last and last not in text:
         return False
     blob = fold_name(html)
@@ -351,15 +441,22 @@ def build_legislator(index_row, roster_row, lrl_row, member_html, retrieved_at):
     district = roster_row["district"]
     name = roster_row["name"]
     # Open States is an index only. A nickname mismatch does not block an official roster match.
-    if lrl_row and not names_match(lrl_row["name"], name) and not names_match(lrl_row["name"], roster_row.get("roster_name")):
+    if lrl_row and not lrl_name_matches(lrl_row, roster_row):
         lrl_row = None
     if member_html and not page_confirms(member_html, name, district, chamber):
         return None
+    lrl_same_seat = bool(
+        lrl_row
+        and lrl_row.get("chamber") == chamber
+        and int(lrl_row.get("district") or 0) == int(district)
+    )
+    senate_party = None
     party = (lrl_row or {}).get("party")
     if chamber == "upper" and member_html:
         found = re.search(r"Party:\s*(Democrat|Republican|Democratic|Independent)", strip_html(member_html), re.I)
         if found:
-            party = party_name(found.group(1))
+            senate_party = party_name(found.group(1))
+            party = senate_party
     if index_row and not (
         names_match(index_row["name"], name) or names_match(index_row["name"], roster_row.get("roster_name"))
     ):
@@ -384,11 +481,37 @@ def build_legislator(index_row, roster_row, lrl_row, member_html, retrieved_at):
     claims[cid] = claim
     facts.append({"label": "Office", "value": f"{office}, District {district}", "claim": cid})
     party_claim = None
-    if party and lrl_row:
+    if party and lrl_row and lrl_same_seat:
         pid, pclaim = make_claim(
             f"{name} is listed as {party} for District {district} by the Texas Legislative Reference Library.",
             party,
             f"{lrl_row['name']}; district {district}; party {party}",
+            "Texas Legislative Reference Library",
+            lrl_row["url"],
+            {"kind": "tx-legislator-party", "chamber": chamber, "district": district, "expected": party},
+            retrieved_at,
+        )
+        claims[pid] = pclaim
+        facts.append({"label": "Party", "value": party, "claim": pid})
+        party_claim = pid
+    elif party and senate_party:
+        pid, pclaim = make_claim(
+            f"{name} is listed as {party} for District {district} on the official Texas Senate member page.",
+            party,
+            f"{excerpt}; Party: {party}",
+            "Texas Senate",
+            source_url,
+            {"kind": "tx-legislator-party", "chamber": chamber, "district": district, "expected": party},
+            retrieved_at,
+        )
+        claims[pid] = pclaim
+        facts.append({"label": "Party", "value": party, "claim": pid})
+        party_claim = pid
+    elif party and lrl_row:
+        pid, pclaim = make_claim(
+            f"{name} is listed as {party} by the Texas Legislative Reference Library.",
+            party,
+            f"{lrl_row['name']}; party {party}",
             "Texas Legislative Reference Library",
             lrl_row["url"],
             {"kind": "tx-legislator-party", "chamber": chamber, "district": district, "expected": party},
@@ -509,23 +632,23 @@ def build(index_rows, house_html, senate_html, lrl_house_html, lrl_senate_html, 
     retrieved_at = retrieved_at or now_iso()
     house, house_vacant = parse_house_roster(house_html)
     senate, senate_vacant = parse_senate_roster(senate_html)
-    lrl_house = parse_lrl_search(lrl_house_html, "lower")
-    lrl_senate = parse_lrl_search(lrl_senate_html, "upper")
+    lrl_house_rows = parse_lrl_rows(lrl_house_html, "lower")
+    lrl_senate_rows = parse_lrl_rows(lrl_senate_html, "upper")
     index_by_seat = {(row["chamber"], row["district"]): row for row in index_rows}
     legislators = []
     profiles = []
     claims = {}
     skipped = []
-    for chamber, roster, vacant, lrl in (
-        ("upper", senate, senate_vacant, lrl_senate),
-        ("lower", house, house_vacant, lrl_house),
+    for chamber, roster, vacant, same_rows, other_rows in (
+        ("upper", senate, senate_vacant, lrl_senate_rows, lrl_house_rows),
+        ("lower", house, house_vacant, lrl_house_rows, lrl_senate_rows),
     ):
         for district, roster_row in sorted(roster.items()):
             index_row = index_by_seat.get((chamber, district))
             built = build_legislator(
                 index_row,
                 roster_row,
-                lrl.get(district),
+                resolve_lrl_row(roster_row, same_rows, other_rows),
                 (member_pages or {}).get((chamber, district)),
                 retrieved_at,
             )
