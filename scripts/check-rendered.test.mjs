@@ -204,6 +204,122 @@ test("profile pages fail when grade, score, rank, or verdict wording appears", (
   assert.deepEqual(ok.errors, []);
 });
 
+test("money-reading disclaimer may say the length is not a score and not a rank", () => {
+  const ok = reviewProfileBanned([{
+    slug: "ada",
+    kind: "profile",
+    file: "p/ada.html",
+    html: "<p>A bar’s length is that stored number divided by the largest stored number in the same group. The length is not a score and not a rank.</p><p>This is not a score, a rank, or a grade.</p>",
+  }]);
+  assert.deepEqual(ok.errors, []);
+});
+
+test("official military rank biography lines do not fail the profile banned-word scan", () => {
+  const ok = reviewProfileBanned([{
+    slug: "ada",
+    kind: "profile",
+    file: "p/ada.html",
+    html: '<ul><li data-career-fact="" data-source="https://www.govinfo.gov/content/pkg/CDIR-2026-02-20/text/CDIR-2026-02-20.txt" data-retrieved="2026-12-21T02:19:26+00:00">officer, U.S. Army Reserves 1976-80 (retiring with the rank of Captain) <a class="cite" href="https://www.govinfo.gov/content/pkg/CDIR-2026-02-20/text/CDIR-2026-02-20.txt">Official Congressional Directory</a> <span class="cite">retrieved 2026-12-21</span></li></ul><p>The length is not a score and not a rank.</p>',
+  }]);
+  assert.deepEqual(ok.errors, []);
+  const attained = reviewProfileBanned([{
+    slug: "ada",
+    kind: "profile",
+    file: "p/ada.html",
+    html: "<p>U.S. Air Force Reserves (having attained the rank of Colonel)</p>",
+  }]);
+  assert.deepEqual(attained.errors, []);
+});
+
+test("official Congress.gov bill titles SCORE and grade crossing do not fail the profile banned-word scan", () => {
+  const score = reviewProfileBanned([{
+    slug: "ada",
+    kind: "profile",
+    file: "p/ada.html",
+    html: '<ul><li><span data-career-fact="" data-source="https://www.congress.gov/bill/119th-congress/house-bill/10785" data-retrieved="2026-12-21T02:19:26+00:00">HR 10785: SCORE for Small Business Act of 2026 <a class="cite" href="https://www.congress.gov/bill/119th-congress/house-bill/10785">GovInfo BILLSTATUS / Congress.gov</a> <span class="cite">retrieved 2026-12-21</span></span></li></ul>',
+  }]);
+  assert.deepEqual(score.errors, []);
+  const citedExcerpt = reviewProfileBanned([{
+    slug: "ada",
+    kind: "profile",
+    file: "p/ada.html",
+    html: '<span data-fact="" data-claim="c_lda"><a class="cite" href="https://lda.gov/filings/public/filing/x/print/" title="Senate Office of Public Records (LDA.gov) — retrieved 2026-11-17 — “ents Act (SCORE ACT), Entirety H.R.4693”">[source]</a></span><blockquote>ents Act (SCORE ACT), Entirety H.R.4693/S.2469</blockquote>',
+  }]);
+  assert.deepEqual(citedExcerpt.errors, []);
+  const grade = reviewProfileBanned([{
+    slug: "ada",
+    kind: "profile",
+    file: "p/ada.html",
+    html: '<span data-career-fact="" data-source="https://www.congress.gov/bill/119th-congress/house-resolution/1605" data-retrieved="2026-12-21T02:19:26+00:00">HRES 1605: Expressing support for reducing highway-rail grade crossing-related incidents, fatalities, and injuries. <a class="cite" href="https://www.congress.gov/bill/119th-congress/house-resolution/1605">Congress.gov</a></span>',
+  }]);
+  assert.deepEqual(grade.errors, []);
+});
+
+test("official record popovers may repeat cited bill titles and filing names", () => {
+  const grade = reviewProfileBanned([{
+    slug: "ada",
+    kind: "profile",
+    file: "p/ada.html",
+    html: '<dialog class="record-popover newspaper-card"><h3>Example Client</h3><ul><li>119th Congress title: A resolution on pre-K through 12th grade education</li></ul><blockquote>pre-K through 12th grade and higher education systems</blockquote></dialog>',
+  }]);
+  assert.deepEqual(grade.errors, []);
+  const scoreName = reviewProfileBanned([{
+    slug: "ada",
+    kind: "profile",
+    file: "p/ada.html",
+    html: '<dialog class="record-popover newspaper-card"><h3>ELIZABETH SCORE</h3><p>A lobbying disclosure filing lists a covered position for ELIZABETH SCORE.</p></dialog>',
+  }]);
+  assert.deepEqual(scoreName.errors, []);
+});
+
+test("Congress.gov Sponsor metadata inside the backers strip does not fail the patch-grid wording check", () => {
+  const html = [
+    '<section class="lcd profile-section patch-strip" id="backers">',
+    "<h2>Top Reported Backers &amp; Lobbying Ties</h2>",
+    '<ul class="patch-grid"><li class="patch-tile">',
+    '<p class="patch-name">Example Client</p>',
+    '<span class="patch-tag">Lobbying</span>',
+    '<span data-fact="" data-claim="c_lda" class="patch-amt">1 matched filing',
+    '<span class="fact-source"><a class="cite" href="https://lda.gov/filings/public/filing/x/print/" title="Senate Office of Public Records (LDA.gov) — retrieved 2026-11-17 — “Healthy Start Reauthorization Act of 2025. Sponsor: Rep. Example Member [D-XX]”">[source]</a></span>',
+    "</span>",
+    "<blockquote>Healthy Start Reauthorization Act of 2025. Sponsor: Rep. Example Member [D-XX]</blockquote>",
+    "</li></ul></section>",
+  ].join("");
+  assert.deepEqual(reviewPatchAndConnections([{ slug: "ada", kind: "profile", file: "p/ada.html", html }]).errors, []);
+});
+
+test("editorial banned words in Politidex UI copy still fail check:rendered", () => {
+  const profileCases = [
+    ["score", "<p>This member has a score of 12.</p>"],
+    ["rank", "<p>This member has a rank of 3 among peers.</p>"],
+    ["grade", "<p>This member received a grade of A.</p>"],
+    ["verdict", "<p>The published verdict is final.</p>"],
+  ];
+  for (const [word, html] of profileCases) {
+    const result = reviewProfileBanned([{ slug: "ada", kind: "profile", file: "p/ada.html", html }]);
+    assert.ok(result.errors.some((error) => error.includes("banned wording") && error.includes(word)), word);
+  }
+
+  const patchCases = [
+    ["sponsors", "This PAC sponsors the campaign."],
+    ["owns", "This PAC owns the outcome."],
+    ["leaderboard", "See the backer leaderboard."],
+    ["battle", "This is a battle of filings."],
+  ];
+  for (const [word, copy] of patchCases) {
+    const html = `<section class="patch-strip"><h2>Top Reported Backers & Lobbying Ties</h2><p>${copy}</p></section>`;
+    const result = reviewPatchAndConnections([{ slug: "ada", kind: "profile", file: "p/ada.html", html }]);
+    assert.ok(result.errors.some((error) => error.includes("patch grid uses editorial wording")), word);
+  }
+
+  const xp = reviewComparePage("<p>This comparison awards 40 XP.</p>", "compare.html");
+  assert.ok(xp.errors.some((error) => error.includes("score or rank")));
+  const compareLeaderboard = reviewComparePage("<p>Open the leaderboard.</p>", "compare.html");
+  assert.ok(compareLeaderboard.errors.some((error) => error.includes("score or rank")));
+  const compareBattle = reviewComparePage("<p>This is a battle of records.</p>", "compare.html");
+  assert.ok(compareBattle.errors.some((error) => error.includes("score or rank")));
+});
+
 test("role-record checks require descriptions on clickable org cards when those cards render", () => {
   const people = new Map([["ada", { slug: "ada", kind: "congress", chamber: "house", role: "Representative" }]]);
   const missing = reviewRoleRecords([{ slug: "ada", kind: "profile", file: "p/ada.html", html: '<a href="/org/fec-c00000001">PAC</a>' }], people);

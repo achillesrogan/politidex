@@ -83,6 +83,21 @@ function visibleText(html) {
   return String(html || "").replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ");
 }
 
+function decodeEntities(text) {
+  return String(text || "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#x27;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">");
+}
+
+/** Visible copy only: scripts, styles, and tags/attributes are removed so cited title excerpts are not treated as UI wording. */
+export function renderedCopy(html) {
+  return decodeEntities(visibleText(html).replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+}
+
 function classTokens(attrs) {
   const match = String(attrs || "").match(/\bclass\s*=\s*"([^"]*)"/i) || String(attrs || "").match(/\bclass\s*=\s*'([^']*)'/i);
   return match ? match[1].split(/\s+/).filter(Boolean) : [];
@@ -128,6 +143,91 @@ export function extractElementsByClass(html, className) {
     openRe.lastIndex = end;
   }
   return found;
+}
+
+/** Bounded HTML for elements whose attribute list contains `attrName`. Nested same-tag markup stays inside the match. */
+export function extractElementsByAttr(html, attrName) {
+  const source = String(html || "");
+  const found = [];
+  const openRe = /<([a-zA-Z][\w:-]*)(\s[^>]*)?>/g;
+  const attrRe = new RegExp(`(?:^|\\s)${attrName}(?:\\s*=|\\s|$)`, "i");
+  let match;
+  while ((match = openRe.exec(source))) {
+    const tag = match[1];
+    const attrs = match[2] || "";
+    if (!attrRe.test(attrs)) continue;
+    if (/\/>$/.test(match[0]) || VOID_TAGS.test(tag)) {
+      found.push(match[0]);
+      continue;
+    }
+    const start = match.index;
+    const closeRe = new RegExp(`</?${tag}\\b[^>]*>`, "gi");
+    closeRe.lastIndex = openRe.lastIndex;
+    let depth = 1;
+    let end = source.length;
+    let inner;
+    while ((inner = closeRe.exec(source))) {
+      if (inner[0][1] === "/") depth -= 1;
+      else if (!/\/>$/.test(inner[0])) depth += 1;
+      if (depth === 0) {
+        end = inner.index + inner[0].length;
+        break;
+      }
+    }
+    found.push(source.slice(start, end));
+    openRe.lastIndex = end;
+  }
+  return found;
+}
+
+function extractElementsByTag(html, tagName) {
+  const source = String(html || "");
+  const found = [];
+  const tag = String(tagName || "").toLowerCase();
+  if (!tag) return found;
+  const openRe = new RegExp(`<${tag}\\b[^>]*>`, "gi");
+  let match;
+  while ((match = openRe.exec(source))) {
+    if (/\/>$/.test(match[0]) || VOID_TAGS.test(tag)) {
+      found.push(match[0]);
+      continue;
+    }
+    const start = match.index;
+    const closeRe = new RegExp(`</?${tag}\\b[^>]*>`, "gi");
+    closeRe.lastIndex = openRe.lastIndex;
+    let depth = 1;
+    let end = source.length;
+    let inner;
+    while ((inner = closeRe.exec(source))) {
+      if (inner[0][1] === "/") depth -= 1;
+      else if (!/\/>$/.test(inner[0])) depth += 1;
+      if (depth === 0) {
+        end = inner.index + inner[0].length;
+        break;
+      }
+    }
+    found.push(source.slice(start, end));
+    openRe.lastIndex = end;
+  }
+  return found;
+}
+
+function stripChunks(html, chunks) {
+  let out = String(html || "");
+  for (const chunk of chunks) {
+    if (chunk) out = out.split(chunk).join(" ");
+  }
+  return out;
+}
+
+/** Drop quoted or cited primary-source blocks so official bill titles, bios, and excerpts are not scanned as Politidex UI copy. */
+export function stripCitedPrimarySource(html) {
+  let out = String(html || "");
+  out = stripChunks(out, extractElementsByAttr(out, "data-career-fact"));
+  out = stripChunks(out, extractElementsByAttr(out, "data-fact"));
+  out = stripChunks(out, extractElementsByClass(out, "record-popover"));
+  out = stripChunks(out, extractElementsByTag(out, "blockquote"));
+  return out;
 }
 
 function extractElementById(html, id) {
@@ -273,7 +373,7 @@ export function reviewPatchAndConnections(pages) {
       if (!patchText.includes("Top Reported Backers & Lobbying Ties") && !patchHtml.includes("Top Reported Backers &amp; Lobbying Ties") && !html.includes("Top Reported Backers &amp; Lobbying Ties")) {
         errors.push(`${where}: patch grid is missing the neutral heading`);
       }
-      if (PATCH_BANNED.test(patchText)) errors.push(`${where}: patch grid uses editorial wording`);
+      if (PATCH_BANNED.test(patchEditorialCopy(patchHtml))) errors.push(`${where}: patch grid uses editorial wording`);
       if (/<img\b/i.test(patchHtml)) {
         errors.push(`${where}: patch grid includes an image`);
       }
@@ -391,19 +491,47 @@ export function reviewProfileIa(pages) {
 }
 
 const PROFILE_BANNED = /\b(grade|score|rank|verdict)\b/i;
-const PROFILE_BANNED_OK = /not a score|no score|not a rank|score or rank|score, rank, grade, or verdict/i;
+const DISCLAIMER_PHRASES = [
+  /not a score, rank, grade, or verdict/gi,
+  /not a score, a rank, or a grade/gi,
+  /not a score and not a rank/gi,
+  /not a score or rank/gi,
+  /no score, no rank/gi,
+  /not a score/gi,
+  /not a rank/gi,
+  /no score/gi,
+  /no rank/gi,
+];
+const MILITARY_RANK_TITLE = "(?:General of the Army|General of the Air Force|Fleet Admiral|Lieutenant General|Major General|Brigadier General|Lieutenant Colonel|Lieutenant Commander|First Lieutenant|Second Lieutenant|Chief Warrant Officer|Warrant Officer|Sergeant Major|Master Sergeant|Staff Sergeant|Petty Officer|Vice Admiral|Rear Admiral|Lieutenant|Commander|Colonel|Captain|Major|General|Admiral|Sergeant|Corporal|Private|Ambassador|Ensign|Airman|Seaman)";
+const MILITARY_RANK_PHRASE = new RegExp(`\\b(?:(?:retired|retiring)\\s+)?(?:with(?: the)? )?rank of\\s+${MILITARY_RANK_TITLE}(?:\\s+E-\\d+)?\\b`, "gi");
+const BILL_SPONSOR_METADATA = /\bSponsors?:\s*/gi;
+
+function stripDisclaimerPhrases(text) {
+  let out = String(text || "");
+  for (const phrase of DISCLAIMER_PHRASES) out = out.replace(phrase, " ");
+  return out;
+}
+
+function stripOfficialRecordPhrases(text) {
+  return String(text || "")
+    .replace(MILITARY_RANK_PHRASE, " ")
+    .replace(BILL_SPONSOR_METADATA, " ");
+}
+
+/** Editorial wording left after cited primary-source text and official bill Sponsor labels are removed. */
+export function patchEditorialCopy(patchHtml) {
+  return stripOfficialRecordPhrases(renderedCopy(stripCitedPrimarySource(patchHtml)));
+}
+
+export function profileEditorialCopy(html) {
+  return stripOfficialRecordPhrases(stripDisclaimerPhrases(renderedCopy(stripCitedPrimarySource(html))));
+}
 
 export function reviewProfileBanned(pages) {
   const errors = [];
   for (const page of pages) {
     if (page.kind !== "profile") continue;
-    const text = visibleText(page.html);
-    const stripped = text
-      .replace(/not a score, rank, grade, or verdict/gi, " ")
-      .replace(/not a score or rank/gi, " ")
-      .replace(/no score, no rank/gi, " ")
-      .replace(/not a score/gi, " ");
-    const match = stripped.match(PROFILE_BANNED);
+    const match = profileEditorialCopy(page.html).match(PROFILE_BANNED);
     if (match) errors.push(`${page.file || page.slug}: profile uses banned wording "${match[0]}"`);
   }
   return { errors };
