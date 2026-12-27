@@ -877,6 +877,8 @@ test.describe("mobile home catalog above the fold", () => {
     await expect(page.locator(".filter-toggle")).toBeVisible();
     await expect(page.locator("#filter-more")).not.toHaveJSProperty("open", true);
     await expect(page.locator("#state-filter")).toBeHidden();
+    await expect(page.locator("#zip-filter")).toBeVisible();
+    await expect(page.locator("#zip-lookup-go")).toBeVisible();
     const columns = await page.locator("#grid").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").filter(Boolean).length);
     expect(columns).toBe(5);
     const card = page.locator("#grid .card").first();
@@ -894,5 +896,164 @@ test.describe("mobile home catalog above the fold", () => {
     await page.getByRole("button", { name: "Senate" }).click();
     await expect(page.locator("#filter-count")).toHaveText("1");
     await expectNoHorizontalOverflow(page);
+  });
+});
+
+async function mockHoustonZipLookup(page: Page, gate?: Promise<void>) {
+  const wait = async () => { if (gate) await gate; };
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await wait();
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "77008": {
+            split: true,
+            districts: [
+              { state: "TX", district: 18, share: 0.51 },
+              { state: "TX", district: 7, share: 0.49 },
+            ],
+            sldu: [{ state: "TX", district: 15, label: "TX-SD-15", share: 1 }],
+            sldl: [
+              { state: "TX", district: 145, label: "TX-HD-145", share: 0.65 },
+              { state: "TX", district: 134, label: "TX-HD-134", share: 0.35 },
+            ],
+            counties: [{ fips: "48201", name: "Harris County", land_share: 1 }],
+            places: [{ fips: "4835000", name: "Houston city", land_share: 1 }],
+          },
+          "85033": {
+            split: true,
+            districts: [
+              { state: "AZ", district: 9, share: 0.6 },
+              { state: "AZ", district: 8, share: 0.4 },
+            ],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await wait();
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48201": { lookup_url: "https://www.harriscountytx.gov/Harris-County-Commissioner-Court-Precincts", offices: [{ office: "Harris County Clerk Elections", url: "https://www.harrisvotes.com/" }] },
+          "4835000": { lookup_url: "https://www.houstontx.gov/council/whoismycm.html", offices: [{ office: "City Secretary / Elections", url: "https://www.houstontx.gov/citysec/" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await wait();
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await wait();
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await wait();
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        legislators: [
+          { slug: "tx-sen-15", name: "Molly Cook", chamber: "senate", district: 15, party: "Democratic" },
+          { slug: "tx-rep-134", name: "Ann Johnson", chamber: "house", district: 134, party: "Democratic" },
+          { slug: "tx-rep-145", name: "Christina Morales", chamber: "house", district: 145, party: "Democratic" },
+        ],
+        vacant: { sldu: [14], sldl: [1, 93, 96, 98] },
+      }),
+    });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await wait();
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        officials: [
+          { slug: "tx-harris-county-judge", name: "Lina Hidalgo", office: "Harris County Judge", jurisdiction: "harris", scope: "countywide" },
+          { slug: "tx-houston-mayor", name: "John Whitmire", office: "Mayor of Houston", jurisdiction: "houston", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+}
+
+test("ZIP lookup queued before district files load finishes after the files arrive", async ({ page }) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  await mockHoustonZipLookup(page, gate);
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("77008");
+  await page.locator("#zip-filter").press("Enter");
+  await expect(page.locator("#zip-lookup-status")).toContainText("Loading district files");
+  await expect(page.locator("#zip-lookup-results")).toHaveCount(0);
+  expect(page.url()).not.toContain("77008");
+  release();
+  await expect(page.locator("#zip-lookup-results")).toBeVisible();
+  await expect(page.locator("#zip-state-legislature")).toBeVisible();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByText("TX-SD-15")).toBeVisible();
+  await expect(page.locator("#zip-lookup-status")).not.toContainText("Loading district files");
+  expect(page.url()).not.toContain("77008");
+});
+
+test("typing a new ZIP while district files load is not overwritten by localStorage", async ({ page }) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  await page.addInitScript(() => { localStorage.setItem("politidex.zip", "85033"); });
+  await mockHoustonZipLookup(page, gate);
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("77008");
+  await expect(page.locator("#zip-lookup-loading")).toBeVisible();
+  release();
+  await expect(page.locator("#zip-lookup-loading")).toHaveCount(0);
+  await expect(page.locator("#zip-filter")).toHaveValue("77008");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-lookup-results")).toBeVisible();
+  await expect(page.getByText("TX-18")).toBeVisible();
+  expect(page.url()).not.toContain("77008");
+  expect(page.url()).not.toContain("85033");
+});
+
+test.describe("mobile ZIP lookup", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("ZIP lookup is visible, keeps a 44px target, survives Go/Enter, and reveals results", async ({ page }) => {
+    await mockHoustonZipLookup(page);
+    await page.goto("/");
+    await expect(page.locator("#filter-more")).not.toHaveJSProperty("open", true);
+    const zip = page.locator("#zip-filter");
+    const go = page.locator("#zip-lookup-go");
+    await expect(zip).toBeVisible();
+    await expect(go).toBeVisible();
+    const zipBox = await zip.boundingBox();
+    const goBox = await go.boundingBox();
+    expect(zipBox && goBox).toBeTruthy();
+    expect(zipBox!.height).toBeGreaterThanOrEqual(44);
+    expect(goBox!.height).toBeGreaterThanOrEqual(44);
+    expect(zipBox!.y).toBeLessThan(844);
+    await zip.fill("77008");
+    await zip.press("Enter");
+    await expect(page.locator("#zip-lookup-results")).toBeVisible();
+    expect(page.url()).not.toContain("77008");
+    expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+    expect(new URL(page.url()).searchParams.get("q")).toBeNull();
+    const results = page.locator("#zip-lookup");
+    await expect(results).toBeVisible();
+    const resultsBox = await results.boundingBox();
+    expect(resultsBox).toBeTruthy();
+    expect(resultsBox!.y).toBeLessThan(844);
+    await expect(page.locator("#zip-state-legislature")).toBeVisible();
+    await expect(page.locator("#zip-local-officials")).toBeVisible();
   });
 });

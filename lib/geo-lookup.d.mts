@@ -20,3 +20,5 @@ export function matchLocalJurisdictions(entry: any, localDoc: any, officesDoc: a
 export function localSectionHeading(localDoc: any): string;
 export function decorateLocalOfficial(official: any, localDoc: any, officesDoc: any): any;
 export function zipLeaked(url: unknown, zip: unknown): boolean;
+export function zipToKeepAfterLoad(input?: { currentZip?: unknown; userEdited?: unknown; savedZip?: unknown }): string;
+export function shouldFinishPendingLookup(input?: { pending?: unknown; ready?: unknown }): boolean;

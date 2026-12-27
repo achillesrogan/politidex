@@ -134,6 +134,7 @@ test.describe("mobile home filters", () => {
     await page.goto("/");
     await page.locator(".field-app").waitFor();
     await expect(page.locator(".filter-toggle")).toBeVisible();
+    await expect(page.locator("#zip-filter")).toBeVisible();
     const collapsed = await new AxeBuilder({ page }).analyze();
     expect(collapsed.violations.filter((item) => item.impact === "serious" || item.impact === "critical").map((item) => item.id + " " + item.help)).toEqual([]);
     await page.locator(".filter-toggle").click();

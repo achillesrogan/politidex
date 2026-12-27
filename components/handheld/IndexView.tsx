@@ -32,11 +32,14 @@ export default function IndexView({ cards, query = "" }: { cards: IndexCard[]; q
           <p className="kicker">Catalog · {cards.length} entries</p>
           <h1 className="page-title">A field guide to U.S. federal officials</h1>
           <p className="lede">Politidex is a free, nonpartisan public-record field guide to current members of Congress and executive officeholders. It brings together officeholders, committees, votes, bills, campaign finance, and lobbying filings from official government records, including Congress.gov, the FEC, Senate LDA, and GovInfo. Every published fact links to its primary source. Open a card to read an entry. Filters narrow the list.</p>
-          <form className="filters" id="filters" action="/" method="get" role="search">
-            <div className="filter-group filter-name">
-              <label htmlFor="name-filter">Name</label>
-              <input id="name-filter" name="q" type="search" defaultValue={query} placeholder="Name" />
-            </div>
+          <div className="filters" id="filters">
+            <form className="filter-name-form" action="/" method="get" role="search">
+              <div className="filter-group filter-name">
+                <label htmlFor="name-filter">Name</label>
+                <input id="name-filter" name="q" type="search" defaultValue={query} placeholder="Name" />
+              </div>
+            </form>
+            <ZipLookup fieldsOnly />
             <details className="filter-more" id="filter-more">
               <summary className="filter-toggle">
                 Filters
@@ -68,7 +71,6 @@ export default function IndexView({ cards, query = "" }: { cards: IndexCard[]; q
                     {states.map((state) => <option key={state} value={state}>{state}</option>)}
                   </select>
                 </div>
-                <ZipLookup fieldsOnly />
                 <div className="filter-group">
                   <label htmlFor="committee-filter">Committee</label>
                   <select id="committee-filter" defaultValue="all">
@@ -78,7 +80,7 @@ export default function IndexView({ cards, query = "" }: { cards: IndexCard[]; q
               </div>
             </details>
             <p className="result-count" id="result-count">Showing {cards.length} of {cards.length} entries</p>
-          </form>
+          </div>
           <ZipLookup resultsOnly />
           {cards.length === 0 ? <p className="na">Member profiles are not in this checkout.</p> : (
             <div className="grid" id="grid">
