@@ -474,6 +474,7 @@
   margin-bottom: 1rem;
 }
 .field-app .filter-group { display: flex; flex-direction: column; gap: .4rem; min-width: 7rem; }
+.field-app .filter-name-form { display: flex; align-items: end; }
 .field-app .filter-group label, .field-app .result-count {
   font-family: var(--font-micro);
   font-size: .64rem;
@@ -524,7 +525,7 @@
 }
 .field-app .filter-count[hidden] { display: none; }
 .field-app .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
-.field-app .chip, .field-app select, .field-app .filters input[type="search"] {
+.field-app .chip, .field-app select, .field-app .filters input[type="search"], .field-app .zip-lookup-controls input {
   font-family: var(--font-sans);
   font-size: .8rem;
   background: #0e2326;
@@ -565,17 +566,41 @@
   text-transform: uppercase;
   color: var(--amber);
 }
-.field-app .zip-lookup-controls { max-width: 16rem; }
-.field-app .zip-lookup input {
+.field-app .zip-lookup-controls {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  width: auto;
+  max-width: 22rem;
+  margin: 0;
+}
+.field-app .zip-lookup-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  align-items: center;
+}
+.field-app .zip-lookup input,
+.field-app .zip-lookup-controls input {
   font-family: var(--font-sans);
-  font-size: .8rem;
+  font-size: 1rem;
   background: #0e2326;
   border: 1px solid #2c555c;
   color: var(--phosphor);
-  padding: .28rem .6rem;
+  padding: .45rem .7rem;
   border-radius: 4px;
   min-height: 44px;
+  min-width: 8rem;
+  flex: 1 1 8rem;
+  cursor: text;
 }
+.field-app .zip-lookup-controls .chip,
+.field-app #zip-lookup-go {
+  min-height: 44px;
+  min-width: 44px;
+  padding: .45rem .8rem;
+}
+.field-app .zip-lookup-controls .hint { margin: 0; font-size: .78rem; }
 .field-app .zip-district-list, .field-app #zip-candidate-results ul {
   margin: .4rem 0 0;
   padding-left: 1.1rem;
@@ -1071,6 +1096,8 @@
     gap: .55rem .75rem;
   }
   .field-app .filter-name { width: 100%; min-width: 0; }
+  .field-app .filter-name-form { display: block; width: 100%; }
+  .field-app .zip-lookup-controls { width: 100%; max-width: none; }
   .field-app .filter-more {
     display: block;
     width: 100%;
