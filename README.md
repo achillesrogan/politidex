@@ -121,6 +121,9 @@ python3 ingest/candidates_fec.py --download                # 2027/2028 FEC filin
 python3 ingest/vote_patterns.py                            # neutral roll-call pattern counts
 python3 ingest/state_legislature_tx.py --download          # Texas legislators; Open States is an index only
 python3 ingest/local_houston_harris.py --download          # Houston / Harris County local officials from official pages
+python3 ingest/local_austin_travis.py --download           # Austin / Travis County local officials from official pages
+python3 ingest/local_fortworth_tarrant.py --download       # Fort Worth / Tarrant County local officials from official pages
+python3 ingest/local_texas.py --download                   # merge Houston, Austin, and Fort Worth local snapshots
 cd ..
 npm run build               # prebuild runs match tests; build fails if any rendered fact lacks a verified claim
 ```
