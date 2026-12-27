@@ -1,0 +1,40 @@
+"""Shared local jurisdiction registry helpers."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import election_offices as E
+import local_registry as R
+
+failures = []
+
+
+def check(label, ok, detail=""):
+    print(("  ok  " if ok else " FAIL ") + label + ((" — " + detail) if detail and not ok else ""))
+    if not ok:
+        failures.append(label)
+
+
+def main():
+    mapping = R.jurisdictions_map(["48201", "4835000"])
+    check("registry maps county FIPS", mapping["48201"]["kind"] == "county" and mapping["48201"]["slug"] == "harris")
+    check("registry maps place FIPS", mapping["4835000"]["kind"] == "place" and mapping["4835000"]["slug"] == "houston")
+    check("registry copies official lookup URLs", mapping["48201"]["lookup_url"].startswith("https://"))
+    check("official FIPS prefers county_fips", R.official_fips({"county_fips": "48201", "jurisdiction": "harris"}) == "48201")
+    check("PII guard flags email", R.contains_pii("clerk@example.invalid"))
+    check("PII guard allows a clean official row", not R.contains_pii({"name": "Example", "office": "Mayor"}))
+    check("official local host accepts a registered government host", E.official_local_host("https://www.houstontx.gov/council/"))
+    merged = R.merge_local_snapshots(
+        {"officials": [{"slug": "a"}], "jurisdictions": {"48201": {"fips": "48201", "name": "Harris County"}}},
+        {"officials": [{"slug": "b"}], "jurisdictions": {"48453": {"fips": "48453", "name": "Travis County"}}},
+    )
+    check("merge unions FIPS keys", set(merged["jurisdictions"]) == {"48201", "48453"})
+    check("merge unions officials", [row["slug"] for row in merged["officials"]] == ["a", "b"])
+    if failures:
+        print("FAILED", len(failures))
+        sys.exit(1)
+    print("local_registry tests passed")
+
+
+if __name__ == "__main__":
+    main()

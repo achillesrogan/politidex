@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import election_offices as E
 import local_houston_harris as L
+import local_registry as R
 
 failures = []
 
@@ -102,11 +103,61 @@ def test_rosters_and_build():
         check("claim source is official local host", E.official_local_host(claim["source_url"]), claim["source_url"])
         check("claim has excerpt and retrieval time", bool(claim["excerpt"]) and bool(claim["retrieved_at"]))
     check("profiles use /p slug field", profiles[0]["person"]["slug"].startswith("tx-harris-") or profiles[0]["person"]["slug"].startswith("tx-houston-"))
+    jurisdictions = snapshot.get("jurisdictions") or {}
+    check("snapshot carries a FIPS-keyed jurisdictions map", set(jurisdictions) == {"48201", "4835000"})
+    check("county jurisdiction metadata keeps lookup and offices", jurisdictions["48201"]["kind"] == "county" and jurisdictions["48201"]["lookup_url"].startswith("https://www.harriscountytx.gov/"))
+    check("place jurisdiction metadata keeps lookup and offices", jurisdictions["4835000"]["kind"] == "place" and jurisdictions["4835000"]["offices"][0]["url"] == "https://www.houstontx.gov/citysec/")
+    check("officials keep county or place FIPS", all(row.get("county_fips") or row.get("place_fips") or row.get("fips") for row in snapshot["officials"]))
+
+
+def test_registry_merge_and_guards():
+    print("registry")
+    snapshot, profiles, claims = L.build(
+        HARRIS_HTML, MAYOR_HTML, CONTROLLER_HTML, COUNCIL_HTML, {},
+        retrieved_at="2026-12-26T00:00:00+00:00",
+    )
+    mocked = {
+        "generated_at": "2026-12-27T00:00:00+00:00",
+        "jurisdictions": {
+            "48453": {
+                "fips": "48453",
+                "kind": "county",
+                "slug": "travis",
+                "name": "Travis County",
+                "state": "TX",
+                "lookup_url": "https://www.traviscountytx.gov/",
+                "offices": [{"office": "Travis County Elections", "url": "https://www.traviscountytx.gov/"}],
+            }
+        },
+        "officials": [{
+            "slug": "tx-travis-county-judge",
+            "name": "County Judge Example",
+            "office": "Travis County Judge",
+            "jurisdiction": "travis",
+            "county_fips": "48453",
+            "kind": "local-official",
+            "source_url": "https://www.traviscountytx.gov/",
+        }],
+        "skipped": [],
+    }
+    merged = R.merge_local_snapshots(snapshot, mocked)
+    check("merge keeps both jurisdiction FIPS keys", set(merged["jurisdictions"]) >= {"48201", "4835000", "48453"})
+    check("merge keeps officials from both snapshots", merged["official_count"] == snapshot["official_count"] + 1)
+    check("shared contains_pii still flags a phone", R.contains_pii({"phone": "713-555-0100"}))
+    E.register_local_hosts("traviscountytx.gov")
+    check("allowlist can register a later official host", E.official_local_host("https://www.traviscountytx.gov/"))
+    try:
+        R.assert_publishable(merged, profiles, claims)
+        blocked = False
+    except SystemExit:
+        blocked = True
+    check("merged publishable guard accepts registered official hosts", blocked is False)
 
 
 if __name__ == "__main__":
     test_hosts_and_pii()
     test_rosters_and_build()
+    test_registry_merge_and_guards()
     if failures:
         print("FAILED", len(failures))
         sys.exit(1)
