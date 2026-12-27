@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ZIP_STORAGE_KEY,
   districtLabel,
@@ -14,9 +14,11 @@ import {
   matchStateLegislator,
   normalizeZip,
   officeFor,
+  shouldFinishPendingLookup,
   sldLabel,
   texasDistricts,
   vacantStateSeat,
+  zipToKeepAfterLoad,
 } from "@/lib/geo-lookup.mjs";
 
 type District = { state: string; district: number; share?: number; label?: string; chamber?: string };
@@ -101,42 +103,82 @@ function useZipStore() {
 }
 
 let loadStarted = false;
+let userEdited = false;
+let pendingLookup = false;
+
+function readGeoJson(url: string, fallback: unknown) {
+  return fetch(url).then(async (res) => {
+    if (!res.ok) return fallback;
+    try { return await res.json(); } catch { return fallback; }
+  }).catch(() => fallback);
+}
+
+function markEdited() {
+  userEdited = true;
+}
+
+function finishLoad(docs: {
+  zipDoc: any;
+  officeDoc: any;
+  candDoc: any;
+  rosterDoc: any;
+  stateDoc: any;
+  localDoc: any;
+}) {
+  const { zipDoc, officeDoc, candDoc, rosterDoc, stateDoc, localDoc } = docs;
+  let saved = "";
+  try { saved = localStorage.getItem(ZIP_STORAGE_KEY) || ""; } catch { /* private mode */ }
+  const zip = zipToKeepAfterLoad({ currentZip: store.zip, userEdited, savedZip: saved });
+  setStore({
+    zipDoc,
+    offices: officeDoc,
+    candidates: candDoc.candidates || [],
+    roster: rosterDoc || { members: [] },
+    legislators: stateDoc || { legislators: [], vacant: { sldu: [], sldl: [] } },
+    localOfficials: localDoc || { officials: [], present: false },
+    missing: !zipDoc || zipDoc.present === false,
+    ready: true,
+    zip,
+  });
+  if (shouldFinishPendingLookup({ pending: pendingLookup, ready: true })) {
+    pendingLookup = false;
+    runLookup(store.zip);
+  }
+}
 
 function ensureLoaded() {
   if (loadStarted) return;
   loadStarted = true;
   Promise.all([
-    fetch("/api/geo/zip-districts").then((res) => res.json()).catch(() => ({ present: false, zips: {} })),
-    fetch("/api/geo/election-offices").then((res) => res.json()).catch(() => ({ present: false, offices: {} })),
-    fetch("/api/geo/candidates").then((res) => res.json()).catch(() => ({ present: false, candidates: [] })),
-    fetch("/api/geo/roster").then((res) => res.json()).catch(() => ({ members: [] })),
-    fetch("/api/geo/state-legislators").then((res) => res.json()).catch(() => ({ present: false, legislators: [], vacant: { sldu: [], sldl: [] } })),
-    fetch("/api/geo/local-officials").then((res) => res.json()).catch(() => ({ present: false, officials: [] })),
+    readGeoJson("/api/geo/zip-districts", { present: false, zips: {} }),
+    readGeoJson("/api/geo/election-offices", { present: false, offices: {} }),
+    readGeoJson("/api/geo/candidates", { present: false, candidates: [] }),
+    readGeoJson("/api/geo/roster", { members: [] }),
+    readGeoJson("/api/geo/state-legislators", { present: false, legislators: [], vacant: { sldu: [], sldl: [] } }),
+    readGeoJson("/api/geo/local-officials", { present: false, officials: [] }),
   ]).then(([zipDoc, officeDoc, candDoc, rosterDoc, stateDoc, localDoc]) => {
-    let zip = store.zip;
-    try {
-      const saved = localStorage.getItem(ZIP_STORAGE_KEY) || "";
-      if (normalizeZip(saved)) zip = saved;
-    } catch { /* private mode */ }
-    setStore({
-      zipDoc,
-      offices: officeDoc,
-      candidates: candDoc.candidates || [],
-      roster: rosterDoc || { members: [] },
-      legislators: stateDoc || { legislators: [], vacant: { sldu: [], sldl: [] } },
-      localOfficials: localDoc || { officials: [], present: false },
-      missing: !zipDoc || zipDoc.present === false,
-      ready: true,
-      zip,
+    finishLoad({ zipDoc, officeDoc, candDoc, rosterDoc, stateDoc, localDoc });
+  }).catch(() => {
+    finishLoad({
+      zipDoc: { present: false, zips: {} },
+      officeDoc: { present: false, offices: {} },
+      candDoc: { present: false, candidates: [] },
+      rosterDoc: { members: [] },
+      stateDoc: { present: false, legislators: [], vacant: { sldu: [], sldl: [] } },
+      localDoc: { present: false, officials: [] },
     });
   });
 }
 
 function runLookup(value: string) {
+  markEdited();
   if (!store.ready) {
+    pendingLookup = true;
+    ensureLoaded();
     setStore({ zip: value, lookedUp: true, status: "Loading district files…" });
     return;
   }
+  pendingLookup = false;
   const code = normalizeZip(value);
   if (!code) {
     setStore({ zip: value, districts: [], sldu: [], sldl: [], sldSplit: false, split: false, counties: [], places: [], lookedUp: true, status: "Enter a 5-digit ZIP. The lookup stays in this browser." });
@@ -174,6 +216,65 @@ export default function ZipLookup({ fieldsOnly = false, resultsOnly = false }: {
   const state = useZipStore();
   useEffect(() => { ensureLoaded(); }, []);
 
+  if (fieldsOnly) {
+    return (
+      <form
+        className="filter-group zip-lookup-controls"
+        id="zip-lookup-fields"
+        autoComplete="off"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const input = event.currentTarget.querySelector<HTMLInputElement>("#zip-filter");
+          runLookup(input?.value || state.zip);
+        }}
+      >
+        <label htmlFor="zip-filter">ZIP</label>
+        <div className="zip-lookup-row">
+          <input
+            id="zip-filter"
+            inputMode="numeric"
+            autoComplete="postal-code"
+            enterKeyHint="go"
+            maxLength={5}
+            value={state.zip}
+            placeholder="5-digit ZIP"
+            onChange={(event) => {
+              markEdited();
+              setStore({ zip: event.target.value.replace(/\D/g, "").slice(0, 5) });
+            }}
+          />
+          <button type="submit" className="chip" id="zip-lookup-go">Look up ZIP</button>
+        </div>
+        {!state.ready ? <p className="hint" id="zip-lookup-loading" role="status">Loading district files…</p> : null}
+      </form>
+    );
+  }
+
+  if (!resultsOnly && !fieldsOnly) {
+    return null;
+  }
+
+  if (!state.lookedUp) return null;
+
+  return <ZipLookupResults state={state} />;
+}
+
+function ZipLookupResults({ state }: { state: Store }) {
+  const scrolledFor = useRef("");
+  useEffect(() => {
+    if (!state.lookedUp) return;
+    const key = [state.zip, state.ready ? "ready" : "loading", state.status, state.districts.length].join("|");
+    if (scrolledFor.current === key) return;
+    const node = document.getElementById("zip-lookup");
+    if (!node) return;
+    scrolledFor.current = key;
+    const rect = node.getBoundingClientRect();
+    const viewBottom = window.innerHeight - 72;
+    if (rect.top >= 0 && rect.bottom <= viewBottom && rect.top < viewBottom) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    node.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+  }, [state.lookedUp, state.ready, state.zip, state.status, state.districts.length]);
+
   const states = [...new Set(state.districts.map((row) => row.state))];
   const matchedCandidates = matchCandidates({ candidates: state.candidates }, state.districts);
   const texasOffice = officeFor(state.offices, "TX");
@@ -184,36 +285,6 @@ export default function ZipLookup({ fieldsOnly = false, resultsOnly = false }: {
   const houstonOfficials = matchLocalOfficials(state.localOfficials, "houston");
   const harrisOffice = localOfficeFor(state.offices, "48201");
   const houstonOffice = localOfficeFor(state.offices, "4835000");
-
-  if (fieldsOnly) {
-    return (
-      <div className="filter-group zip-lookup-controls">
-        <label htmlFor="zip-filter">ZIP</label>
-        <input
-          id="zip-filter"
-          inputMode="numeric"
-          autoComplete="postal-code"
-          maxLength={5}
-          value={state.zip}
-          placeholder="5-digit ZIP"
-          onChange={(event) => setStore({ zip: event.target.value.replace(/\D/g, "").slice(0, 5) })}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              runLookup(state.zip);
-            }
-          }}
-        />
-        <button type="button" className="chip" id="zip-lookup-go" disabled={!state.ready} onClick={() => runLookup(state.zip)}>Look up ZIP</button>
-      </div>
-    );
-  }
-
-  if (!resultsOnly && !fieldsOnly) {
-    return null;
-  }
-
-  if (!state.lookedUp) return null;
 
   return (
     <section className="zip-lookup" id="zip-lookup" aria-labelledby="zip-lookup-heading">

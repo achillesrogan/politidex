@@ -14,3 +14,5 @@ export function localPilotPlaces(entry: any): { counties: any[]; places: any[]; 
 export function localOfficeFor(officesDoc: any, fips: string): any;
 export function matchLocalOfficials(index: any, scope?: string): any[];
 export function zipLeaked(url: unknown, zip: unknown): boolean;
+export function zipToKeepAfterLoad(input?: { currentZip?: unknown; userEdited?: unknown; savedZip?: unknown }): string;
+export function shouldFinishPendingLookup(input?: { pending?: unknown; ready?: unknown }): boolean;
