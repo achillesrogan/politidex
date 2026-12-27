@@ -359,8 +359,8 @@ test("Houston / Harris ZIP lookup shows local officials and keeps the ZIP out of
         present: true,
         offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
         local_offices: {
-          "48201": { lookup_url: "https://www.harriscountytx.gov/Harris-County-Commissioner-Court-Precincts", offices: [{ office: "Harris County Clerk Elections", url: "https://www.harrisvotes.com/" }] },
-          "4835000": { lookup_url: "https://www.houstontx.gov/council/whoismycm.html", offices: [{ office: "City Secretary / Elections", url: "https://www.houstontx.gov/citysec/" }] },
+          "48201": { kind: "county", fips: "48201", slug: "harris", name: "Harris County", lookup_url: "https://www.harriscountytx.gov/Harris-County-Commissioner-Court-Precincts", lookup_label: "Harris County Commissioner Court Precincts", lookup_heading: "Official Harris County precinct lookup", offices: [{ office: "Harris County Clerk Elections", url: "https://www.harrisvotes.com/" }] },
+          "4835000": { kind: "place", fips: "4835000", slug: "houston", name: "City of Houston", lookup_url: "https://www.houstontx.gov/council/whoismycm.html", lookup_label: "Who Is My Council Member?", lookup_heading: "Official Houston council lookup", offices: [{ office: "City of Houston City Secretary / Elections", url: "https://www.houstontx.gov/citysec/" }] },
         },
       }),
     });
@@ -380,9 +380,10 @@ test("Houston / Harris ZIP lookup shows local officials and keeps the ZIP out of
       contentType: "application/json",
       body: JSON.stringify({
         present: true,
+        pilot: "Houston / Harris County",
         officials: [
-          { slug: "tx-harris-county-judge", name: "Lina Hidalgo", office: "Harris County Judge", jurisdiction: "harris", scope: "countywide" },
-          { slug: "tx-houston-mayor", name: "John Whitmire", office: "Mayor of Houston", jurisdiction: "houston", scope: "citywide" },
+          { slug: "tx-harris-county-judge", name: "Lina Hidalgo", office: "Harris County Judge", jurisdiction: "harris", county_fips: "48201", scope: "countywide" },
+          { slug: "tx-houston-mayor", name: "John Whitmire", office: "Mayor of Houston", jurisdiction: "houston", place_fips: "4835000", scope: "citywide" },
         ],
       }),
     });
@@ -396,7 +397,83 @@ test("Houston / Harris ZIP lookup shows local officials and keeps the ZIP out of
   await expect(page.getByRole("link", { name: "John Whitmire" })).toHaveAttribute("href", "/p/tx-houston-mayor");
   await expect(page.getByRole("link", { name: "Harris County Clerk Elections" })).toHaveAttribute("href", "https://www.harrisvotes.com/");
   await expect(page.getByRole("link", { name: "City of Houston City Secretary / Elections" })).toHaveAttribute("href", "https://www.houstontx.gov/citysec/");
+  await expect(page.getByRole("link", { name: "Harris County Commissioner Court Precincts" })).toHaveAttribute("href", "https://www.harriscountytx.gov/Harris-County-Commissioner-Court-Precincts");
+  await expect(page.getByRole("link", { name: "Who Is My Council Member?" })).toHaveAttribute("href", "https://www.houstontx.gov/council/whoismycm.html");
   expect(page.url()).not.toContain("77008");
+});
+
+test("a mocked second metro ZIP lookup renders local officials with no UI changes", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "78701": {
+            split: false,
+            districts: [{ state: "TX", district: 37, share: 1 }],
+            counties: [{ fips: "48453", name: "Travis County", land_share: 1 }],
+            places: [{ fips: "4805000", name: "Austin city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48453": { kind: "county", fips: "48453", slug: "travis", name: "Travis County", lookup_url: "https://www.traviscountytx.gov/", lookup_label: "Travis County precinct lookup", lookup_heading: "Official Travis County precinct lookup", offices: [{ office: "Travis County Elections", url: "https://votetravis.gov/" }] },
+          "4805000": { kind: "place", fips: "4805000", slug: "austin", name: "City of Austin", lookup_url: "https://www.austintexas.gov/department/city-council", lookup_label: "Austin City Council districts", lookup_heading: "Official Austin council lookup", offices: [{ office: "City of Austin Elections", url: "https://www.austintexas.gov/elections" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          "48453": { fips: "48453", slug: "travis", kind: "county", name: "Travis County" },
+          "4805000": { fips: "4805000", slug: "austin", kind: "place", name: "City of Austin" },
+        },
+        officials: [
+          { slug: "tx-travis-county-judge", name: "County Judge Example", office: "Travis County Judge", jurisdiction: "travis", county_fips: "48453", scope: "countywide" },
+          { slug: "tx-austin-mayor", name: "Mayor Example", office: "Mayor of Austin", jurisdiction: "austin", place_fips: "4805000", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("78701");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
+  await expect(page.getByText("County: Travis County")).toBeVisible();
+  await expect(page.getByText("Place: City of Austin")).toBeVisible();
+  await expect(page.getByRole("link", { name: "County Judge Example" })).toHaveAttribute("href", "/p/tx-travis-county-judge");
+  await expect(page.getByRole("link", { name: "Mayor Example" })).toHaveAttribute("href", "/p/tx-austin-mayor");
+  await expect(page.getByRole("link", { name: "Travis County precinct lookup" })).toHaveAttribute("href", "https://www.traviscountytx.gov/");
+  await expect(page.getByRole("link", { name: "Austin City Council districts" })).toHaveAttribute("href", "https://www.austintexas.gov/department/city-council");
+  await expect(page.getByRole("link", { name: "Travis County Elections" })).toHaveAttribute("href", "https://votetravis.gov/");
+  await expect(page.getByRole("link", { name: "City of Austin Elections" })).toHaveAttribute("href", "https://www.austintexas.gov/elections");
+  expect(page.url()).not.toContain("78701");
 });
 
 test("a Houston local official profile degrades when the snapshot is absent", async ({ page }) => {

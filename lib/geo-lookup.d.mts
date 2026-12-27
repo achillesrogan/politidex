@@ -10,9 +10,15 @@ export function matchRoster(roster: any, district: any): { house: any[]; senate:
 export function sameDistrict(stored: unknown, wanted: unknown): boolean;
 export function matchCandidates(snapshot: any, districts: any[]): any[];
 export function officeFor(officesDoc: any, state: string): any;
-export function localPilotPlaces(entry: any): { counties: any[]; places: any[]; harris: boolean; houston: boolean; local: boolean };
+export function localPilotPlaces(entry: any): { counties: any[]; places: any[]; local: boolean };
 export function localOfficeFor(officesDoc: any, fips: string): any;
+export function officialFips(row: any): string;
+export function localJurisdictionRegistry(localDoc: any, officesDoc: any): Record<string, any>;
+export function officialJurisdictionFips(row: any, registry?: Record<string, any> | null): string;
 export function matchLocalOfficials(index: any, scope?: string): any[];
+export function matchLocalJurisdictions(entry: any, localDoc: any, officesDoc: any): any[];
+export function localSectionHeading(localDoc: any): string;
+export function decorateLocalOfficial(official: any, localDoc: any, officesDoc: any): any;
 export function zipLeaked(url: unknown, zip: unknown): boolean;
 export function zipToKeepAfterLoad(input?: { currentZip?: unknown; userEdited?: unknown; savedZip?: unknown }): string;
 export function shouldFinishPendingLookup(input?: { pending?: unknown; ready?: unknown }): boolean;

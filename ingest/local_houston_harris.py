@@ -17,17 +17,22 @@ PII from those pages are dropped. Output profiles use
 from __future__ import annotations
 
 import argparse
-import hashlib
-import html as html_lib
-import json
 import re
 import sys
 from pathlib import Path
-from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import BUILD, RAW, fetch, now_iso, write_json
+from common import BUILD, RAW, fetch, now_iso
 from election_offices import official_local_host
+from local_registry import (
+    contains_pii,
+    display_name,
+    jurisdictions_map,
+    normalize_official,
+    snapshot_document,
+    strip_html,
+    write_local_outputs,
+)
 
 SITE = BUILD / "site"
 HARRIS_ELECTED = "https://www.harriscountytx.gov/county-judge-and-commissioners/harris-county-elected-officials"
@@ -40,13 +45,6 @@ HOUSTON_COUNCIL = "https://www.houstontx.gov/council/"
 HOUSTON_CITYSEC = "https://www.houstontx.gov/citysec/"
 HOUSTON_LOOKUP = "https://www.houstontx.gov/council/whoismycm.html"
 
-PII_KEYS = {
-    "email", "phone", "voice", "fax", "address", "mailing_address", "street",
-    "city", "zip", "home_address", "residential_address",
-}
-PHONE_RE = re.compile(r"\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}")
-EMAIL_RE = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.I)
-
 HARRIS_COUNTYWIDE = {
     "County Judge": ("county-judge", "Harris County Judge"),
     "District Attorney": ("district-attorney", "Harris County District Attorney"),
@@ -56,50 +54,6 @@ HARRIS_COUNTYWIDE = {
 }
 HOUSTON_DISTRICTS = list("ABCDEFGHIJK")
 HOUSTON_AT_LARGE = [1, 2, 3, 4, 5]
-
-
-def claim_id(*parts):
-    return "c_" + hashlib.sha1("|".join(map(str, parts)).encode()).hexdigest()[:14]
-
-
-def strip_html(value):
-    text = html_lib.unescape(re.sub(r"<[^>]+>", " ", str(value or "")))
-    return re.sub(r"\s+", " ", text).strip()
-
-
-def contains_pii(obj):
-    blob = json.dumps(obj, ensure_ascii=False) if not isinstance(obj, str) else obj
-    if EMAIL_RE.search(blob) or PHONE_RE.search(blob):
-        return True
-    if isinstance(obj, dict):
-        for key, value in obj.items():
-            if str(key).lower() in PII_KEYS:
-                return True
-            if contains_pii(value):
-                return True
-        return False
-    if isinstance(obj, list):
-        return any(contains_pii(item) for item in obj)
-    lowered = blob.lower()
-    for needle in ("p.o. box", "city hall annex", "mailing address", "home address"):
-        if needle in lowered:
-            return True
-    return False
-
-
-def display_name(value):
-    text = strip_html(value)
-    if not text:
-        return ""
-    if text.isupper() or text.islower():
-        parts = []
-        for token in text.split():
-            if re.fullmatch(r"[A-Za-z]\.", token):
-                parts.append(token.upper())
-            else:
-                parts.append("-".join(piece[:1].upper() + piece[1:].lower() for piece in token.split("-")))
-        return " ".join(parts)
-    return text
 
 
 def harris_slug(office_key):
@@ -255,86 +209,19 @@ def parse_houston_council(html):
     return officials
 
 
-def page_confirms(html, name):
-    text = strip_html(html).lower()
-    last = re.sub(r"[^a-z\s]", " ", str(name or "").lower()).split()
-    last = last[-1] if last else ""
-    return bool(last) and last in text
-
-
-def excerpt_for(row):
-    return f"{row['name']}; {row['office']}"
-
-
-def make_claim(text, value, excerpt, source_name, source_url, check, retrieved_at):
-    cid = claim_id(text, source_url, json.dumps(check, sort_keys=True))
-    return cid, {
-        "id": cid,
-        "text": text,
-        "value": value,
-        "excerpt": excerpt,
-        "source_name": source_name,
-        "source_url": source_url,
-        "retrieved_at": retrieved_at,
-        "status": "verified",
-        "verified_at": retrieved_at,
-        "check": check,
-    }
-
-
 def build_official(row, member_html, retrieved_at):
-    source_url = row["source_url"]
-    if not official_local_host(source_url):
-        return None
-    if member_html and not page_confirms(member_html, row["name"]):
-        source_url = row.get("roster_url") or source_url
-        if not official_local_host(source_url):
-            return None
-    excerpt = excerpt_for(row)
-    claims = {}
-    cid, claim = make_claim(
-        f"{row['name']} is listed as {row['office']} on the official {row['source_name']} page.",
-        row["name"],
-        excerpt,
-        row["source_name"],
-        source_url,
-        {"kind": "local-official-roster", "slug": row["slug"], "expected": row["name"]},
-        retrieved_at,
-    )
-    claims[cid] = claim
-    record = {
-        **{k: row[k] for k in row if k not in ("source_name",)},
-        "kind": "local-official",
-        "state": "TX",
-        "claim": cid,
-        "retrieved_at": retrieved_at,
-        "source_url": source_url,
+    extra = {
         "harris_url": HARRIS_HOME,
         "harris_votes_url": HARRIS_VOTES,
         "houston_citysec_url": HOUSTON_CITYSEC,
         "houston_lookup_url": HOUSTON_LOOKUP,
         "harris_precinct_url": HARRIS_PRECINCTS,
     }
-    profile = {
-        "person": {
-            "slug": row["slug"],
-            "bioguide": None,
-            "name": row["name"],
-            "kind": "local-official",
-            "chamber": "local",
-            "role": row["office"],
-            "party": None,
-            "state": "TX",
-            "stateName": "Texas",
-            "district": row.get("district") or row.get("precinct") or row.get("position"),
-        },
-        "local": record,
-        "facts": [
-            {"label": "Office", "value": row["office"], "claim": cid},
-            {"label": "Name", "value": row["name"], "claim": cid},
-        ],
-    }
-    return record, profile, claims
+    if row.get("county_fips"):
+        extra["fips"] = row["county_fips"]
+    elif row.get("place_fips"):
+        extra["fips"] = row["place_fips"]
+    return normalize_official(row, member_html, retrieved_at, extra=extra)
 
 
 def fetch_text(url):
@@ -380,45 +267,35 @@ def build(harris_html, mayor_html, controller_html, council_html, member_pages=N
         officials.append(record)
         profiles.append(profile)
         claims.update(new_claims)
-    snapshot = {
-        "generated_at": retrieved_at,
-        "state": "TX",
-        "pilot": "Houston / Harris County",
-        "county_fips": "48201",
-        "place_fips": "4835000",
-        "source_name": "Harris County and City of Houston official pages",
-        "harris_elected_url": HARRIS_ELECTED,
-        "harris_home_url": HARRIS_HOME,
-        "harris_votes_url": HARRIS_VOTES,
-        "harris_precinct_url": HARRIS_PRECINCTS,
-        "houston_mayor_url": HOUSTON_MAYOR,
-        "houston_controller_url": HOUSTON_CONTROLLER,
-        "houston_council_url": HOUSTON_COUNCIL,
-        "houston_citysec_url": HOUSTON_CITYSEC,
-        "houston_lookup_url": HOUSTON_LOOKUP,
-        "note": "Published facts are confirmed against official Harris County and City of Houston pages. Personal contact fields are omitted. ZIP codes do not map 1:1 to commissioner precincts or council districts.",
-        "official_count": len(officials),
-        "officials": officials,
-        "skipped": skipped,
-    }
+    snapshot = snapshot_document(
+        officials,
+        jurisdictions_map(["48201", "4835000"]),
+        retrieved_at=retrieved_at,
+        skipped=skipped,
+        extra={
+            "state": "TX",
+            "pilot": "Houston / Harris County",
+            "county_fips": "48201",
+            "place_fips": "4835000",
+            "source_name": "Harris County and City of Houston official pages",
+            "harris_elected_url": HARRIS_ELECTED,
+            "harris_home_url": HARRIS_HOME,
+            "harris_votes_url": HARRIS_VOTES,
+            "harris_precinct_url": HARRIS_PRECINCTS,
+            "houston_mayor_url": HOUSTON_MAYOR,
+            "houston_controller_url": HOUSTON_CONTROLLER,
+            "houston_council_url": HOUSTON_COUNCIL,
+            "houston_citysec_url": HOUSTON_CITYSEC,
+            "houston_lookup_url": HOUSTON_LOOKUP,
+            "note": "Published facts are confirmed against official Harris County and City of Houston pages. Personal contact fields are omitted. ZIP codes do not map 1:1 to commissioner precincts or council districts.",
+        },
+    )
     if contains_pii(snapshot) or contains_pii(profiles) or contains_pii(claims):
         raise SystemExit("local official snapshot still contains a personal contact field")
     for claim in claims.values():
         if not official_local_host(claim["source_url"]):
             raise SystemExit(f"claim source is not an official local host: {claim['source_url']}")
     return snapshot, profiles, claims
-
-
-def merge_claims(claims):
-    path = SITE / "claims.json"
-    doc = json.loads(path.read_text()) if path.exists() else {"claims": {}}
-    doc.setdefault("claims", {}).update(claims)
-    write_json(path, doc)
-
-
-def write_profiles(profiles):
-    for profile in profiles:
-        write_json(SITE / "profiles" / f"{profile['person']['slug']}.json", profile)
 
 
 def read_html(path):
@@ -478,9 +355,7 @@ def main(argv=None):
     snapshot, profiles, claims = build(
         harris_html, mayor_html, controller_html, council_html, member_pages,
     )
-    write_json(SITE / "local-officials.json", snapshot)
-    merge_claims(claims)
-    write_profiles(profiles)
+    write_local_outputs(snapshot, profiles, claims)
     print("wrote", SITE / "local-officials.json", "officials", snapshot["official_count"], "skipped", len(snapshot["skipped"]))
     return snapshot
 

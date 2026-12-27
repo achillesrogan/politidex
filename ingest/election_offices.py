@@ -118,9 +118,13 @@ LOCAL_OFFICES = {
     "48201": {
         "kind": "county",
         "fips": "48201",
+        "slug": "harris",
         "name": "Harris County",
         "state": "TX",
         "lookup_url": "https://www.harriscountytx.gov/Harris-County-Commissioner-Court-Precincts",
+        "lookup_label": "Harris County Commissioner Court Precincts",
+        "lookup_heading": "Official Harris County precinct lookup",
+        "split_note": "Split jurisdiction: a Harris County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
         "offices": [
             {
                 "office": "Harris County Clerk Elections",
@@ -135,17 +139,37 @@ LOCAL_OFFICES = {
     "4835000": {
         "kind": "place",
         "fips": "4835000",
+        "slug": "houston",
         "name": "City of Houston",
         "state": "TX",
         "lookup_url": "https://www.houstontx.gov/council/whoismycm.html",
+        "lookup_label": "Who Is My Council Member?",
+        "lookup_heading": "Official Houston council lookup",
+        "split_note": "Split jurisdiction: a Houston ZIP can overlap more than one City Council district. Every listed district official is shown until an official address lookup confirms the district.",
         "offices": [
             {
-                "office": "City Secretary / Elections",
+                "office": "City of Houston City Secretary / Elections",
                 "url": "https://www.houstontx.gov/citysec/",
             },
         ],
     },
 }
+
+
+def register_local_offices(rows):
+    """Add FIPS-keyed local office rows for a later city or county ingest."""
+    for fips, row in (rows or {}).items():
+        LOCAL_OFFICES[str(fips)] = row
+    return LOCAL_OFFICES
+
+
+def register_local_hosts(*hosts):
+    """Extend the official local-host allowlist with additional government hosts."""
+    for host in hosts:
+        cleaned = str(host or "").lower().rstrip(".")
+        if cleaned:
+            LOCAL_HOSTS.add(cleaned)
+    return LOCAL_HOSTS
 
 
 def build_document(retrieved_at=None):
@@ -181,7 +205,7 @@ def build_document(retrieved_at=None):
         for url in urls:
             if not official_local_host(url):
                 raise ValueError(f"{fips} local URL is not an official local host: {url}")
-        local_offices[fips] = row
+        local_offices[str(fips)] = row
     return {
         "generated_at": retrieved_at or now_iso(),
         "source_name": "Federal Election Commission — State Election Offices",

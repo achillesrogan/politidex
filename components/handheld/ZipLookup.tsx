@@ -6,10 +6,10 @@ import {
   ZIP_STORAGE_KEY,
   districtLabel,
   lookupZip,
-  localOfficeFor,
   localPilotPlaces,
+  localSectionHeading,
   matchCandidates,
-  matchLocalOfficials,
+  matchLocalJurisdictions,
   matchRoster,
   matchStateLegislator,
   normalizeZip,
@@ -23,7 +23,22 @@ import {
 
 type District = { state: string; district: number; share?: number; label?: string; chamber?: string };
 type StateLegislator = { slug: string; name: string; chamber: string; district: number; party?: string | null };
-type LocalOfficial = { slug: string; name: string; office: string; jurisdiction: string; scope?: string };
+type LocalOfficial = { slug: string; name: string; office: string; jurisdiction?: string; scope?: string; fips?: string; county_fips?: string; place_fips?: string };
+type LocalOfficeLink = { office: string; url: string };
+type MatchedJurisdiction = {
+  fips: string;
+  kind: string;
+  name: string;
+  slug?: string;
+  land_share?: number;
+  lookup_url?: string;
+  lookup_label?: string;
+  lookup_heading?: string;
+  split_note?: string;
+  offices: LocalOfficeLink[];
+  list_class: string;
+  officials: LocalOfficial[];
+};
 type GeoShare = { fips: string; name: string; land_share?: number };
 type Member = { slug: string; name: string; chamber: string; state: string; district: number | null; party: string | null };
 type Candidate = {
@@ -56,7 +71,7 @@ type Store = {
   legislators: { legislators: StateLegislator[]; vacant?: { sldu?: number[]; sldl?: number[] } };
   counties: GeoShare[];
   places: GeoShare[];
-  localOfficials: { officials: LocalOfficial[]; present?: boolean };
+  localOfficials: { officials: LocalOfficial[]; present?: boolean; jurisdictions?: Record<string, unknown>; pilot?: string };
 };
 
 const initial: Store = {
@@ -77,7 +92,7 @@ const initial: Store = {
   legislators: { legislators: [], vacant: { sldu: [], sldl: [] } },
   counties: [],
   places: [],
-  localOfficials: { officials: [], present: false },
+  localOfficials: { officials: [], present: false, jurisdictions: {} },
 };
 
 let store: Store = { ...initial };
@@ -135,7 +150,7 @@ function finishLoad(docs: {
     candidates: candDoc.candidates || [],
     roster: rosterDoc || { members: [] },
     legislators: stateDoc || { legislators: [], vacant: { sldu: [], sldl: [] } },
-    localOfficials: localDoc || { officials: [], present: false },
+    localOfficials: localDoc || { officials: [], present: false, jurisdictions: {} },
     missing: !zipDoc || zipDoc.present === false,
     ready: true,
     zip,
@@ -155,7 +170,7 @@ function ensureLoaded() {
     readGeoJson("/api/geo/candidates", { present: false, candidates: [] }),
     readGeoJson("/api/geo/roster", { members: [] }),
     readGeoJson("/api/geo/state-legislators", { present: false, legislators: [], vacant: { sldu: [], sldl: [] } }),
-    readGeoJson("/api/geo/local-officials", { present: false, officials: [] }),
+    readGeoJson("/api/geo/local-officials", { present: false, officials: [], jurisdictions: {} }),
   ]).then(([zipDoc, officeDoc, candDoc, rosterDoc, stateDoc, localDoc]) => {
     finishLoad({ zipDoc, officeDoc, candDoc, rosterDoc, stateDoc, localDoc });
   }).catch(() => {
@@ -165,7 +180,7 @@ function ensureLoaded() {
       candDoc: { present: false, candidates: [] },
       rosterDoc: { members: [] },
       stateDoc: { present: false, legislators: [], vacant: { sldu: [], sldl: [] } },
-      localDoc: { present: false, officials: [] },
+      localDoc: { present: false, officials: [], jurisdictions: {} },
     });
   });
 }
@@ -279,12 +294,12 @@ function ZipLookupResults({ state }: { state: Store }) {
   const matchedCandidates = matchCandidates({ candidates: state.candidates }, state.districts);
   const texasOffice = officeFor(state.offices, "TX");
   const showTexas = state.sldu.length + state.sldl.length > 0;
-  const local = localPilotPlaces({ counties: state.counties, places: state.places });
-  const showLocal = local.local;
-  const harrisOfficials = matchLocalOfficials(state.localOfficials, "harris");
-  const houstonOfficials = matchLocalOfficials(state.localOfficials, "houston");
-  const harrisOffice = localOfficeFor(state.offices, "48201");
-  const houstonOffice = localOfficeFor(state.offices, "4835000");
+  const matchedLocal = matchLocalJurisdictions(
+    { counties: state.counties, places: state.places },
+    state.localOfficials,
+    state.offices,
+  ) as MatchedJurisdiction[];
+  const showLocal = matchedLocal.length > 0;
 
   return (
     <section className="zip-lookup" id="zip-lookup" aria-labelledby="zip-lookup-heading">
@@ -415,23 +430,19 @@ function ZipLookupResults({ state }: { state: Store }) {
           ) : null}
           {showLocal ? (
             <div id="zip-local-officials">
-              <h3>Local Officials & Elections (Houston / Harris County Pilot)</h3>
-              <p className="hint">County and place overlap comes from the Census 2020 ZCTA relationship files. ZIP codes do not map 1:1 to Harris County commissioner precincts or Houston City Council districts. Confirm a residence with the official Harris County or City of Houston lookup. Politidex does not collect street addresses.</p>
-              {local.harris ? (
-                <p>
-                  County: {state.counties.filter((row) => row.fips === "48201").map((row) => row.name + (row.land_share != null ? " · overlap share " + Math.round(row.land_share * 100) + "%" : "")).join(", ")}
-                </p>
-              ) : null}
-              {local.houston ? (
-                <p>
-                  Place: {state.places.filter((row) => row.fips === "4835000").map((row) => row.name + (row.land_share != null ? " · overlap share " + Math.round(row.land_share * 100) + "%" : "")).join(", ")}
-                </p>
-              ) : null}
-              {local.harris ? (
-                <>
-                  <p className="zip-split-note">Split jurisdiction: a Harris County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.</p>
-                  <ul className="zip-harris-list">
-                    {(harrisOfficials.length ? harrisOfficials : []).map((official) => (
+              <h3>{localSectionHeading(state.localOfficials)}</h3>
+              <p className="hint">County and place overlap comes from the Census 2020 ZCTA relationship files. ZIP codes do not map 1:1 to local precincts or council districts. Confirm a residence with the official lookup for each matched jurisdiction. Politidex does not collect street addresses.</p>
+              {matchedLocal.map((jurisdiction) => (
+                <div key={jurisdiction.fips} className="zip-local-jurisdiction" data-fips={jurisdiction.fips}>
+                  <p>
+                    {jurisdiction.kind === "place" ? "Place" : "County"}: {jurisdiction.name}
+                    {jurisdiction.land_share != null ? " · overlap share " + Math.round(jurisdiction.land_share * 100) + "%" : ""}
+                  </p>
+                  {jurisdiction.split_note ? <p className="zip-split-note">{jurisdiction.split_note}</p> : (
+                    <p className="zip-split-note">Split jurisdiction: a ZIP can overlap more than one local district or precinct. Every listed official is shown until an official address lookup confirms the district.</p>
+                  )}
+                  <ul className={jurisdiction.list_class}>
+                    {jurisdiction.officials.map((official) => (
                       <li key={official.slug}>
                         <p>
                           <strong>{official.office}</strong>
@@ -441,39 +452,25 @@ function ZipLookupResults({ state }: { state: Store }) {
                       </li>
                     ))}
                   </ul>
-                  {!harrisOfficials.length ? <p className="na">Harris County officials are not in this checkout.</p> : null}
-                  <p>
-                    Official Harris County precinct lookup: <a href={(harrisOffice && harrisOffice.lookup_url) || "https://www.harriscountytx.gov/Harris-County-Commissioner-Court-Precincts"} rel="noopener noreferrer">Harris County Commissioner Court Precincts</a>
-                  </p>
-                </>
-              ) : null}
-              {local.houston ? (
-                <>
-                  <p className="zip-split-note">Split jurisdiction: a Houston ZIP can overlap more than one City Council district. Every listed district official is shown until an official address lookup confirms the district.</p>
-                  <ul className="zip-houston-list">
-                    {(houstonOfficials.length ? houstonOfficials : []).map((official) => (
-                      <li key={official.slug}>
-                        <p>
-                          <strong>{official.office}</strong>
-                          {": "}
-                          <Link href={"/p/" + official.slug}>{official.name}</Link>
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                  {!houstonOfficials.length ? <p className="na">City of Houston officials are not in this checkout.</p> : null}
-                  <p>
-                    Official Houston council lookup: <a href={(houstonOffice && houstonOffice.lookup_url) || "https://www.houstontx.gov/council/whoismycm.html"} rel="noopener noreferrer">Who Is My Council Member?</a>
-                  </p>
-                </>
-              ) : null}
-              <p>
-                Official local election offices:
-                {" "}
-                <a href="https://www.harrisvotes.com/" rel="noopener noreferrer">Harris County Clerk Elections</a>
-                {" · "}
-                <a href="https://www.houstontx.gov/citysec/" rel="noopener noreferrer">City of Houston City Secretary / Elections</a>
-              </p>
+                  {!jurisdiction.officials.length ? <p className="na">{jurisdiction.name} officials are not in this checkout.</p> : null}
+                  {jurisdiction.lookup_url ? (
+                    <p>
+                      {jurisdiction.lookup_heading || ("Official " + jurisdiction.name + " district lookup")}: <a href={jurisdiction.lookup_url} rel="noopener noreferrer">{jurisdiction.lookup_label || "Official lookup"}</a>
+                    </p>
+                  ) : null}
+                  {jurisdiction.offices.length ? (
+                    <p>
+                      Official local election offices:
+                      {jurisdiction.offices.map((office, index) => (
+                        <span key={office.url}>
+                          {index ? " · " : " "}
+                          <a href={office.url} rel="noopener noreferrer">{office.office}</a>
+                        </span>
+                      ))}
+                    </p>
+                  ) : null}
+                </div>
+              ))}
             </div>
           ) : null}
           <div id="zip-candidate-results">
