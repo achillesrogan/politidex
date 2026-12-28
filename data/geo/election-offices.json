@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-28T02:42:27+00:00",
+ "generated_at": "2026-12-28T03:30:00+00:00",
  "source_name": "Federal Election Commission — State Election Offices",
  "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/",
  "vote_gov_url": "https://vote.gov/",
@@ -824,6 +824,74 @@
     {
      "office": "City of Plano Elections",
      "url": "https://www.plano.gov/elections"
+    }
+   ]
+  },
+  "48121": {
+   "kind": "county",
+   "fips": "48121",
+   "slug": "denton-county",
+   "name": "Denton County",
+   "state": "TX",
+   "lookup_url": "https://www.dentoncounty.gov/216/Precinct-1-Map",
+   "lookup_label": "Commissioner Precinct Maps",
+   "lookup_heading": "Official Denton County precinct lookup",
+   "split_note": "Split jurisdiction: a Denton County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Denton County Elections",
+     "url": "https://www.votedenton.gov/"
+    }
+   ]
+  },
+  "4819972": {
+   "kind": "place",
+   "fips": "4819972",
+   "slug": "denton",
+   "name": "City of Denton",
+   "state": "TX",
+   "lookup_url": "https://www.cityofdenton.com/DocumentCenter/View/4843/All-City-Council-Voter-Districts-PDF",
+   "lookup_label": "City Council District Map",
+   "lookup_heading": "Official Denton council district lookup",
+   "split_note": "Split jurisdiction: a Denton ZIP can overlap more than one City Council district. Every listed district official is shown until an official address lookup confirms the district.",
+   "offices": [
+    {
+     "office": "City of Denton Elections",
+     "url": "https://www.cityofdenton.com/421/Elections"
+    }
+   ]
+  },
+  "48215": {
+   "kind": "county",
+   "fips": "48215",
+   "slug": "hidalgo",
+   "name": "Hidalgo County",
+   "state": "TX",
+   "lookup_url": "https://www.hidalgocounty.us/487/Maps",
+   "lookup_label": "Hidalgo County Precinct Maps",
+   "lookup_heading": "Official Hidalgo County precinct lookup",
+   "split_note": "Split jurisdiction: a Hidalgo County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Hidalgo County Elections Department",
+     "url": "https://www.hidalgocounty.us/105/Elections-Department"
+    }
+   ]
+  },
+  "4845384": {
+   "kind": "place",
+   "fips": "4845384",
+   "slug": "mcallen",
+   "name": "City of McAllen",
+   "state": "TX",
+   "lookup_url": "https://www.mcallen.net/images/default-source/city-commission/electiondistrictsall.png?sfvrsn=2",
+   "lookup_label": "City Commission District Map",
+   "lookup_heading": "Official McAllen commission district lookup",
+   "split_note": "Split jurisdiction: a McAllen ZIP can overlap more than one City Commission district. Every listed district official is shown until an official address lookup confirms the district.",
+   "offices": [
+    {
+     "office": "City of McAllen City Secretary / Elections",
+     "url": "https://mcallen.net/departments/secretary/city-elections"
     }
    ]
   }
