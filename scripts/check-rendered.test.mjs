@@ -177,6 +177,11 @@ test("portrait hosts must be official .gov sources and one known missing portrai
   const knownGap = reviewPortraits([{ slug: "alan-armstrong", html: '<div class="plate-ph">AA</div><p>Official portrait not available.</p>', file: "p/alan-armstrong.html", kind: "profile" }]);
   assert.equal(knownGap.missing, 1);
   assert.deepEqual(knownGap.errors, []);
+  const texasHost = reviewPortraits([{ slug: "tx-sen-15", html: '<img src="https://senate.texas.gov/members/d15/img/example.jpg" />', file: "p/tx-sen-15.html", kind: "profile" }]);
+  assert.deepEqual(texasHost.errors, []);
+  const stateFallback = reviewPortraits([{ slug: "tx-houston-mayor", html: '<div class="plate-ph">JW</div><p>Official portrait not available.</p>', file: "p/tx-houston-mayor.html", kind: "profile" }]);
+  assert.equal(stateFallback.missing, 0);
+  assert.deepEqual(stateFallback.errors, []);
 });
 
 test("U.S. Delegate and Resident Commissioner pages omit missed-vote figures", () => {

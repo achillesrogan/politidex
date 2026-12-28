@@ -5,6 +5,7 @@ import ProfileActions from "@/components/ProfileActions";
 import ProfileCategoryTabs from "@/components/ProfileCategoryTabs";
 import ProfileCosponsors from "@/components/ProfileCosponsors";
 import ProfileMoneyFlow from "@/components/ProfileMoneyFlow";
+import ProfilePathBackground from "@/components/ProfilePathBackground";
 import ProfilePriorRoles from "@/components/ProfilePriorRoles";
 import ProfileSummaries from "@/components/ProfileSummaries";
 import ProfileVotingRecord from "@/components/ProfileVotingRecord";
@@ -18,6 +19,8 @@ import { profileSummaries } from "@/lib/profile-summaries.mjs";
 import { actionsFor, isNonvotingRole, orgDescription } from "@/lib/role-record.mjs";
 import { loadBillEarmarks } from "@/lib/bill-earmarks.mjs";
 import { loadBillSummaries } from "@/lib/vote-summary.mjs";
+import { profilePageModel } from "@/lib/profile-enrichment.mjs";
+import { profileWithEnrichment } from "@/lib/profile-enrichment-files.mjs";
 
 export default function ProfileFunnel({
   slug,
@@ -37,6 +40,8 @@ export default function ProfileFunnel({
   sources: React.ReactNode;
 }) {
   const claims = allClaims();
+  const merged = profileWithEnrichment(slug, profile);
+  const enrichmentModel = profilePageModel({ name, profile: merged });
   const patches = backerPatches(profile, claims);
   const rawBuckets = profileMoneyBuckets(profile, claims);
   const withOrgDesc = (rows: any[]) =>
@@ -63,7 +68,7 @@ export default function ProfileFunnel({
   const hasVotes = !executive && Boolean(profile && (profile.analysis || profile.vote_patterns || (profile.recent_votes || []).length || nonvoting || record.notes.length));
   const hasActions = Boolean(record.notes.length || record.actions.length);
   const hasCosponsors = !executive && Boolean(profile && (profile.cosponsors || []).length);
-  const hasPath = Boolean(priorRoles.length || (!executive && bioguide));
+  const hasPath = Boolean(priorRoles.length || (!executive && bioguide) || enrichmentModel.has_path_and_background);
   const hasPost = Boolean(!executive || summaries.statements);
   const hasBills = Boolean(!executive || summaries.bills || hasCosponsors);
   const hasGivers = Boolean(patches.length || summaries.backers || hasMoney || !executive);
@@ -82,6 +87,7 @@ export default function ProfileFunnel({
       <>
         {!executive ? <DeepRecordPanel panel="path" hidePriorRoles={priorRoles.length > 0} /> : null}
         <ProfilePriorRoles roles={priorRoles} />
+        <ProfilePathBackground groups={enrichmentModel.grouped_milestones} quotes={enrichmentModel.path_and_background.on_the_record} />
         {!executive ? <DeepRecordPanel panel="note" /> : null}
       </>
     ),
