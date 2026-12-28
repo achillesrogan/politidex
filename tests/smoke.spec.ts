@@ -1549,7 +1549,7 @@ async function injectVotingRecordFixture(page: Page) {
           </span>
         </li>
         <li>
-          <span data-fact="">2026-12-20: Yea on senate roll call 340 (On Cloture on the Motion to Proceed S. 4784) — S. 4784
+          <span data-fact="">2026-12-20: Yea on house roll call 7 (On Passage) — H.R. 23
             <span class="vote-plain" data-vote-plain="">Final vote on whether to pass H.R. 23 (Illegitimate Court Counteraction Act), which imposes sanctions against foreign persons (individuals and entities) who assist the International Criminal Court (ICC) in investigating, arresting, detaining, or prosecuting certain individuals. <a class="vote-plain-source cite" href="https://www.congress.gov/bill/119th-congress/house-bill/23" rel="noopener noreferrer">Congress.gov</a></span>
           </span>
         </li>

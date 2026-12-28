@@ -83,6 +83,44 @@ def test_html_and_first_sentence():
     check("E.O. does not split the first sentence", eo.endswith("January 20, 2025."), eo)
     inc = B.first_sentence("The Acme Inc. plant closed. Later.")
     check("Inc. does not split the first sentence", inc == "The Acme Inc. plant closed.", inc)
+    programs = "This bill funds rural broadband programs. The next sentence must stay out."
+    check("programs. keeps original casing and ends the sentence", B.first_sentence(programs) == "This bill funds rural broadband programs.", B.first_sentence(programs))
+    check("modify is not rewritten as modiFY", "modify" in B._protect_abbreviations("modify the program") and "modiFY" not in B._protect_abbreviations("modify the program"))
+    check("clarifying is not rewritten as clariFYing", B._protect_abbreviations("clarifying rules") == "clarifying rules")
+    check("interest. keeps original casing", B.first_sentence("The bill lowers interest. Later.") == "The bill lowers interest.")
+    multi = B.crs_first_sentence(
+        "<p>This bill modifies eligibility for certain programs.</p>"
+        "<p>The bill also clarifying language is not a first sentence.</p>"
+    )
+    check("multi-sentence CRS summaries keep only the first official sentence", multi == "This bill modifies eligibility for certain programs.", multi)
+
+
+def test_disclaimer_br_and_vehicle_titles():
+    print("CRS polish")
+    draft = (
+        "<p>The following analysis is based on draft bill text received on January 3, 2026.</p>"
+        "<p>This bill extends NASA programs through fiscal year 2027.</p>"
+    )
+    first = B.crs_first_sentence(draft)
+    check("draft-text disclaimer is skipped", first == "This bill extends NASA programs through fiscal year 2027.", first)
+    note = B.crs_first_sentence("<p>Note: This summary is based on draft text.</p><p>This bill requires a report.</p>")
+    check("Note disclaimer is skipped", note == "This bill requires a report.", note)
+    glued = B.crs_first_sentence("<p><strong>Ratepayer Protection Act</strong><br/>The bill requires each state to consider certain ratepayer protections.</p>")
+    check("br-separated short titles are not glued onto the first sentence", glued == "The bill requires each state to consider certain ratepayer protections.", glued)
+    spaced = B.strip_html("<p>non-U.S. nationals ( aliens under federal law) and the Act , as amended.</p>")
+    check("HTML stripping normalizes stray spaces", spaced == "non-U.S. nationals (aliens under federal law) and the Act, as amended.", spaced)
+    payloads = B.load_bill_payloads(119, "HR", "6500", [CACHE])
+    record = B.build_record(119, "HR", "6500", payloads)
+    check("rewritten vehicle bills use the current display title", record["short_title"] == "Continuing Appropriations and Extensions Act, 2027", record["short_title"])
+    check("stale Passed House short titles are not used", record["short_title"] != "AGOA Extension Act")
+    stale = B.short_title_from(
+        {"title": "To amend the Public Health Service Act to reauthorize a transplant program."},
+        [
+            {"title": "Charlotte Woodward Organ Transplant Discrimination Prevention Act", "titleType": "Short Title(s) as Passed House"},
+            {"title": "To amend the Public Health Service Act to reauthorize a transplant program.", "titleType": "Display Title"},
+        ],
+    )
+    check("official display titles do not keep a stale parenthetical short title", stale == "", stale)
 
 
 def test_latest_summary_and_fallback():
@@ -164,6 +202,7 @@ if __name__ == "__main__":
     test_normalization()
     test_collect_snapshot_rows()
     test_html_and_first_sentence()
+    test_disclaimer_br_and_vehicle_titles()
     test_latest_summary_and_fallback()
     test_offline_build_and_key_hygiene()
     test_download_flag_required_for_network()

@@ -80,12 +80,26 @@ BILL_RE = re.compile(
     r")\s*(\d+)\b"
 )
 
+# Case-sensitive dotted abbreviations only. Bare tokens such as FY must never
+# match inside ordinary words like "modify".
 ABBREV = (
-    "U.S.C.", "U.S.", "U.S.A.", "D.C.", "No.", "Nos.", "Inc.", "Sec.", "Secs.",
-    "E.O.", "H.R.", "S.J.Res.", "H.J.Res.", "S.Con.Res.", "H.Con.Res.",
-    "S.Res.", "H.Res.", "S.Amdt.", "H.Amdt.", "Amdt.", "Mr.", "Mrs.", "Ms.",
+    "U.S.C.", "U.S.A.", "U.S.", "D.C.", "S.J.Res.", "H.J.Res.", "S.Con.Res.",
+    "H.Con.Res.", "S.Res.", "H.Res.", "S.Amdt.", "H.Amdt.", "H.R.", "E.O.",
+    "Amdt.", "Nos.", "No.", "Inc.", "Secs.", "Sec.", "Mr.", "Mrs.", "Ms.",
     "Dr.", "Jr.", "Sr.", "vs.", "etc.", "e.g.", "i.e.", "Fig.", "Art.",
-    "Gen.", "Gov.", "Sen.", "Rep.", "St.", "Mt.", "a.m.", "p.m.", "FY",
+    "Gen.", "Gov.", "Sen.", "Rep.", "St.", "Mt.", "a.m.", "p.m.",
+)
+DISCLAIMER_RE = re.compile(
+    r"(?i)^(the following analysis is based on draft\b|"
+    r"this summary is based on draft\b|"
+    r"note:)"
+)
+SHORT_TITLE_LEAD_RE = re.compile(
+    r"(?i)^(this|the) (bill|act|resolution|joint resolution|concurrent resolution)\b"
+)
+OFFICIAL_TITLE_RE = re.compile(
+    r"(?i)^(a bill|an original bill|to |providing for|a joint resolution|"
+    r"a concurrent resolution|a resolution|making |establishing )"
 )
 
 
@@ -177,22 +191,31 @@ def load_profiles(profiles_dir):
     return profiles
 
 
+def normalize_crs_spacing(text):
+    value = re.sub(r"\s+", " ", str(text or "")).strip()
+    value = re.sub(r"\(\s+", "(", value)
+    value = re.sub(r"\s+\)", ")", value)
+    value = re.sub(r"\s+([,.;:!?])", r"\1", value)
+    return value
+
+
 def strip_html(value):
     text = str(value or "")
-    text = re.sub(r"(?i)<br\s*/?>", " ", text)
+    text = re.sub(r"(?i)<br\s*/?>", "\n", text)
     text = re.sub(r"(?i)</p>", "\n", text)
     text = re.sub(r"<[^>]+>", " ", text)
     text = html.unescape(text).replace("\xa0", " ")
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n+", "\n", text)
-    return text.strip()
+    return normalize_crs_spacing(text.replace("\n", " "))
 
 
 def paragraphs(value):
     raw = str(value or "")
-    parts = re.split(r"(?i)</p>", raw)
+    raw = re.sub(r"(?i)<br\s*/?>", "\n", raw)
+    raw = re.sub(r"(?i)</p>", "\n", raw)
     out = []
-    for part in parts:
+    for part in re.split(r"\n+", raw):
         text = strip_html(part)
         if text:
             out.append(text)
@@ -206,8 +229,9 @@ def paragraphs(value):
 def _protect_abbreviations(text):
     protected = text
     for abbr in sorted(ABBREV, key=len, reverse=True):
-        protected = re.sub(re.escape(abbr), abbr.replace(".", "\u2024"), protected, flags=re.I)
-    protected = re.sub(r"\b([A-Z])\.", lambda m: m.group(1) + "\u2024", protected)
+        pattern = r"(?<![A-Za-z])" + re.escape(abbr) + r"(?![A-Za-z])"
+        protected = re.sub(pattern, lambda match: match.group(0).replace(".", "\u2024"), protected)
+    protected = re.sub(r"(?<![A-Za-z])([A-Z])\.(?![A-Za-z])", lambda match: match.group(1) + "\u2024", protected)
     return protected
 
 
@@ -222,26 +246,53 @@ def first_sentence(text):
     return re.sub(r"\s+", " ", sentence).strip()
 
 
+def _looks_like_short_title_line(lead, nxt=""):
+    if not lead or len(lead) > 160:
+        return False
+    if SHORT_TITLE_LEAD_RE.match(lead) or DISCLAIMER_RE.match(lead):
+        return False
+    if lead.endswith((".", "!", "?")):
+        return False
+    if nxt and (SHORT_TITLE_LEAD_RE.match(nxt) or re.match(r"^[A-Z][a-z]+s\b", nxt)):
+        return True
+    return not nxt
+
+
+def skip_crs_disclaimers(parts):
+    out = [part for part in parts if part]
+    while out:
+        lead = out[0]
+        if not DISCLAIMER_RE.match(lead):
+            break
+        first = first_sentence(lead)
+        rest = lead[len(first):].strip() if first and lead.startswith(first) else ""
+        if rest:
+            out[0] = rest
+        else:
+            out = out[1:]
+    return out
+
+
 def crs_body_paragraphs(html_text):
-    parts = paragraphs(html_text)
-    if len(parts) >= 2:
-        lead = parts[0]
-        nxt = parts[1]
-        looks_title = (
-            len(lead) <= 160
-            and not re.match(r"(?i)^this (bill|act|resolution|joint resolution|concurrent resolution)\b", lead)
-            and re.match(r"(?i)^this (bill|act|resolution|joint resolution|concurrent resolution)\b", nxt)
+    parts = skip_crs_disclaimers(paragraphs(html_text))
+    if len(parts) >= 2 and _looks_like_short_title_line(parts[0], parts[1]):
+        parts = parts[1:]
+    elif len(parts) == 1:
+        # A glued "Short Title The bill ..." line can survive if <br> was lost.
+        glued = re.match(
+            r"^(.{8,120}?)\s+((?:This|The) (?:bill|act|resolution|joint resolution|concurrent resolution)\b.*)$",
+            parts[0],
         )
-        if looks_title:
-            return parts[1:]
-    return parts
+        if glued and not SHORT_TITLE_LEAD_RE.match(glued.group(1)):
+            parts = [glued.group(2)]
+    return skip_crs_disclaimers(parts)
 
 
 def crs_first_sentence(html_text):
     parts = crs_body_paragraphs(html_text)
     if not parts:
         return ""
-    body = " ".join(parts)
+    body = normalize_crs_spacing(" ".join(parts))
     sentence = first_sentence(body)
     if sentence and not sentence.endswith((".", "!", "?")):
         sentence += "."
@@ -285,20 +336,44 @@ def official_title_from(bill, titles):
     )
 
 
-def short_title_from(bill, titles):
-    short = pick_title(
-        titles,
-        "Short Title(s) as Passed",
+def is_concise_short_title(text):
+    value = str(text or "").strip()
+    if not value or len(value) > 120:
+        return False
+    return not OFFICIAL_TITLE_RE.match(value)
+
+
+def latest_stage_short_title(titles):
+    items = [row for row in (titles or []) if isinstance(row, dict) and str(row.get("title") or "").strip()]
+    stage_needles = (
+        "Short Title(s) as Enacted",
+        "Short Title(s) from ENR",
+        "Short Title(s) as Passed Senate",
+        "Short Title(s) as Passed House",
         "Short Title(s) as Introduced",
         "Short Title",
-        "Display Title",
     )
-    display = str((bill or {}).get("title") or "").strip()
-    candidate = short or display
-    official = official_title_from(bill, titles)
-    if candidate and official and candidate == official and re.match(r"(?i)^(a bill|an original bill|to |providing for|a joint resolution|a concurrent resolution)\b", candidate):
+    for needle in stage_needles:
+        for row in items:
+            kind = str(row.get("titleType") or row.get("type") or "")
+            title = str(row.get("title") or "").strip()
+            if needle.lower() in kind.lower() and is_concise_short_title(title):
+                return title
+    return ""
+
+
+def short_title_from(bill, titles):
+    display = display_title_from(bill, titles)
+    bill_title = str((bill or {}).get("title") or "").strip()
+    for candidate in (bill_title, display):
+        if is_concise_short_title(candidate):
+            return candidate
+    if display and not is_concise_short_title(display):
         return ""
-    return candidate
+    staged = latest_stage_short_title(titles)
+    if staged and bill_title and is_concise_short_title(bill_title) and staged != bill_title:
+        return ""
+    return staged if is_concise_short_title(staged) else ""
 
 
 def display_title_from(bill, titles):
@@ -452,8 +527,7 @@ def build_record(congress, bill_type, number, payloads, retrieved_at=None):
     short = short_title_from(bill, titles)
     chosen = select_crs_summary(summaries)
     crs_html = (chosen or {}).get("text") or ""
-    crs_text = " ".join(crs_body_paragraphs(crs_html)) if crs_html else ""
-    crs_text = re.sub(r"\s+", " ", crs_text).strip()
+    crs_text = normalize_crs_spacing(" ".join(crs_body_paragraphs(crs_html))) if crs_html else ""
     first = crs_first_sentence(crs_html) if crs_html else ""
     policy = ""
     area = bill.get("policyArea")
