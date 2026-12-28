@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-27T23:35:34+00:00",
+ "generated_at": "2026-12-27T23:54:50+00:00",
  "source_name": "Federal Election Commission — State Election Offices",
  "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/",
  "vote_gov_url": "https://vote.gov/",
@@ -608,6 +608,78 @@
     {
      "office": "City of Houston City Secretary / Elections",
      "url": "https://www.houstontx.gov/citysec/"
+    }
+   ]
+  },
+  "48453": {
+   "kind": "county",
+   "fips": "48453",
+   "slug": "travis",
+   "name": "Travis County",
+   "state": "TX",
+   "lookup_url": "https://www.traviscountytx.gov/commissioners-court/gis-comm-pct",
+   "lookup_label": "Travis County Commissioner Precinct Lookup",
+   "lookup_heading": "Official Travis County precinct lookup",
+   "split_note": "Split jurisdiction: a Travis County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Travis County Clerk Elections",
+     "url": "https://votetravis.gov/"
+    },
+    {
+     "office": "Travis County Voter Lookup",
+     "url": "https://votetravis.gov/voter-lookup/"
+    }
+   ]
+  },
+  "4805000": {
+   "kind": "place",
+   "fips": "4805000",
+   "slug": "austin",
+   "name": "City of Austin",
+   "state": "TX",
+   "lookup_url": "https://www.austintexas.gov/council/district-map",
+   "lookup_label": "City Council District Map",
+   "lookup_heading": "Official Austin council district lookup",
+   "split_note": "Split jurisdiction: an Austin ZIP can overlap more than one City Council district. Every listed district official is shown until an official address lookup confirms the district.",
+   "offices": [
+    {
+     "office": "City of Austin City Clerk / Elections",
+     "url": "https://www.austintexas.gov/clerk/programs/elections"
+    }
+   ]
+  },
+  "48439": {
+   "kind": "county",
+   "fips": "48439",
+   "slug": "tarrant",
+   "name": "Tarrant County",
+   "state": "TX",
+   "lookup_url": "https://www.tarrantcountytx.gov/en/elections/interactive-maps/voting-precinct-maps.html",
+   "lookup_label": "Tarrant County voting precinct maps",
+   "lookup_heading": "Official Tarrant County precinct lookup",
+   "split_note": "Split jurisdiction: a Tarrant County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Tarrant County Elections",
+     "url": "https://www.tarrantcountytx.gov/en/elections.html"
+    }
+   ]
+  },
+  "4827000": {
+   "kind": "place",
+   "fips": "4827000",
+   "slug": "fort-worth",
+   "name": "City of Fort Worth",
+   "state": "TX",
+   "lookup_url": "https://www.fortworthtexas.gov/my-area",
+   "lookup_label": "My Area council district lookup",
+   "lookup_heading": "Official Fort Worth council district lookup",
+   "split_note": "Split jurisdiction: a Fort Worth ZIP can overlap more than one City Council district. Every listed district official is shown until an official address lookup confirms the district.",
+   "offices": [
+    {
+     "office": "City of Fort Worth City Secretary / Elections",
+     "url": "https://www.fortworthtexas.gov/departments/citysecretary/elections"
     }
    ]
   }

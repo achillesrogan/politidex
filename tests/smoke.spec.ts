@@ -428,8 +428,8 @@ test("a mocked second metro ZIP lookup renders local officials with no UI change
         present: true,
         offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
         local_offices: {
-          "48453": { kind: "county", fips: "48453", slug: "travis", name: "Travis County", lookup_url: "https://www.traviscountytx.gov/", lookup_label: "Travis County precinct lookup", lookup_heading: "Official Travis County precinct lookup", offices: [{ office: "Travis County Elections", url: "https://votetravis.gov/" }] },
-          "4805000": { kind: "place", fips: "4805000", slug: "austin", name: "City of Austin", lookup_url: "https://www.austintexas.gov/department/city-council", lookup_label: "Austin City Council districts", lookup_heading: "Official Austin council lookup", offices: [{ office: "City of Austin Elections", url: "https://www.austintexas.gov/elections" }] },
+          "48453": { kind: "county", fips: "48453", slug: "travis", name: "Travis County", lookup_url: "https://www.traviscountytx.gov/commissioners-court/gis-comm-pct", lookup_label: "Travis County Commissioner Precinct Lookup", lookup_heading: "Official Travis County precinct lookup", offices: [{ office: "Travis County Clerk Elections", url: "https://votetravis.gov/" }] },
+          "4805000": { kind: "place", fips: "4805000", slug: "austin", name: "City of Austin", lookup_url: "https://www.austintexas.gov/council/district-map", lookup_label: "City Council District Map", lookup_heading: "Official Austin council district lookup", offices: [{ office: "City of Austin City Clerk / Elections", url: "https://www.austintexas.gov/clerk/programs/elections" }] },
         },
       }),
     });
@@ -469,11 +469,86 @@ test("a mocked second metro ZIP lookup renders local officials with no UI change
   await expect(page.getByText("Place: City of Austin")).toBeVisible();
   await expect(page.getByRole("link", { name: "County Judge Example" })).toHaveAttribute("href", "/p/tx-travis-county-judge");
   await expect(page.getByRole("link", { name: "Mayor Example" })).toHaveAttribute("href", "/p/tx-austin-mayor");
-  await expect(page.getByRole("link", { name: "Travis County precinct lookup" })).toHaveAttribute("href", "https://www.traviscountytx.gov/");
-  await expect(page.getByRole("link", { name: "Austin City Council districts" })).toHaveAttribute("href", "https://www.austintexas.gov/department/city-council");
-  await expect(page.getByRole("link", { name: "Travis County Elections" })).toHaveAttribute("href", "https://votetravis.gov/");
-  await expect(page.getByRole("link", { name: "City of Austin Elections" })).toHaveAttribute("href", "https://www.austintexas.gov/elections");
+  await expect(page.getByRole("link", { name: "Travis County Commissioner Precinct Lookup" })).toHaveAttribute("href", "https://www.traviscountytx.gov/commissioners-court/gis-comm-pct");
+  await expect(page.getByRole("link", { name: "City Council District Map" })).toHaveAttribute("href", "https://www.austintexas.gov/council/district-map");
+  await expect(page.getByRole("link", { name: "Travis County Clerk Elections" })).toHaveAttribute("href", "https://votetravis.gov/");
+  await expect(page.getByRole("link", { name: "City of Austin City Clerk / Elections" })).toHaveAttribute("href", "https://www.austintexas.gov/clerk/programs/elections");
   expect(page.url()).not.toContain("78701");
+});
+
+test("Fort Worth / Tarrant ZIP lookup shows local officials and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "76102": {
+            split: false,
+            districts: [{ state: "TX", district: 12, share: 1 }],
+            counties: [{ fips: "48439", name: "Tarrant County", land_share: 1 }],
+            places: [{ fips: "4827000", name: "Fort Worth city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48439": { kind: "county", fips: "48439", slug: "tarrant", name: "Tarrant County", lookup_url: "https://www.tarrantcountytx.gov/en/elections/interactive-maps/voting-precinct-maps.html", lookup_label: "Tarrant County voting precinct maps", lookup_heading: "Official Tarrant County precinct lookup", offices: [{ office: "Tarrant County Elections", url: "https://www.tarrantcountytx.gov/en/elections.html" }] },
+          "4827000": { kind: "place", fips: "4827000", slug: "fort-worth", name: "City of Fort Worth", lookup_url: "https://www.fortworthtexas.gov/my-area", lookup_label: "My Area council district lookup", lookup_heading: "Official Fort Worth council district lookup", offices: [{ office: "City of Fort Worth City Secretary / Elections", url: "https://www.fortworthtexas.gov/departments/citysecretary/elections" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          "48439": { fips: "48439", slug: "tarrant", kind: "county", name: "Tarrant County" },
+          "4827000": { fips: "4827000", slug: "fort-worth", kind: "place", name: "City of Fort Worth" },
+        },
+        officials: [
+          { slug: "tx-tarrant-county-judge", name: "County Judge Example", office: "Tarrant County Judge", jurisdiction: "tarrant", county_fips: "48439", scope: "countywide" },
+          { slug: "tx-fort-worth-mayor", name: "Mayor Example", office: "Mayor of Fort Worth", jurisdiction: "fort-worth", place_fips: "4827000", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("76102");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
+  await expect(page.getByText("County: Tarrant County")).toBeVisible();
+  await expect(page.getByText("Place: City of Fort Worth")).toBeVisible();
+  await expect(page.getByRole("link", { name: "County Judge Example" })).toHaveAttribute("href", "/p/tx-tarrant-county-judge");
+  await expect(page.getByRole("link", { name: "Mayor Example" })).toHaveAttribute("href", "/p/tx-fort-worth-mayor");
+  await expect(page.getByRole("link", { name: "Tarrant County voting precinct maps" })).toHaveAttribute("href", "https://www.tarrantcountytx.gov/en/elections/interactive-maps/voting-precinct-maps.html");
+  await expect(page.getByRole("link", { name: "My Area council district lookup" })).toHaveAttribute("href", "https://www.fortworthtexas.gov/my-area");
+  await expect(page.getByRole("link", { name: "Tarrant County Elections" })).toHaveAttribute("href", "https://www.tarrantcountytx.gov/en/elections.html");
+  await expect(page.getByRole("link", { name: "City of Fort Worth City Secretary / Elections" })).toHaveAttribute("href", "https://www.fortworthtexas.gov/departments/citysecretary/elections");
+  expect(page.url()).not.toContain("76102");
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
 });
 
 test("a Houston local official profile degrades when the snapshot is absent", async ({ page }) => {
