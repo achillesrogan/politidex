@@ -119,6 +119,7 @@ python3 ingest/geo_crosswalk.py --relationship data/raw/geo/tab20_cd11920_zcta52
 python3 ingest/election_offices.py                         # official state election-office links
 python3 ingest/candidates_fec.py --download                # 2027/2028 FEC filings; mailing addresses dropped
 python3 ingest/vote_patterns.py                            # neutral roll-call pattern counts
+python3 ingest/bill_summaries.py --download                # official Congress.gov titles and CRS summaries for every unique voted bill; --limit N is a smoke-run cap only
 python3 ingest/state_legislature_tx.py --download          # Texas legislators; Open States is an index only
 python3 ingest/local_houston_harris.py --download          # Houston / Harris County local officials from official pages
 python3 ingest/local_austin_travis.py --download           # Austin / Travis County local officials from official pages
