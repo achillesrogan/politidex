@@ -1,0 +1,28 @@
+                                     MILITARY CONSTRUCTION, VETERANS AFFAIRS, AND RELATED AGENCIES
+                                                      [Community Project Funding]
+                                                                                                                               House           House
+        Account      State                            Project                                    Location                     Amount        Requestor(s)
+Army                AL     Access Control Point                                     Anniston Army Depot                      $18,000,000 Rogers
+                           Joint Interagency Task Force-South Command and Control
+Army                FL                                                              Naval Air Station Key West                50,000,000
+                           Facility                                                                                                      Gimenez
+Army                OK     Automation-Aided Instruction Building                    Fort Sill                                  9,300,000 Cole
+Navy                CA     Child Development Center                                 Naval Air Weapons Station China Lake       8,900,000 Fong
+Navy                CA     F-35 Aircraft Maintenance Hangar                         Naval Air Station Lemoore                 17,000,000 Fong
+Navy                FL     Communications Infrastructure                            USMC Support Facility Blount Island       45,425,000 Rutherford
+Navy                FL     Child Development Center                                 Naval Air Station Jacksonville             4,575,000 Rutherford
+Navy                GU     Defense Access Roads                                     Guam                                      50,000,000 Moylan
+                                                                                    Joint Expeditionary Base Little Creek–
+Navy                VA      EOD Expeditionary Mine Countermeasures Facility                                                   12,000,000
+                                                                                    Fort Story                                           Kiggans
+Navy                VA      Power Upgrades (Pier 14)                                Naval Station Norfolk                     15,000,000 Kiggans
+Navy                VA      Shore Power for Virginia Class Submarines               Naval Weapons Station Yorktown             2,200,000 Wittman
+Air Force           NE      Survivable Airborne Operations Center                   Offutt Air Force Base                     29,800,000 Bacon, Flood
+Air Force           UT      F-35 Canopy Repair Facility                             Hill Air Force Base                        2,600,000 Moore
+Defense-wide        AL      General Purpose Warehouse                               Anniston Army Depot                       32,000,000 Rogers
+Defense-wide        NC      SOF Forward Operating Base Freedom Upgrades             Fort Bragg                                44,700,000 Hudson
+Defense-wide        NC      SOF Joint Intelligence Center                           Fort Bragg                                 5,300,000 Hudson
+Army Reserve        KY      Aviation Support Facility                               Fort Knox                                 50,000,000 Guthrie
+Navy Reserve        TX      Maintenance Hangar                                      Naval Air Station Fort Worth              50,000,000 Ellzey
+Air Force Reserve   GA      Entry Control Facility                                  Dobbins Air Reserve Base                   3,200,000 Loudermilk
+

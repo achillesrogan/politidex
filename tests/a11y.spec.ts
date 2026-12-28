@@ -259,6 +259,10 @@ async function injectA11yVotingRecord(page: { goto: (url: string) => Promise<unk
         <li>
           <span>2026-12-20: Yea on house roll call 7 (On Passage) — H.R. 23
             <span class="vote-plain" data-vote-plain="">Final vote on whether to pass H.R. 23 (Illegitimate Court Counteraction Act), which imposes sanctions against foreign persons (individuals and entities) who assist the International Criminal Court (ICC) in investigating, arresting, detaining, or prosecuting certain individuals. <a class="vote-plain-source cite" href="https://www.congress.gov/bill/119th-congress/house-bill/23" rel="noopener noreferrer">Congress.gov</a></span>
+            <span class="vote-earmark">
+              <span class="vote-earmark-badge" data-earmark-badge="">Earmarks Disclosed</span>
+              <span class="vote-earmark-note" data-earmark-note="">Earmarks are member-requested Community Project Funding or Congressionally Directed Spending projects directed to specific recipients or locations. Official Congressional disclosures list these projects for this measure. <a class="vote-earmark-source cite" href="https://www.appropriations.senate.gov/wp-content/uploads/media/doc/fy26_ag_cds_public_law.pdf" rel="noopener noreferrer">Senate Appropriations (Ag CDS/CPF)</a></span>
+            </span>
           </span>
         </li>
       </ul>`;
@@ -281,6 +285,8 @@ test("voting-record plain-English summaries have no serious axe violations", asy
   }
   await injectA11yVotingRecord(page);
   await expect(page.locator("#voting-record [data-vote-plain]")).toBeVisible();
+  await expect(page.locator("#voting-record [data-earmark-badge]")).toBeVisible();
+  await expect(page.locator("#voting-record [data-earmark-note]")).toBeVisible();
   const results = await new AxeBuilder({ page }).analyze();
   const serious = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
   expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);
@@ -291,6 +297,8 @@ test.describe("mobile voting-record summaries", () => {
   test("plain-English vote summaries have no serious axe violations at 390x844", async ({ page }) => {
     await injectA11yVotingRecord(page);
     await expect(page.locator("#voting-record [data-vote-plain]")).toBeVisible();
+    await expect(page.locator("#voting-record [data-earmark-badge]")).toBeVisible();
+    await expect(page.locator("#voting-record [data-earmark-note]")).toBeVisible();
     const results = await new AxeBuilder({ page }).analyze();
     const serious = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
     expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);

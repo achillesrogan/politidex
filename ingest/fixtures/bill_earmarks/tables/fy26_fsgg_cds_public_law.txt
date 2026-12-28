@@ -1,0 +1,19 @@
+     State                  Account                              Project Name                         Recipient           Amount       Requestor(s)
+                                                                                                                           ($)
+ AK           National Archives and Records Ad-      Arctic Digital library Project          Alaska library Network         100,000 Murkowski
+                ministration (NARA)
+ AK           National Archives and Records Ad-      Voices Across Generations, A Native     Alaska Music Archives          285,000 Murkowski
+                ministration (NARA)                     Alaska Audio Preservation Project
+ AK           National Archives and Records Ad-      Voices of Our Ancestors: Preserving     Wrangell Cooperative As-       130,000 Murkowski
+                ministration (NARA)                    Elders' Knowledge                        sociation
+ co           National Archives and Records Ad-      History PreseNation and Education       University of Colorado         348,000 Bennet,
+                ministration (NARA)                                                            Colorado Springs                       Hickenlooper
+ GA           National Archives and Records Ad-      Supporting the Preservation and         Columbus State Univer-         175,000 Ossoff,
+                ministration (NARA)                    Public Accessibility of United          sity                                   Warnock
+                                                       States Military History in Colum-
+                                                       bus, Georgia
+HI           National Archives and Records Ad-       Bishop Museum Digitization              Bishop Museum                1,581,000 Hirono, Schatz
+               ministration !NARA)
+IL           National Archives and Records Ad-      Digitization Initiative                  Eureka College                 200,000 Durbin
+               ministration (NARA)
+IL           National Archives and Records Ad-      Digitization Initiative                  Galena-Jo Daviess Coun-        300,000 Durbin

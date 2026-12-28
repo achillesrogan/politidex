@@ -42,6 +42,22 @@ declare module "@/lib/org-display.mjs" {
   export function relativeBar(value: number, max: number): number;
 }
 
+declare module "@/lib/bill-earmarks.mjs" {
+  export function loadBillEarmarks(file?: string | null): Record<string, unknown>;
+  export function earmarkForVote(vote: unknown, earmarksMap?: Record<string, unknown> | null): {
+    label?: string;
+    badge?: string;
+    note?: string;
+    project_count?: number | null;
+    disclosed_amount_usd?: number | null;
+    sources?: Array<{ label?: string; url?: string }>;
+  } | null;
+  export function earmarkCopyIsClean(text?: string | null): boolean;
+  export function earmarkNote(record?: unknown): string;
+  export function earmarkSources(record?: unknown): Array<{ label: string; url: string }>;
+  export function earmarkBadgeLabel(record?: unknown): string;
+}
+
 declare module "@/lib/vote-summary.mjs" {
   export function votePlainSummary(vote: unknown, extras?: unknown): string | null;
   export function summarizeVote(vote: unknown, extras?: unknown): string | null;
