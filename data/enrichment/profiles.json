@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "note": "Optional verified enrichment and path_and_background records keyed by profile slug. Later data updates add official-source rows here without changing the schema.",
+  "profiles": {}
+}

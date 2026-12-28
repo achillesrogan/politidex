@@ -2320,3 +2320,36 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
     max-width: 100%;
   }
 }
+.field-app .profile-cite-link,
+.field-app .official-link-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: .2rem 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.field-app .official-link-list,
+.field-app .coverage-indicators,
+.field-app .path-and-background .posts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.field-app .path-and-background h3,
+.field-app .path-background-group,
+.field-app .path-background-quotes {
+  margin: .55rem 0 .2rem;
+}
+.field-app .path-and-background blockquote {
+  margin: 0 0 .25rem;
+  padding: 0;
+}
+.field-app .path-and-background blockquote p { margin: 0 0 .2rem; }
+.field-app #overview.lcd { padding: 12px; }
+.field-app .coverage-status { text-transform: none; }
+.field-app .path-and-background .fact-source,
+.field-app .profile-section .fact-source {
+  display: inline;
+}

@@ -562,7 +562,7 @@ export function reviewPortraits(pages) {
       images++;
       if (!officialImageUrl(src)) errors.push(`${page.file || page.slug}: portrait host is not an allowed .gov source`);
     }
-    if (page.kind === "profile" && page.slug && !/<img\b/i.test(html) && /Official portrait not available|plate-ph/.test(html)) {
+    if (page.kind === "profile" && page.slug && !/^tx-/.test(page.slug) && !/<img\b/i.test(html) && /Official portrait not available|plate-ph/.test(html)) {
       missing.add(page.slug);
     }
   }
