@@ -608,7 +608,10 @@
 }
 .field-app .zip-lookup-controls .chip,
 .field-app #zip-lookup-go,
-.field-app #zip-lookup-clear {
+.field-app #zip-lookup-clear,
+.field-app #officials-report-open,
+.field-app #officials-report-print,
+.field-app #officials-report-close {
   min-height: 44px;
   min-width: 44px;
   padding: .45rem .8rem;
@@ -2167,4 +2170,148 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
   .field-app .org-profile-header { margin-bottom: .7rem; padding-bottom: .55rem; }
   .field-app .org-tabs { padding-bottom: .35rem; }
   .field-app .crumbs ol { padding: 0; }
+}
+
+.field-app .officials-report-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: .75rem;
+  overflow: auto;
+  background: #041012cc;
+}
+.field-app .officials-report {
+  width: min(52rem, 100%);
+  margin: 0 auto 1.5rem;
+  background: #f7f4ec;
+  color: #1b1b1b;
+  border: 1px solid #cfc6b4;
+  border-radius: 10px;
+  box-shadow: 0 16px 40px #0008;
+}
+.field-app .officials-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: .75rem .85rem 0;
+}
+.field-app .officials-report-actions .chip {
+  background: #1c4f58;
+  color: #f4fff8;
+  border-color: #2c555c;
+}
+.field-app .officials-report-sheet {
+  padding: .85rem 1rem 1.1rem;
+}
+.field-app .officials-report-header h2,
+.field-app .officials-report-section h3 {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #1b1b1b;
+}
+.field-app .officials-report-header h2 { margin: .15rem 0 .35rem; font-size: 1.35rem; }
+.field-app .officials-report-kicker,
+.field-app .officials-report-date,
+.field-app .officials-report-note,
+.field-app .officials-report-line,
+.field-app .officials-report-role,
+.field-app .officials-report-source,
+.field-app .officials-report-footer {
+  color: #333;
+  font-size: .92rem;
+}
+.field-app .officials-report-scope { font-weight: 650; margin: .2rem 0; }
+.field-app .officials-report-section { margin: 1rem 0 0; }
+.field-app .officials-report-section h3 { margin: 0 0 .45rem; font-size: 1.05rem; }
+.field-app .officials-report-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
+.field-app .officials-report-card {
+  display: grid;
+  grid-template-columns: 3.1rem minmax(0, 1fr);
+  gap: .7rem;
+  padding: .65rem;
+  border: 1px solid #d8d0c0;
+  border-radius: 8px;
+  background: #fff;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.field-app .officials-report-thumb {
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e7e1d4;
+  display: grid;
+  place-items: center;
+}
+.field-app .officials-report-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.field-app .officials-report-monogram { font-weight: 700; color: #1c4f58; }
+.field-app .officials-report-name { margin: 0; font-weight: 700; }
+.field-app .officials-report-name a,
+.field-app .officials-report-source a { color: #0b3d4a; overflow-wrap: anywhere; }
+.field-app .officials-report-role,
+.field-app .officials-report-line,
+.field-app .officials-report-source { margin: .15rem 0 0; }
+.field-app .officials-report-footer { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #d8d0c0; }
+.field-app .officials-report-copy { min-width: 0; }
+
+@media print {
+  html.officials-report-open,
+  html.officials-report-open body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  html.officials-report-open .field-app,
+  html.officials-report-open .field-app * {
+    visibility: hidden !important;
+  }
+  html.officials-report-open .officials-report,
+  html.officials-report-open .officials-report * {
+    visibility: visible !important;
+  }
+  html.officials-report-open .officials-report-backdrop {
+    position: static;
+    inset: auto;
+    display: block;
+    padding: 0;
+    overflow: visible;
+    background: #fff;
+  }
+  html.officials-report-open .officials-report {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+    color: #000;
+  }
+  html.officials-report-open .officials-report-actions {
+    display: none !important;
+  }
+  html.officials-report-open .officials-report-sheet,
+  html.officials-report-open .officials-report-card,
+  html.officials-report-open .officials-report-header,
+  html.officials-report-open .officials-report-footer {
+    color: #000;
+    background: #fff;
+  }
+  html.officials-report-open .officials-report-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border-color: #000;
+  }
+  html.officials-report-open .officials-report-source a,
+  html.officials-report-open .officials-report-name a {
+    color: #000;
+    text-decoration: underline;
+  }
+  html.officials-report-open .officials-report-sheet {
+    overflow: visible;
+    max-width: 100%;
+  }
 }

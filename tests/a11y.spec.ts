@@ -382,6 +382,37 @@ test.describe("mobile street address lookup cards", () => {
   });
 });
 
+test("My Elected Officials Report dialog has no serious axe violations", async ({ page }) => {
+  await mockA11yZipLookup(page);
+  await page.goto("/");
+  await page.locator(".field-app").waitFor();
+  await page.locator("#name-filter").fill("77008");
+  await page.locator("#zip-lookup-go").click();
+  await page.getByRole("button", { name: "My Elected Officials Report" }).click();
+  const dialog = page.getByRole("dialog", { name: "My Elected Officials Report" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute("aria-modal", "true");
+  const results = await new AxeBuilder({ page }).analyze();
+  const serious = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
+  expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);
+});
+
+test.describe("mobile officials report dialog", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("report dialog has no serious axe violations at 390x844", async ({ page }) => {
+    await mockA11yZipLookup(page);
+    await page.goto("/");
+    await page.locator(".field-app").waitFor();
+    await page.locator("#name-filter").fill("77008");
+    await page.locator("#zip-lookup-go").click();
+    await page.getByRole("button", { name: "My Elected Officials Report" }).click();
+    await expect(page.getByRole("dialog", { name: "My Elected Officials Report" })).toBeVisible();
+    const results = await new AxeBuilder({ page }).analyze();
+    const serious = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
+    expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);
+  });
+});
+
 test.describe("mobile home filters", () => {
   test.use({ viewport: { width: 390, height: 844 } });
   test("collapsed catalog filters have no serious axe violations", async ({ page }) => {

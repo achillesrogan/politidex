@@ -2478,3 +2478,141 @@ test.describe("mobile street address lookup", () => {
     await expectNoHorizontalOverflow(page);
   });
 });
+
+async function expectOfficialsReport(page: Page) {
+  const dialog = page.getByRole("dialog", { name: "My Elected Officials Report" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "My Elected Officials Report" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Federal", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "State", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Local", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Print / Save as PDF" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
+  await expect(dialog.getByText(/non-government civic field guide/i)).toBeVisible();
+  await expect(dialog.getByText(/corrections@politidex\.icu/).first()).toBeVisible();
+  await expect(dialog.getByText("Main St")).toHaveCount(0);
+}
+
+test("ZIP lookup opens an ephemeral My Elected Officials Report without leaking the ZIP", async ({ page }) => {
+  const leaked: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("77008")) leaked.push(request.url());
+  });
+  await mockHoustonZipLookup(page);
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        members: [
+          { slug: "tx-senate-a", name: "Senate A", chamber: "senate", state: "TX", district: null, party: "Republican", source_url: "https://bioguide.congress.gov/search/bio/A000001" },
+          { slug: "tx-house-18", name: "House Eighteen", chamber: "house", state: "TX", district: 18, party: "Democratic", source_url: "https://bioguide.congress.gov/search/bio/B000002" },
+          { slug: "tx-house-7", name: "House Seven", chamber: "house", state: "TX", district: 7, party: "Republican", source_url: "https://bioguide.congress.gov/search/bio/C000003" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#name-filter").fill("77008");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-lookup-results")).toBeVisible();
+  const beforeUrl = page.url();
+  const beforeStore = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, cookie: document.cookie }));
+  await page.getByRole("button", { name: "My Elected Officials Report" }).click();
+  await expectOfficialsReport(page);
+  await expect(page.getByRole("dialog", { name: "My Elected Officials Report" }).getByRole("link", { name: "House Eighteen" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "My Elected Officials Report" }).locator("a[href*='senate.texas.gov']").first()).toBeVisible();
+  expect(page.url()).toBe(beforeUrl);
+  expect(page.url()).not.toContain("77008");
+  expect(new URL(page.url()).search).toBe("");
+  expect(leaked).toEqual([]);
+  const afterOpen = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, cookie: document.cookie }));
+  expect(afterOpen).toEqual(beforeStore);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "My Elected Officials Report" })).toHaveCount(0);
+  expect(page.url()).toBe(beforeUrl);
+  const afterClose = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, cookie: document.cookie }));
+  expect(afterClose).toEqual(beforeStore);
+});
+
+test("street address lookup opens My Elected Officials Report with public geography only", async ({ page }) => {
+  const leaked: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("Main") || request.url().includes("Houston") || request.url().includes("77008")) leaked.push(request.url());
+  });
+  await mockHoustonZipLookup(page);
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        members: [
+          { slug: "tx-senate-a", name: "Senate A", chamber: "senate", state: "TX", district: null, party: "Republican" },
+          { slug: "tx-house-18", name: "House Eighteen", chamber: "house", state: "TX", district: 18, party: "Democratic" },
+          { slug: "tx-house-7", name: "House Seven", chamber: "house", state: "TX", district: 7, party: "Republican" },
+        ],
+      }),
+    });
+  });
+  await mockAddressLookup(page, {
+    matched: true,
+    stateFips: "48",
+    stateCode: "TX",
+    congressionalDistrict: "TX-18",
+    stateSenateDistrict: "15",
+    stateHouseDistrict: "145",
+    countyFips: "48201",
+    countyName: "Harris County",
+    placeFips: "4835000",
+    placeName: "Houston city",
+    zip: "77008",
+    source: "U.S. Census Bureau Geocoder",
+    sourceUrl: "https://geocoding.geo.census.gov/",
+  });
+  await page.goto("/");
+  await page.locator("#name-filter").fill(SAMPLE_ADDRESS);
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-lookup-results")).toBeVisible();
+  const beforeUrl = page.url();
+  const beforeStore = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, cookie: document.cookie }));
+  leaked.length = 0;
+  await page.getByRole("button", { name: "My Elected Officials Report" }).click();
+  await expectOfficialsReport(page);
+  const dialog = page.getByRole("dialog", { name: "My Elected Officials Report" });
+  await expect(dialog.getByText("Houston, TX · TX-18 · TX Senate 15 · TX House 145")).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "House Eighteen" })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "House Seven" })).toHaveCount(0);
+  await expect(dialog.getByText("123 Main St")).toHaveCount(0);
+  expect(page.url()).toBe(beforeUrl);
+  expect(page.url()).not.toContain("Main");
+  expect(page.url()).not.toContain("77008");
+  expect(leaked).toEqual([]);
+  const afterOpen = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, cookie: document.cookie }));
+  expect(JSON.stringify(afterOpen)).not.toContain("Main");
+  expect(afterOpen.session).toEqual(beforeStore.session);
+  expect(afterOpen.cookie).toBe(beforeStore.cookie);
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(page.url()).toBe(beforeUrl);
+});
+
+test.describe("mobile officials report", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("My Elected Officials Report stays readable at 390x844", async ({ page }) => {
+    await mockHoustonZipLookup(page);
+    await page.goto("/");
+    await page.locator("#name-filter").fill("77008");
+    await page.locator("#zip-lookup-go").click();
+    const open = page.getByRole("button", { name: "My Elected Officials Report" });
+    await expect(open).toBeVisible();
+    const box = await open.boundingBox();
+    expect(box).toBeTruthy();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    await open.click();
+    await expectOfficialsReport(page);
+    await expectNoHorizontalOverflow(page);
+    const printBox = await page.getByRole("button", { name: "Print / Save as PDF" }).boundingBox();
+    expect(printBox).toBeTruthy();
+    expect(printBox!.height).toBeGreaterThanOrEqual(44);
+  });
+});
