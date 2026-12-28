@@ -1168,8 +1168,8 @@ async function mockHoustonZipLookup(page: Page, gate?: Promise<void>) {
         present: true,
         offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
         local_offices: {
-          "48201": { lookup_url: "https://www.harriscountytx.gov/Harris-County-Commissioner-Court-Precincts", offices: [{ office: "Harris County Clerk Elections", url: "https://www.harrisvotes.com/" }] },
-          "4835000": { lookup_url: "https://www.houstontx.gov/council/whoismycm.html", offices: [{ office: "City Secretary / Elections", url: "https://www.houstontx.gov/citysec/" }] },
+          "48201": { kind: "county", fips: "48201", slug: "harris", name: "Harris County", lookup_url: "https://www.harriscountytx.gov/Harris-County-Commissioner-Court-Precincts", lookup_label: "Harris County Commissioner Court Precincts", lookup_heading: "Official Harris County precinct lookup", offices: [{ office: "Harris County Clerk Elections", url: "https://www.harrisvotes.com/" }] },
+          "4835000": { kind: "place", fips: "4835000", slug: "houston", name: "City of Houston", lookup_url: "https://www.houstontx.gov/council/whoismycm.html", lookup_label: "Who Is My Council Member?", lookup_heading: "Official Houston council lookup", offices: [{ office: "City of Houston City Secretary / Elections", url: "https://www.houstontx.gov/citysec/" }] },
         },
       }),
     });
@@ -1206,8 +1206,8 @@ async function mockHoustonZipLookup(page: Page, gate?: Promise<void>) {
       body: JSON.stringify({
         present: true,
         officials: [
-          { slug: "tx-harris-county-judge", name: "Lina Hidalgo", office: "Harris County Judge", jurisdiction: "harris", scope: "countywide" },
-          { slug: "tx-houston-mayor", name: "John Whitmire", office: "Mayor of Houston", jurisdiction: "houston", scope: "citywide" },
+          { slug: "tx-harris-county-judge", name: "Lina Hidalgo", office: "Harris County Judge", jurisdiction: "harris", county_fips: "48201", scope: "countywide" },
+          { slug: "tx-houston-mayor", name: "John Whitmire", office: "Mayor of Houston", jurisdiction: "houston", place_fips: "4835000", scope: "citywide" },
         ],
       }),
     });
@@ -1280,5 +1280,249 @@ test.describe("mobile ZIP lookup", () => {
     expect(resultsBox!.y).toBeLessThan(844);
     await expect(page.locator("#zip-state-legislature")).toBeVisible();
     await expect(page.locator("#zip-local-officials")).toBeVisible();
+    await expect(page.locator("#zip-federal")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Federal", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "State", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Local", exact: true })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
   });
+});
+
+type GroupedZipCase = {
+  zip: string;
+  district: { state: string; district: number; share: number };
+  sldu: { state: string; district: number; label: string; share: number };
+  sldl: { state: string; district: number; label: string; share: number };
+  county: { fips: string; name: string; slug: string };
+  place: { fips: string; name: string; slug: string };
+  senator: { slug: string; name: string };
+  house: { slug: string; name: string };
+  stateSenator: { slug: string; name: string };
+  stateRep: { slug: string; name: string };
+  countyOfficial: { slug: string; name: string; office: string };
+  cityOfficial: { slug: string; name: string; office: string };
+  lookupLabel: string;
+  lookupUrl: string;
+  electionLabel: string;
+  electionUrl: string;
+};
+
+const groupedZipCases: GroupedZipCase[] = [
+  {
+    zip: "77008",
+    district: { state: "TX", district: 18, share: 1 },
+    sldu: { state: "TX", district: 15, label: "TX-SD-15", share: 1 },
+    sldl: { state: "TX", district: 145, label: "TX-HD-145", share: 1 },
+    county: { fips: "48201", name: "Harris County", slug: "harris" },
+    place: { fips: "4835000", name: "City of Houston", slug: "houston" },
+    senator: { slug: "tx-senate-example", name: "Senate Example" },
+    house: { slug: "tx-house-18", name: "House Eighteen" },
+    stateSenator: { slug: "tx-sen-15", name: "Molly Cook" },
+    stateRep: { slug: "tx-rep-145", name: "Christina Morales" },
+    countyOfficial: { slug: "tx-harris-county-judge", name: "Lina Hidalgo", office: "Harris County Judge" },
+    cityOfficial: { slug: "tx-houston-mayor", name: "John Whitmire", office: "Mayor of Houston" },
+    lookupLabel: "Who Is My Council Member?",
+    lookupUrl: "https://www.houstontx.gov/council/whoismycm.html",
+    electionLabel: "Harris County Elections",
+    electionUrl: "https://example.invalid/harris-elections",
+  },
+  {
+    zip: "78701",
+    district: { state: "TX", district: 37, share: 1 },
+    sldu: { state: "TX", district: 14, label: "TX-SD-14", share: 1 },
+    sldl: { state: "TX", district: 49, label: "TX-HD-49", share: 1 },
+    county: { fips: "48453", name: "Travis County", slug: "travis" },
+    place: { fips: "4805000", name: "City of Austin", slug: "austin" },
+    senator: { slug: "tx-senate-example", name: "Senate Example" },
+    house: { slug: "tx-house-37", name: "House Thirty Seven" },
+    stateSenator: { slug: "tx-sen-14", name: "State Senate Example" },
+    stateRep: { slug: "tx-rep-49", name: "State House Example" },
+    countyOfficial: { slug: "tx-travis-county-judge", name: "County Judge Example", office: "Travis County Judge" },
+    cityOfficial: { slug: "tx-austin-mayor", name: "Mayor Example", office: "Mayor of Austin" },
+    lookupLabel: "City Council District Map",
+    lookupUrl: "https://www.austintexas.gov/council/district-map",
+    electionLabel: "Travis County Elections",
+    electionUrl: "https://example.invalid/travis-elections",
+  },
+  {
+    zip: "75201",
+    district: { state: "TX", district: 30, share: 1 },
+    sldu: { state: "TX", district: 23, label: "TX-SD-23", share: 1 },
+    sldl: { state: "TX", district: 100, label: "TX-HD-100", share: 1 },
+    county: { fips: "48113", name: "Dallas County", slug: "dallas-county" },
+    place: { fips: "4819000", name: "City of Dallas", slug: "dallas" },
+    senator: { slug: "tx-senate-example", name: "Senate Example" },
+    house: { slug: "tx-house-30", name: "House Thirty" },
+    stateSenator: { slug: "tx-sen-23", name: "State Senate Example" },
+    stateRep: { slug: "tx-rep-100", name: "State House Example" },
+    countyOfficial: { slug: "tx-dallas-county-county-judge", name: "County Judge Example", office: "Dallas County Judge" },
+    cityOfficial: { slug: "tx-dallas-mayor", name: "Mayor Example", office: "Mayor of Dallas" },
+    lookupLabel: "Who is My Commissioner?",
+    lookupUrl: "https://www.dallascounty.org/government/comcrt/whois.php",
+    electionLabel: "Dallas County Elections Department",
+    electionUrl: "https://www.dallascountyvotes.org/",
+  },
+];
+
+async function mockGroupedZipLookup(page: Page, row: GroupedZipCase) {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          [row.zip]: {
+            split: false,
+            districts: [row.district],
+            sldu: [row.sldu],
+            sldl: [row.sldl],
+            counties: [{ fips: row.county.fips, name: row.county.name, land_share: 1 }],
+            places: [{ fips: row.place.fips, name: row.place.name.replace("City of ", "") + (row.place.name.startsWith("City of ") ? " city" : ""), land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          [row.county.fips]: {
+            kind: "county",
+            fips: row.county.fips,
+            slug: row.county.slug,
+            name: row.county.name,
+            lookup_url: row.zip === "75201" ? row.lookupUrl : "https://example.invalid/" + row.county.slug + "-lookup",
+            lookup_label: row.zip === "75201" ? row.lookupLabel : row.county.name + " lookup",
+            offices: [{ office: row.zip === "75201" ? row.electionLabel : row.county.name + " Elections", url: row.zip === "75201" ? row.electionUrl : "https://example.invalid/" + row.county.slug + "-elections" }],
+          },
+          [row.place.fips]: {
+            kind: "place",
+            fips: row.place.fips,
+            slug: row.place.slug,
+            name: row.place.name,
+            lookup_url: row.zip === "75201" ? "https://dallascityhall.com/government/citysecretary/elections/Pages/MAPS.aspx" : row.lookupUrl,
+            lookup_label: row.zip === "75201" ? "City Council District Map" : row.lookupLabel,
+            offices: [{ office: row.zip === "77008" ? "City of Houston City Secretary / Elections" : row.place.name + " Elections", url: row.zip === "77008" ? "https://www.houstontx.gov/citysec/" : "https://example.invalid/" + row.place.slug + "-elections" }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        members: [
+          { slug: row.house.slug, name: row.house.name, chamber: "house", state: "TX", district: row.district.district, party: "Democratic" },
+          { slug: row.senator.slug, name: row.senator.name, chamber: "senate", state: "TX", district: null, party: "Republican" },
+        ],
+      }),
+    });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        candidates: [
+          { slug: "fec-h6tx00018", name: "CANDIDATE, EXAMPLE", office: "House", state: "TX", district: row.district.district, election_year: 2028, party: "DEM", filing_label: "FEC filing, not certified ballot access" },
+        ],
+      }),
+    });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        legislators: [
+          { slug: row.stateSenator.slug, name: row.stateSenator.name, chamber: "senate", district: row.sldu.district, party: "Democratic" },
+          { slug: row.stateRep.slug, name: row.stateRep.name, chamber: "house", district: row.sldl.district, party: "Democratic" },
+        ],
+        vacant: { sldu: [], sldl: [] },
+      }),
+    });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          [row.county.fips]: { fips: row.county.fips, slug: row.county.slug, kind: "county", name: row.county.name },
+          [row.place.fips]: { fips: row.place.fips, slug: row.place.slug, kind: "place", name: row.place.name },
+        },
+        officials: [
+          { slug: row.countyOfficial.slug, name: row.countyOfficial.name, office: row.countyOfficial.office, jurisdiction: row.county.slug, county_fips: row.county.fips, scope: "countywide" },
+          { slug: row.cityOfficial.slug, name: row.cityOfficial.name, office: row.cityOfficial.office, jurisdiction: row.place.slug, place_fips: row.place.fips, scope: "citywide" },
+        ],
+      }),
+    });
+  });
+}
+
+async function expectGroupedZipCards(page: Page, row: GroupedZipCase) {
+  const leaked: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes(row.zip)) leaked.push(request.url());
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill(row.zip);
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-lookup-results")).toBeVisible();
+  await expect(page.locator("#zip-federal")).toBeVisible();
+  await expect(page.locator("#zip-state-legislature")).toBeVisible();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Federal", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "State", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local", exact: true })).toBeVisible();
+  await expect(page.locator("#zip-federal .zip-card-grid").first()).toBeVisible();
+  await expect(page.locator("#zip-state-legislature .zip-card-grid").first()).toBeVisible();
+  await expect(page.locator("#zip-local-officials .zip-card-grid").first()).toBeVisible();
+  await expect(page.locator("#zip-federal a.zip-card[href='/p/" + row.senator.slug + "']")).toBeVisible();
+  await expect(page.locator("#zip-federal a.zip-card[href='/p/" + row.house.slug + "']")).toBeVisible();
+  await expect(page.locator("#zip-state-legislature a.zip-card[href='/p/" + row.stateSenator.slug + "']")).toBeVisible();
+  await expect(page.locator("#zip-local-officials a.zip-card[href='/p/" + row.cityOfficial.slug + "']")).toBeVisible();
+  await expect(page.getByRole("link", { name: row.lookupLabel })).toHaveAttribute("href", row.lookupUrl);
+  await expect(page.getByRole("link", { name: row.electionLabel })).toHaveAttribute("href", row.electionUrl);
+  await expect(page.getByText("Split jurisdiction").first()).toBeVisible();
+  await expect(page.getByText("FEC filing, not certified ballot access").first()).toBeVisible();
+  const card = page.locator("#zip-lookup-results a.zip-card").first();
+  const cardBox = await card.boundingBox();
+  expect(cardBox).toBeTruthy();
+  expect(cardBox!.height).toBeGreaterThanOrEqual(44);
+  expect(page.url()).not.toContain(row.zip);
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+  expect(leaked).toEqual([]);
+  await expectNoHorizontalOverflow(page);
+}
+
+for (const row of groupedZipCases) {
+  test("ZIP " + row.zip + " renders grouped Federal State Local Pokédex cards", async ({ page }) => {
+    await mockGroupedZipLookup(page, row);
+    await expectGroupedZipCards(page, row);
+  });
+}
+
+test.describe("mobile grouped ZIP cards", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  for (const row of groupedZipCases) {
+    test("ZIP " + row.zip + " grouped cards stay readable at 390x844", async ({ page }) => {
+      await mockGroupedZipLookup(page, row);
+      await expectGroupedZipCards(page, row);
+      const columns = await page.locator("#zip-federal .zip-card-grid").first().evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").filter(Boolean).length);
+      expect(columns).toBeGreaterThanOrEqual(1);
+      expect(columns).toBeLessThanOrEqual(2);
+    });
+  }
 });

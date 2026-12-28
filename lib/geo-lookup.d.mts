@@ -7,6 +7,8 @@ export function texasDistricts(entry: any): { sldu: any[]; sldl: any[]; texas: b
 export function matchStateLegislator(index: any, chamber: string, district: number): any;
 export function vacantStateSeat(index: any, chamber: string, district: number): boolean;
 export function matchRoster(roster: any, district: any): { house: any[]; senate: any[] };
+export function uniqueOfficials(rows: any[]): any[];
+export function federalOfficialsForZip(roster: any, districts: any[]): { senate: any[]; house: any[] };
 export function sameDistrict(stored: unknown, wanted: unknown): boolean;
 export function matchCandidates(snapshot: any, districts: any[]): any[];
 export function officeFor(officesDoc: any, state: string): any;
