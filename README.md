@@ -127,7 +127,9 @@ python3 ingest/local_dallas.py --download                  # Dallas / Dallas Cou
 python3 ingest/local_sanantonio_bexar.py --download        # San Antonio / Bexar County local officials from official pages
 python3 ingest/local_elpaso.py --download                  # El Paso / El Paso County local officials from official pages
 python3 ingest/local_collin_plano.py --download            # Collin County / Plano local officials from official pages
-python3 ingest/local_texas.py --download                   # merge Houston, Austin, Fort Worth, Dallas, San Antonio, El Paso, and Collin/Plano local snapshots
+python3 ingest/local_denton.py --download                  # Denton County / City of Denton local officials from official pages
+python3 ingest/local_hidalgo_mcallen.py --download         # Hidalgo County / McAllen local officials from official pages
+python3 ingest/local_texas.py --download                   # merge Houston, Austin, Fort Worth, Dallas, San Antonio, El Paso, Collin/Plano, Denton, and Hidalgo/McAllen local snapshots
 cd ..
 npm run build               # prebuild runs match tests; build fails if any rendered fact lacks a verified claim
 ```

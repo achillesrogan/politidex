@@ -54,6 +54,10 @@ def main():
     elpaso = local.get("4824000") or {}
     collin = local.get("48085") or {}
     plano = local.get("4858016") or {}
+    denton_county = local.get("48121") or {}
+    denton = local.get("4819972") or {}
+    hidalgo = local.get("48215") or {}
+    mcallen = local.get("4845384") or {}
     check("Harris County local offices are present", harris.get("name") == "Harris County")
     check("Houston local offices are present", houston.get("name") == "City of Houston")
     check("Travis County local offices are present", travis.get("name") == "Travis County")
@@ -68,6 +72,10 @@ def main():
     check("El Paso local offices are present", elpaso.get("name") == "City of El Paso")
     check("Collin County local offices are present", collin.get("name") == "Collin County")
     check("Plano local offices are present", plano.get("name") == "City of Plano")
+    check("Denton County local offices are present", denton_county.get("name") == "Denton County")
+    check("Denton local offices are present", denton.get("name") == "City of Denton")
+    check("Hidalgo County local offices are present", hidalgo.get("name") == "Hidalgo County")
+    check("McAllen local offices are present", mcallen.get("name") == "City of McAllen")
     harris_urls = [item["url"] for item in harris.get("offices") or []]
     houston_urls = [item["url"] for item in houston.get("offices") or []]
     travis_urls = [item["url"] for item in travis.get("offices") or []]
@@ -82,6 +90,10 @@ def main():
     elpaso_urls = [item["url"] for item in elpaso.get("offices") or []]
     collin_urls = [item["url"] for item in collin.get("offices") or []]
     plano_urls = [item["url"] for item in plano.get("offices") or []]
+    denton_county_urls = [item["url"] for item in denton_county.get("offices") or []]
+    denton_urls = [item["url"] for item in denton.get("offices") or []]
+    hidalgo_urls = [item["url"] for item in hidalgo.get("offices") or []]
+    mcallen_urls = [item["url"] for item in mcallen.get("offices") or []]
     check("Harris County Clerk Elections uses harrisvotes.com", "https://www.harrisvotes.com/" in harris_urls)
     check("Harris County government link is official", "https://www.harriscountytx.gov/" in harris_urls)
     check("Houston City Secretary elections link is official", "https://www.houstontx.gov/citysec/" in houston_urls)
@@ -97,15 +109,20 @@ def main():
     check("El Paso City Clerk elections link is official", "https://www2.elpasotexas.gov/municipal-clerk/CCElectionDocs/elections/" in elpaso_urls)
     check("Collin County Elections link is official", "https://www.collincountytx.gov/elections" in collin_urls)
     check("Plano Elections link is official", "https://www.plano.gov/elections" in plano_urls)
+    check("Denton County Elections uses votedenton.gov", "https://www.votedenton.gov/" in denton_county_urls)
+    check("Denton Elections link is official", "https://www.cityofdenton.com/421/Elections" in denton_urls)
+    check("Hidalgo County Elections Department link is official", "https://www.hidalgocounty.us/105/Elections-Department" in hidalgo_urls)
+    check("McAllen City Secretary elections link is official", "https://mcallen.net/departments/secretary/city-elections" in mcallen_urls)
     local_urls = (
         harris_urls + houston_urls + travis_urls + austin_urls + tarrant_urls + fortworth_urls
         + dallas_county_urls + dallas_urls + bexar_urls + sanantonio_urls
         + elpaso_county_urls + elpaso_urls + collin_urls + plano_urls
-        + [harris.get("lookup_url"), houston.get("lookup_url"), travis.get("lookup_url"), austin.get("lookup_url"), tarrant.get("lookup_url"), fortworth.get("lookup_url"), dallas_county.get("lookup_url"), dallas.get("lookup_url"), bexar.get("lookup_url"), sanantonio.get("lookup_url"), elpaso_county.get("lookup_url"), elpaso.get("lookup_url"), collin.get("lookup_url"), plano.get("lookup_url")]
+        + denton_county_urls + denton_urls + hidalgo_urls + mcallen_urls
+        + [harris.get("lookup_url"), houston.get("lookup_url"), travis.get("lookup_url"), austin.get("lookup_url"), tarrant.get("lookup_url"), fortworth.get("lookup_url"), dallas_county.get("lookup_url"), dallas.get("lookup_url"), bexar.get("lookup_url"), sanantonio.get("lookup_url"), elpaso_county.get("lookup_url"), elpaso.get("lookup_url"), collin.get("lookup_url"), plano.get("lookup_url"), denton_county.get("lookup_url"), denton.get("lookup_url"), hidalgo.get("lookup_url"), mcallen.get("lookup_url")]
     )
     for url in local_urls:
         check("local office URL is an official local host", E.official_local_host(url), url)
-    check("non-official local hosts are rejected", not E.official_local_host("https://ballotpedia.org/") and not E.official_local_host("https://bit.ly/harris") and not E.official_local_host("https://tarrantcounty.com/") and not E.official_local_host("http://dallascityhall.com/") and not E.official_local_host("https://dallascounty.com/") and not E.official_local_host("https://bexar.com/") and not E.official_local_host("https://sa.com/") and not E.official_local_host("https://elpaso.com/") and not E.official_local_host("https://epcounty.org/") and not E.official_local_host("https://plano.com/") and not E.official_local_host("https://collincounty.com/"))
+    check("non-official local hosts are rejected", not E.official_local_host("https://ballotpedia.org/") and not E.official_local_host("https://bit.ly/harris") and not E.official_local_host("https://tarrantcounty.com/") and not E.official_local_host("http://dallascityhall.com/") and not E.official_local_host("https://dallascounty.com/") and not E.official_local_host("https://bexar.com/") and not E.official_local_host("https://sa.com/") and not E.official_local_host("https://elpaso.com/") and not E.official_local_host("https://epcounty.org/") and not E.official_local_host("https://plano.com/") and not E.official_local_host("https://collincounty.com/") and not E.official_local_host("https://dentoncounty.com/") and not E.official_local_host("https://cityofdenton.org/") and not E.official_local_host("https://hidalgocounty.com/") and not E.official_local_host("https://mcallen.com/") and not E.official_local_host("https://votedenton.com/"))
     if failures:
         print("FAILED", len(failures))
         sys.exit(1)

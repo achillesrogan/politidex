@@ -1,4 +1,4 @@
-"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, and Collin County / Plano local snapshots.
+"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, Collin County / Plano, Denton County / Denton, and Hidalgo County / McAllen local snapshots.
 
 Each metro ingest stays independently runnable. This runner downloads or reads
 the official pages, builds each snapshot, then writes one FIPS-keyed
@@ -17,8 +17,10 @@ from common import BUILD, RAW, now_iso
 import local_austin_travis as AT
 import local_collin_plano as CP
 import local_dallas as DA
+import local_denton as DN
 import local_elpaso as EP
 import local_fortworth_tarrant as FT
+import local_hidalgo_mcallen as HM
 import local_houston_harris as HH
 import local_sanantonio_bexar as SB
 from local_registry import merge_local_snapshots, write_local_outputs
@@ -55,8 +57,9 @@ def merge_texas_snapshots(*built):
     merged["note"] = (
         "Published facts are confirmed against official Houston, Harris County, "
         "Austin, Travis County, Fort Worth, Tarrant County, Dallas, Dallas County, "
-        "San Antonio, Bexar County, El Paso, El Paso County, Collin County, and "
-        "Plano pages. Personal contact fields are omitted. "
+        "San Antonio, Bexar County, El Paso, El Paso County, Collin County, "
+        "Plano, Denton County, Denton, Hidalgo County, and McAllen pages. "
+        "Personal contact fields are omitted. "
         "ZIP codes do not map 1:1 to local precincts or council districts."
     )
     merged["generated_at"] = merged.get("generated_at") or now_iso()
@@ -114,6 +117,13 @@ def main(argv=None):
     parser.add_argument("--collin-court-html")
     parser.add_argument("--collin-officials-html")
     parser.add_argument("--plano-council-html")
+    parser.add_argument("--denton-court-html")
+    parser.add_argument("--denton-elected-html")
+    parser.add_argument("--denton-city-council-html")
+    parser.add_argument("--denton-city-directory-html")
+    parser.add_argument("--hidalgo-court-html")
+    parser.add_argument("--hidalgo-officials-html")
+    parser.add_argument("--mcallen-commission-html")
     args = parser.parse_args(argv)
 
     raw = RAW / "local"
@@ -126,6 +136,8 @@ def main(argv=None):
         sanantonio = SB.download_pages(raw)
         elpaso = EP.download_pages(raw)
         collin = CP.download_pages(raw)
+        denton = DN.download_pages(raw)
+        hidalgo = HM.download_pages(raw)
         harris_html = houston["harris-elected.html"]
         mayor_html = houston["houston-mayor.html"]
         controller_html = houston["houston-controller.html"]
@@ -161,6 +173,13 @@ def main(argv=None):
         collin_officials_html = collin["collin-officials.html"]
         plano_council_html = collin["plano-council.html"]
         plano_bios = collin.get("plano-bios") or {}
+        denton_court_html = denton["denton-court.html"]
+        denton_elected_html = denton["denton-elected.html"]
+        denton_city_council_html = denton["denton-city-council.html"]
+        denton_city_directory_html = denton["denton-city-directory.html"]
+        hidalgo_court_html = hidalgo["hidalgo-court.html"]
+        hidalgo_officials_html = hidalgo["hidalgo-officials.html"]
+        mcallen_commission_html = hidalgo["mcallen-commission.html"]
     else:
         required = [
             args.harris_html, args.houston_mayor_html, args.houston_controller_html, args.houston_council_html,
@@ -169,9 +188,11 @@ def main(argv=None):
             args.sanantonio_elected_html, args.bexar_gov_html,
             args.elpaso_gov_html, args.elpaso_county_elected_html,
             args.collin_court_html, args.collin_officials_html, args.plano_council_html,
+            args.denton_court_html, args.denton_elected_html, args.denton_city_council_html,
+            args.hidalgo_court_html, args.hidalgo_officials_html, args.mcallen_commission_html,
         ]
         if not all(required):
-            parser.error("provide --download or official HTML paths for Houston, Austin/Travis, Fort Worth/Tarrant, Dallas/Dallas County, San Antonio/Bexar, El Paso/El Paso County, and Collin County/Plano")
+            parser.error("provide --download or official HTML paths for Houston, Austin/Travis, Fort Worth/Tarrant, Dallas/Dallas County, San Antonio/Bexar, El Paso/El Paso County, Collin County/Plano, Denton County/Denton, and Hidalgo County/McAllen")
         harris_html = HH.read_html(args.harris_html)
         mayor_html = HH.read_html(args.houston_mayor_html)
         controller_html = HH.read_html(args.houston_controller_html)
@@ -207,6 +228,13 @@ def main(argv=None):
         collin_officials_html = CP.read_html(args.collin_officials_html)
         plano_council_html = CP.read_html(args.plano_council_html)
         plano_bios = {}
+        denton_court_html = DN.read_html(args.denton_court_html)
+        denton_elected_html = DN.read_html(args.denton_elected_html)
+        denton_city_council_html = DN.read_html(args.denton_city_council_html)
+        denton_city_directory_html = DN.read_html(args.denton_city_directory_html) if args.denton_city_directory_html else ""
+        hidalgo_court_html = HM.read_html(args.hidalgo_court_html)
+        hidalgo_officials_html = HM.read_html(args.hidalgo_officials_html)
+        mcallen_commission_html = HM.read_html(args.mcallen_commission_html)
 
     houston_members = {}
     austin_members = {}
@@ -267,6 +295,19 @@ def main(argv=None):
             collin_officials_html,
             plano_council_html,
             plano_bios,
+            {},
+        ),
+        DN.build(
+            denton_court_html,
+            denton_elected_html,
+            denton_city_council_html,
+            denton_city_directory_html,
+            {},
+        ),
+        HM.build(
+            hidalgo_court_html,
+            hidalgo_officials_html,
+            mcallen_commission_html,
             {},
         ),
     ]

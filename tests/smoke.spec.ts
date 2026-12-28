@@ -852,6 +852,156 @@ test("Collin County / Plano ZIP lookup shows local officials and keeps the ZIP o
   expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
 });
 
+test("Denton County / Denton ZIP lookup shows local officials and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "76201": {
+            split: false,
+            districts: [{ state: "TX", district: 13, share: 1 }],
+            counties: [{ fips: "48121", name: "Denton County", land_share: 1 }],
+            places: [{ fips: "4819972", name: "Denton city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48121": { kind: "county", fips: "48121", slug: "denton-county", name: "Denton County", lookup_url: "https://www.dentoncounty.gov/216/Precinct-1-Map", lookup_label: "Commissioner Precinct Maps", lookup_heading: "Official Denton County precinct lookup", offices: [{ office: "Denton County Elections", url: "https://www.votedenton.gov/" }] },
+          "4819972": { kind: "place", fips: "4819972", slug: "denton", name: "City of Denton", lookup_url: "https://www.cityofdenton.com/DocumentCenter/View/4843/All-City-Council-Voter-Districts-PDF", lookup_label: "City Council District Map", lookup_heading: "Official Denton council district lookup", offices: [{ office: "City of Denton Elections", url: "https://www.cityofdenton.com/421/Elections" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          "48121": { fips: "48121", slug: "denton-county", kind: "county", name: "Denton County" },
+          "4819972": { fips: "4819972", slug: "denton", kind: "place", name: "City of Denton" },
+        },
+        officials: [
+          { slug: "tx-denton-county-county-judge", name: "County Judge Example", office: "Denton County Judge", jurisdiction: "denton-county", county_fips: "48121", scope: "countywide" },
+          { slug: "tx-denton-mayor", name: "Mayor Example", office: "Mayor of Denton", jurisdiction: "denton", place_fips: "4819972", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("76201");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
+  await expect(page.getByText("County: Denton County")).toBeVisible();
+  await expect(page.getByText("Place: City of Denton")).toBeVisible();
+  await expect(page.getByRole("link", { name: "County Judge Example" })).toHaveAttribute("href", "/p/tx-denton-county-county-judge");
+  await expect(page.getByRole("link", { name: "Mayor Example" })).toHaveAttribute("href", "/p/tx-denton-mayor");
+  await expect(page.getByRole("link", { name: "Commissioner Precinct Maps" })).toHaveAttribute("href", "https://www.dentoncounty.gov/216/Precinct-1-Map");
+  await expect(page.getByRole("link", { name: "City Council District Map" })).toHaveAttribute("href", "https://www.cityofdenton.com/DocumentCenter/View/4843/All-City-Council-Voter-Districts-PDF");
+  await expect(page.getByRole("link", { name: "Denton County Elections" })).toHaveAttribute("href", "https://www.votedenton.gov/");
+  await expect(page.getByRole("link", { name: "City of Denton Elections" })).toHaveAttribute("href", "https://www.cityofdenton.com/421/Elections");
+  expect(page.url()).not.toContain("76201");
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+});
+
+test("Hidalgo County / McAllen ZIP lookup shows local officials and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "78501": {
+            split: false,
+            districts: [{ state: "TX", district: 15, share: 1 }],
+            counties: [{ fips: "48215", name: "Hidalgo County", land_share: 1 }],
+            places: [{ fips: "4845384", name: "McAllen city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48215": { kind: "county", fips: "48215", slug: "hidalgo", name: "Hidalgo County", lookup_url: "https://www.hidalgocounty.us/487/Maps", lookup_label: "Hidalgo County Precinct Maps", lookup_heading: "Official Hidalgo County precinct lookup", offices: [{ office: "Hidalgo County Elections Department", url: "https://www.hidalgocounty.us/105/Elections-Department" }] },
+          "4845384": { kind: "place", fips: "4845384", slug: "mcallen", name: "City of McAllen", lookup_url: "https://www.mcallen.net/images/default-source/city-commission/electiondistrictsall.png?sfvrsn=2", lookup_label: "City Commission District Map", lookup_heading: "Official McAllen commission district lookup", offices: [{ office: "City of McAllen City Secretary / Elections", url: "https://mcallen.net/departments/secretary/city-elections" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          "48215": { fips: "48215", slug: "hidalgo", kind: "county", name: "Hidalgo County" },
+          "4845384": { fips: "4845384", slug: "mcallen", kind: "place", name: "City of McAllen" },
+        },
+        officials: [
+          { slug: "tx-hidalgo-county-judge", name: "County Judge Example", office: "Hidalgo County Judge", jurisdiction: "hidalgo", county_fips: "48215", scope: "countywide" },
+          { slug: "tx-mcallen-mayor", name: "Mayor Example", office: "Mayor of McAllen", jurisdiction: "mcallen", place_fips: "4845384", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("78501");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
+  await expect(page.getByText("County: Hidalgo County")).toBeVisible();
+  await expect(page.getByText("Place: City of McAllen")).toBeVisible();
+  await expect(page.getByRole("link", { name: "County Judge Example" })).toHaveAttribute("href", "/p/tx-hidalgo-county-judge");
+  await expect(page.getByRole("link", { name: "Mayor Example" })).toHaveAttribute("href", "/p/tx-mcallen-mayor");
+  await expect(page.getByRole("link", { name: "Hidalgo County Precinct Maps" })).toHaveAttribute("href", "https://www.hidalgocounty.us/487/Maps");
+  await expect(page.getByRole("link", { name: "City Commission District Map" })).toHaveAttribute("href", "https://www.mcallen.net/images/default-source/city-commission/electiondistrictsall.png?sfvrsn=2");
+  await expect(page.getByRole("link", { name: "Hidalgo County Elections Department" })).toHaveAttribute("href", "https://www.hidalgocounty.us/105/Elections-Department");
+  await expect(page.getByRole("link", { name: "City of McAllen City Secretary / Elections" })).toHaveAttribute("href", "https://mcallen.net/departments/secretary/city-elections");
+  expect(page.url()).not.toContain("78501");
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+});
+
 test("a Houston local official profile degrades when the snapshot is absent", async ({ page }) => {
   const response = await page.goto("/p/tx-houston-mayor");
   expect(response?.status()).toBe(404);
