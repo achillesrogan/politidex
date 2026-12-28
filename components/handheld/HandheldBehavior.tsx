@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { classifySearchInput } from "@/lib/geo-lookup.mjs";
 
 const seenStorage = "politidex.seen";
 
@@ -156,7 +157,9 @@ export default function HandheldBehavior({
       if (window.matchMedia("(min-width: 561px)").matches) filterMore.open = true;
     };
     const onName = () => {
-      filters.name = nameFilter?.value || "";
+      const value = nameFilter?.value || "";
+      const kind = classifySearchInput(value).kind;
+      filters.name = kind === "zip" || kind === "address" ? "" : value;
       applyFilters();
     };
     document.getElementById("filters")?.addEventListener("click", onFilter);

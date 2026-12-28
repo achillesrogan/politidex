@@ -475,6 +475,13 @@
 }
 .field-app .filter-group { display: flex; flex-direction: column; gap: .4rem; min-width: 7rem; }
 .field-app .filter-name-form { display: flex; align-items: end; }
+.field-app .main-search { flex: 1 1 100%; max-width: none; width: 100%; }
+.field-app .main-search input[type="search"] {
+  min-width: 12rem;
+  min-height: 44px;
+  cursor: text;
+  flex: 1 1 12rem;
+}
 .field-app .filter-group label, .field-app .result-count {
   font-family: var(--font-micro);
   font-size: .64rem;
@@ -525,7 +532,7 @@
 }
 .field-app .filter-count[hidden] { display: none; }
 .field-app .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
-.field-app .chip, .field-app select, .field-app .filters input[type="search"], .field-app .zip-lookup-controls input {
+.field-app .chip, .field-app select, .field-app .filters input[type="search"], .field-app .zip-lookup-controls input, .field-app .main-search input {
   font-family: var(--font-sans);
   font-size: .8rem;
   background: #0e2326;
@@ -574,6 +581,11 @@
   max-width: 22rem;
   margin: 0;
 }
+.field-app .zip-lookup-controls.main-search {
+  width: 100%;
+  max-width: none;
+  flex: 1 1 100%;
+}
 .field-app .zip-lookup-row {
   display: flex;
   flex-wrap: wrap;
@@ -595,7 +607,8 @@
   cursor: text;
 }
 .field-app .zip-lookup-controls .chip,
-.field-app #zip-lookup-go {
+.field-app #zip-lookup-go,
+.field-app #zip-lookup-clear {
   min-height: 44px;
   min-width: 44px;
   padding: .45rem .8rem;
@@ -1259,7 +1272,8 @@
   }
   .field-app .filter-name { width: 100%; min-width: 0; }
   .field-app .filter-name-form { display: block; width: 100%; }
-  .field-app .zip-lookup-controls { width: 100%; max-width: none; }
+  .field-app .zip-lookup-controls,
+  .field-app .main-search { width: 100%; max-width: none; }
   .field-app .filter-more {
     display: block;
     width: 100%;
