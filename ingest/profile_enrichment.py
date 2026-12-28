@@ -26,6 +26,60 @@ OFFICIAL_LINK_KINDS = {
     "other",
 }
 COVERAGE_STATUSES = {"available", "partial", "not_published"}
+SOCIAL_HOSTS = {
+    "facebook.com",
+    "x.com",
+    "twitter.com",
+    "instagram.com",
+    "tiktok.com",
+    "linkedin.com",
+    "youtube.com",
+    "youtu.be",
+}
+OFFICIAL_LINK_HOSTS = {
+    "texas.gov",
+    "house.texas.gov",
+    "senate.texas.gov",
+    "capitol.texas.gov",
+    "lrl.texas.gov",
+    "ethics.texas.gov",
+    "journals.house.texas.gov",
+    "journals.senate.texas.gov",
+    "houstontx.gov",
+    "harriscountytx.gov",
+    "harrisvotes.com",
+    "austintexas.gov",
+    "traviscountytx.gov",
+    "votetravis.gov",
+    "fortworthtexas.gov",
+    "tarrantcountytx.gov",
+    "dallascityhall.com",
+    "dallascounty.org",
+    "dallascountyvotes.org",
+    "sa.gov",
+    "sanantonio.gov",
+    "bexar.org",
+    "elpasotexas.gov",
+    "epcounty.com",
+    "epcountytx.gov",
+    "epcountyvotes.com",
+    "epcountyvotestx.gov",
+    "collincountytx.gov",
+    "plano.gov",
+    "dentoncounty.gov",
+    "votedenton.gov",
+    "cityofdenton.com",
+    "hidalgocounty.us",
+    "mcallen.net",
+    "fortbendcountytx.gov",
+    "sugarlandtx.gov",
+    "mctx.org",
+    "cityofconroe.org",
+    "wilcotx.gov",
+    "roundrocktexas.gov",
+    "cameroncountytx.gov",
+    "brownsvilletx.gov",
+}
 SHORTENER_HOSTS = {
     "bit.ly",
     "bitly.com",
@@ -158,6 +212,57 @@ def is_shortener_host(host):
     return _host_allowed(name, SHORTENER_HOSTS)
 
 
+def is_social_host(host):
+    name = str(host or "").lower().rstrip(".")
+    return _host_allowed(name, SOCIAL_HOSTS)
+
+
+def official_link_url(raw):
+    href = cited_https_url(raw)
+    if not href:
+        return None
+    host = _host(href)
+    if not host or is_social_host(host):
+        return None
+    if host == "gov" or host.endswith(".gov") or host.endswith(".gov.mp") or host.endswith(".us"):
+        return href
+    if _host_allowed(host, OFFICIAL_LINK_HOSTS):
+        return href
+    return None
+
+
+def office_mentions_place(body, value):
+    needle = _text(value)
+    if not needle:
+        return False
+    pattern = r"(?:^|[^A-Za-z0-9])" + re.escape(needle) + r"(?:$|[^A-Za-z0-9])"
+    return re.search(pattern, _text(body), re.I) is not None
+
+
+def format_district_or_place(value, body, label="District"):
+    raw = _text(value)
+    if not raw:
+        return ""
+    if office_mentions_place(body, raw):
+        return ""
+    if re.match(r"^(district|precinct|place|position)\b", raw, re.I):
+        return raw
+    prefix = _text(label) or "District"
+    return prefix + " " + raw
+
+
+def _unsafe_copy_errors(value, where):
+    errors = []
+    if value is None or value == "":
+        return errors
+    blob = str(value)
+    if HTML_RE.search(blob):
+        errors.append(f"{where} contains HTML")
+    if contains_pii(blob):
+        errors.append(f"{where} contains a personal contact field")
+    return errors
+
+
 def is_iso_date(value):
     raw = _text(value)
     match = ISO_DATE_RE.match(raw)
@@ -269,6 +374,9 @@ def validate_enrichment_record(record, slug=None):
             context = enrichment.get("office_context") or {}
             if context.get("level") and context.get("level") not in OFFICE_LEVELS:
                 errors.append(f"{where} office_context.level is invalid")
+            if isinstance(context, dict):
+                for key in ("body", "jurisdiction", "district_or_place"):
+                    errors.extend(_unsafe_copy_errors(context.get(key), f"{where} office_context.{key}"))
             term = enrichment.get("term")
             if term:
                 errors.extend(_cited_errors(term, f"{where} term"))
@@ -283,8 +391,8 @@ def validate_enrichment_record(record, slug=None):
                     errors.append(f"{where} committee {index} needs a name")
                 errors.extend(_cited_errors(committee, f"{where} committee {index}", require_date=False))
             for index, link in enumerate(enrichment.get("official_links") or []):
-                if not cited_https_url((link or {}).get("url")):
-                    errors.append(f"{where} official link {index} needs a valid https:// URL")
+                if not official_link_url((link or {}).get("url")):
+                    errors.append(f"{where} official link {index} needs a valid official https:// URL")
                 if not _text((link or {}).get("label")):
                     errors.append(f"{where} official link {index} needs a label")
                 kind = (link or {}).get("kind")
@@ -301,10 +409,12 @@ def validate_enrichment_record(record, slug=None):
                     errors.append(f"{where} portrait contains a personal contact field")
             coverage = enrichment.get("coverage")
             rows = coverage if isinstance(coverage, list) else (coverage.values() if isinstance(coverage, dict) else [])
-            for row in rows or []:
+            for index, row in enumerate(rows or []):
                 status = row.get("status") if isinstance(row, dict) else row
                 if isinstance(row, dict) and status and status not in COVERAGE_STATUSES:
                     errors.append(f"{where} coverage status is invalid")
+                if isinstance(row, dict):
+                    errors.extend(_unsafe_copy_errors(row.get("note"), f"{where} coverage {index}"))
     if path is not None:
         if not isinstance(path, dict):
             errors.append(f"{where} path_and_background is not an object")

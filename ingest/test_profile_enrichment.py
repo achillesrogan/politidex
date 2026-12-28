@@ -87,6 +87,51 @@ class ProfileEnrichmentTests(unittest.TestCase):
             self.assertIn("path_and_background", saved)
             self.assertFalse((profiles / "missing-slug.json").exists())
 
+    def test_district_labels_omit_duplicates_and_never_stay_bare(self):
+        self.assertEqual(
+            E.format_district_or_place("1", "Harris County Commissioner, Precinct 1", "Precinct"),
+            "",
+        )
+        self.assertEqual(
+            E.format_district_or_place("A", "Houston City Council, District A", "District"),
+            "",
+        )
+        self.assertEqual(E.format_district_or_place("1", "County Commissioner", "Precinct"), "Precinct 1")
+        self.assertEqual(E.format_district_or_place("A", "City Council", "District"), "District A")
+
+    def test_office_context_and_coverage_reject_html_and_pii(self):
+        html_errors = E.validate_enrichment_record({
+            "enrichment": {"office_context": {"level": "local", "body": "<b>Mayor</b>", "jurisdiction": "City of Houston"}},
+        }, slug="tx-houston-mayor")
+        self.assertTrue(any("HTML" in item for item in html_errors))
+        pii_errors = E.validate_enrichment_record({
+            "enrichment": {
+                "office_context": {"level": "local", "body": "Mayor", "jurisdiction": "Call 512-555-0100"},
+                "coverage": [{"id": "committees", "status": "not_published", "note": "Email hidden.person@example.invalid"}],
+            },
+        }, slug="tx-houston-mayor")
+        self.assertTrue(any("personal contact" in item for item in pii_errors))
+
+    def test_official_links_allow_municipal_hosts_and_reject_social(self):
+        self.assertEqual(E.official_link_url("https://www.houstontx.gov/mayor/"), "https://www.houstontx.gov/mayor/")
+        self.assertEqual(E.official_link_url("https://www.mctx.org/"), "https://www.mctx.org/")
+        self.assertEqual(E.official_link_url("https://www.cityofconroe.org/"), "https://www.cityofconroe.org/")
+        self.assertEqual(E.official_link_url("https://www.hidalgocounty.us/"), "https://www.hidalgocounty.us/")
+        for url in (
+            "https://www.facebook.com/cityoffice",
+            "https://x.com/cityoffice",
+            "https://twitter.com/cityoffice",
+            "https://www.instagram.com/cityoffice",
+            "https://www.tiktok.com/@cityoffice",
+            "https://www.linkedin.com/company/cityoffice",
+            "https://www.youtube.com/watch?v=abcd",
+        ):
+            self.assertIsNone(E.official_link_url(url), url)
+        errors = E.validate_enrichment_record({
+            "enrichment": {"official_links": [{"kind": "official_profile", "label": "Social page", "url": "https://www.facebook.com/cityoffice"}]},
+        })
+        self.assertTrue(errors)
+
 
 if __name__ == "__main__":
     unittest.main()

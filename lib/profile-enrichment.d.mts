@@ -102,6 +102,9 @@ export type ProfilePageModel = {
 };
 
 export function isShortenerHost(host: string): boolean;
+export function isSocialHost(host: string): boolean;
+export function officialLinkUrl(raw: unknown): string | null;
+export function formatDistrictOrPlace(value: unknown, body?: unknown, label?: string): string;
 export function isIsoDate(value: unknown): boolean;
 export function containsPii(value: unknown): boolean;
 export function citedHttpsUrl(raw: unknown): string | null;
