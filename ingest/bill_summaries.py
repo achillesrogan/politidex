@@ -5,6 +5,10 @@ rows, then writes data/build/site/bill-summaries.json from Congress.gov API v3
 bill, titles, and summaries endpoints. Text is official Congress.gov / CRS
 wording only. Nothing is generated or paraphrased.
 
+By default every unique voted bill in the snapshot is included. Pass --limit N
+only for a local smoke run. Cached per-bill JSON is reused unless --refresh or
+--refresh-missing-crs is set.
+
   python3 ingest/bill_summaries.py              # cache / fixture only; no network
   python3 ingest/bill_summaries.py --download   # fetch missing cache entries
 
@@ -33,6 +37,12 @@ CACHE = RAW / "congress" / "bill-summaries"
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "bill_summaries" / "cache"
 OUT = SITE / "bill-summaries.json"
 DEFAULT_CONGRESS = 119
+DEFAULT_LIMIT = 0  # 0 / None means every unique voted bill
+THROTTLE_SECONDS = 0.35
+MAX_RETRIES = 6
+RETRY_STATUSES = {429, 500, 502, 503, 504}
+CRS_LABEL = "CRS summary"
+PURPOSE_LABEL = "Official bill purpose (CRS summary pending)"
 
 TYPE_PATH = {
     "HR": "hr",
@@ -319,21 +329,37 @@ def select_crs_summary(summaries):
     return latest
 
 
+def clean_title(text):
+    return re.sub(r"\s+", " ", str(text or "")).strip()
+
+
 def pick_title(titles, *needles):
-    items = [row for row in (titles or []) if isinstance(row, dict) and str(row.get("title") or "").strip()]
+    items = [row for row in (titles or []) if isinstance(row, dict) and clean_title(row.get("title"))]
     for needle in needles:
         for row in items:
             kind = str(row.get("titleType") or row.get("type") or "")
             if needle.lower() in kind.lower():
-                return str(row.get("title")).strip()
+                return clean_title(row.get("title"))
     return ""
 
 
 def official_title_from(bill, titles):
-    return (
-        pick_title(titles, "Official Title as Introduced", "Official Title")
-        or str((bill or {}).get("title") or "").strip()
+    official = pick_title(
+        titles,
+        "Official Title as Introduced",
+        "Official Title as Enacted",
+        "Official Title from",
+        "Official Title",
     )
+    if official:
+        return official
+    bill_title = clean_title((bill or {}).get("title"))
+    if bill_title and OFFICIAL_TITLE_RE.match(bill_title):
+        return bill_title
+    display = pick_title(titles, "Display Title")
+    if display and OFFICIAL_TITLE_RE.match(display):
+        return display
+    return bill_title
 
 
 def is_concise_short_title(text):
@@ -364,7 +390,7 @@ def latest_stage_short_title(titles):
 
 def short_title_from(bill, titles):
     display = display_title_from(bill, titles)
-    bill_title = str((bill or {}).get("title") or "").strip()
+    bill_title = clean_title((bill or {}).get("title"))
     for candidate in (bill_title, display):
         if is_concise_short_title(candidate):
             return candidate
@@ -377,7 +403,7 @@ def short_title_from(bill, titles):
 
 
 def display_title_from(bill, titles):
-    return pick_title(titles, "Display Title") or str((bill or {}).get("title") or "").strip()
+    return pick_title(titles, "Display Title") or clean_title((bill or {}).get("title"))
 
 
 def cache_dir_for(congress, bill_type, number, cache_root):
@@ -393,6 +419,13 @@ def cache_paths(congress, bill_type, number, cache_root):
     }
 
 
+def scrub_text(value):
+    text = str(value or "")
+    text = re.sub(r"(?i)([?&])api_key=[^&\s]*", r"\1", text)
+    text = re.sub(r"(?i)\bapi_key=[^\s&]*", "api_key=", text)
+    return text.rstrip("?&")
+
+
 def scrub(value):
     if isinstance(value, dict):
         out = {}
@@ -403,8 +436,8 @@ def scrub(value):
         return out
     if isinstance(value, list):
         return [scrub(item) for item in value]
-    if isinstance(value, str) and "api_key=" in value:
-        return value.split("api_key=", 1)[0].rstrip("?&")
+    if isinstance(value, str) and ("api_key=" in value.lower() or "apikey=" in value.lower()):
+        return scrub_text(value)
     return value
 
 
@@ -419,7 +452,18 @@ def request_url(path):
     return BASE + path
 
 
-def fetch_json(path, key, opener=None):
+def retry_delay(attempt, retry_after=None):
+    if retry_after:
+        try:
+            wait = float(retry_after)
+            if wait > 0:
+                return wait
+        except (TypeError, ValueError):
+            pass
+    return min(60.0, THROTTLE_SECONDS * (2 ** max(0, int(attempt))))
+
+
+def fetch_json(path, key, opener=None, sleep=None, retries=None):
     url = request_url(path)
     req = urllib.request.Request(url, headers={
         "User-Agent": UA,
@@ -431,18 +475,40 @@ def fetch_json(path, key, opener=None):
         raise SystemExit("refusing to send the Congress.gov key without the X-Api-Key header")
     if "api_key" in header_names:
         raise SystemExit("refusing to send the key as a header other than X-Api-Key")
+    if "api_key=" in url.lower():
+        raise SystemExit("refusing a request URL that contains api_key=")
     open_fn = opener if opener is not None else urllib.request.build_opener(RefuseRedirect()).open
-    try:
-        with open_fn(req, timeout=40) as response:
-            body = response.read()
-    except urllib.error.HTTPError as exc:
-        print("HTTP %s %s" % (exc.code, path.split("?", 1)[0]), flush=True)
-        return None
-    except Exception:
-        print("fetch failed %s" % path.split("?", 1)[0], flush=True)
-        return None
-    time.sleep(0.3)
-    return scrub(json.loads(body))
+    pause = sleep if sleep is not None else time.sleep
+    attempts = MAX_RETRIES if retries is None else max(1, int(retries))
+    last_error = ""
+    for attempt in range(attempts):
+        try:
+            with open_fn(req, timeout=40) as response:
+                body = response.read()
+            pause(THROTTLE_SECONDS)
+            return scrub(json.loads(body))
+        except urllib.error.HTTPError as exc:
+            last_error = "HTTP %s %s" % (exc.code, path.split("?", 1)[0])
+            retry_after = None
+            try:
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            except Exception:
+                retry_after = None
+            if exc.code in RETRY_STATUSES and attempt < attempts - 1:
+                pause(retry_delay(attempt, retry_after))
+                continue
+            print(scrub_text(last_error), flush=True)
+            return None
+        except Exception as exc:
+            last_error = "fetch failed %s" % path.split("?", 1)[0]
+            if attempt < attempts - 1:
+                pause(retry_delay(attempt))
+                continue
+            print(scrub_text(last_error + " " + str(exc)), flush=True)
+            return None
+    if last_error:
+        print(scrub_text(last_error), flush=True)
+    return None
 
 
 def read_cached(path):
@@ -458,7 +524,29 @@ def read_cached(path):
 def write_cached(path, data):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(scrub(data), indent=1, ensure_ascii=False) + "\n")
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(scrub(data), indent=1, ensure_ascii=False) + "\n")
+    tmp.replace(path)
+
+
+def payload_has_crs(payload):
+    for row in summaries_list(payload):
+        if isinstance(row, dict) and strip_html(row.get("text")):
+            return True
+    return False
+
+
+def apply_limit(bills, limit):
+    rows = list(bills or [])
+    if limit is None:
+        return rows
+    try:
+        cap = int(limit)
+    except (TypeError, ValueError):
+        cap = 0
+    if cap <= 0:
+        return rows
+    return rows[:cap]
 
 
 def load_bill_payloads(congress, bill_type, number, cache_roots):
@@ -472,21 +560,27 @@ def load_bill_payloads(congress, bill_type, number, cache_roots):
     return None
 
 
-def download_bill(congress, bill_type, number, key, cache_root):
+def download_bill(congress, bill_type, number, key, cache_root, refresh=False, refresh_missing_crs=False, fetch=None, sleep=None):
     slug = TYPE_PATH[bill_type]
     prefix = "/bill/%d/%s/%s" % (int(congress), slug, int(number))
     paths = cache_paths(congress, bill_type, number, cache_root)
+    fetch_fn = fetch if fetch is not None else fetch_json
     payloads = {}
+    cached_summaries = read_cached(paths["summaries"]) if paths["summaries"].exists() else None
+    refresh_summaries = bool(refresh) or (
+        bool(refresh_missing_crs) and not payload_has_crs(cached_summaries)
+    )
     for kind, suffix in (("bill", ""), ("titles", "/titles"), ("summaries", "/summaries")):
-        if paths[kind].exists():
+        reuse = paths[kind].exists() and not refresh and not (kind == "summaries" and refresh_summaries)
+        if reuse:
             payloads[kind] = read_cached(paths[kind])
             continue
         query = "?format=json&limit=250"
         if kind == "summaries":
             query += "&fromDateTime=1990-01-01T00:00:00Z"
-        data = fetch_json(prefix + suffix + query, key)
+        data = fetch_fn(prefix + suffix + query, key, sleep=sleep) if fetch is None else fetch_fn(prefix + suffix + query, key)
         if data is None:
-            payloads[kind] = None
+            payloads[kind] = read_cached(paths[kind]) if paths[kind].exists() else None
             continue
         data["_retrieved_at"] = now_iso()
         write_cached(paths[kind], data)
@@ -522,9 +616,9 @@ def build_record(congress, bill_type, number, payloads, retrieved_at=None):
     bill = bill_obj((payloads or {}).get("bill"))
     titles = titles_list((payloads or {}).get("titles"))
     summaries = summaries_list((payloads or {}).get("summaries"))
-    official = official_title_from(bill, titles)
-    display = display_title_from(bill, titles)
-    short = short_title_from(bill, titles)
+    official = clean_title(official_title_from(bill, titles))
+    display = clean_title(display_title_from(bill, titles))
+    short = clean_title(short_title_from(bill, titles))
     chosen = select_crs_summary(summaries)
     crs_html = (chosen or {}).get("text") or ""
     crs_text = normalize_crs_spacing(" ".join(crs_body_paragraphs(crs_html))) if crs_html else ""
@@ -540,6 +634,21 @@ def build_record(congress, bill_type, number, payloads, retrieved_at=None):
         retrieved = retrieved.get("_retrieved_at") or now_iso()
     if not official and not display and not first:
         return None
+    if crs_text or first:
+        explanation_kind = "crs_summary"
+        explanation_text = crs_text or first
+        explanation_first_sentence = first or first_sentence(crs_text)
+        explanation_label = CRS_LABEL
+    elif official:
+        explanation_kind = "official_purpose"
+        explanation_text = official
+        explanation_first_sentence = official
+        explanation_label = PURPOSE_LABEL
+    else:
+        explanation_kind = ""
+        explanation_text = ""
+        explanation_first_sentence = ""
+        explanation_label = ""
     return {
         "label": TYPE_LABEL[bill_type] + " " + str(int(number)),
         "short_title": short,
@@ -552,10 +661,14 @@ def build_record(congress, bill_type, number, payloads, retrieved_at=None):
         "policy_area": policy,
         "source_url": public_bill_url(congress, bill_type, number),
         "retrieved_at": retrieved,
+        "explanation_kind": explanation_kind,
+        "explanation_text": explanation_text,
+        "explanation_first_sentence": explanation_first_sentence,
+        "explanation_label": explanation_label,
     }
 
 
-def build_map(bills, cache_roots, download=False, key="", cache_root=None):
+def build_map(bills, cache_roots, download=False, key="", cache_root=None, refresh=False, refresh_missing_crs=False, fetch=None, sleep=None):
     cache_root = Path(cache_root or CACHE)
     out = {}
     missing = 0
@@ -564,7 +677,17 @@ def build_map(bills, cache_roots, download=False, key="", cache_root=None):
         if download:
             if not key:
                 raise SystemExit("Set CONGRESS_API_KEY or DATA_GOV_API_KEY before --download.")
-            payloads = download_bill(congress, bill_type, number, key, cache_root)
+            payloads = download_bill(
+                congress,
+                bill_type,
+                number,
+                key,
+                cache_root,
+                refresh=refresh,
+                refresh_missing_crs=refresh_missing_crs,
+                fetch=fetch,
+                sleep=sleep,
+            )
         else:
             payloads = load_bill_payloads(congress, bill_type, number, cache_roots)
         if not payloads:
@@ -581,12 +704,24 @@ def build_map(bills, cache_roots, download=False, key="", cache_root=None):
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Build official Congress.gov bill summaries for snapshot votes.")
     parser.add_argument("--download", action="store_true", help="Fetch missing Congress.gov cache entries.")
+    parser.add_argument("--refresh", action="store_true", help="Re-fetch cached Congress.gov bill, titles, and summaries.")
+    parser.add_argument(
+        "--refresh-missing-crs",
+        action="store_true",
+        help="Re-fetch summaries only for cached bills whose CRS summary is missing or empty.",
+    )
     parser.add_argument("--profiles-dir", default=str(SITE / "profiles"))
     parser.add_argument("--out", default=str(OUT))
     parser.add_argument("--cache-dir", default=str(CACHE))
     parser.add_argument("--fixture-dir", default=str(FIXTURES))
     parser.add_argument("--congress", type=int, default=DEFAULT_CONGRESS)
     parser.add_argument("--bills-json", default="", help="Optional JSON list of [congress, type, number] refs.")
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=DEFAULT_LIMIT,
+        help="Optional cap for local smoke runs. 0 (default) fetches every unique voted bill.",
+    )
     return parser.parse_args(argv)
 
 
@@ -597,17 +732,21 @@ def main(argv=None):
         bills = [(int(c), kind_key(t) or str(t).upper(), str(int(n))) for c, t, n in bills]
     else:
         bills = collect_bills_from_profiles(load_profiles(args.profiles_dir), args.congress)
+    bills = apply_limit(bills, args.limit)
     cache_roots = [Path(args.cache_dir)]
     fixture_dir = Path(args.fixture_dir)
     if fixture_dir.exists():
         cache_roots.append(fixture_dir)
-    key = api_key() if args.download else ""
+    download = bool(args.download or args.refresh or args.refresh_missing_crs)
+    key = api_key() if download else ""
     records, missing = build_map(
         bills,
         cache_roots,
-        download=args.download,
+        download=download,
         key=key,
         cache_root=Path(args.cache_dir),
+        refresh=args.refresh,
+        refresh_missing_crs=args.refresh_missing_crs,
     )
     write_json(args.out, records)
     print("bill-summaries: %d bills, %d written, %d missing" % (len(bills), len(records), missing), flush=True)

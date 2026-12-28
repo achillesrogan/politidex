@@ -15,6 +15,10 @@ export function loadBillSummaries(file?: string | null): Record<string, {
   policy_area?: string;
   source_url?: string;
   retrieved_at?: string;
+  explanation_kind?: "" | "crs_summary" | "official_purpose";
+  explanation_text?: string;
+  explanation_first_sentence?: string;
+  explanation_label?: string;
 }>;
 export function billSummaryForVote(vote: unknown, extras?: unknown): {
   label?: string;

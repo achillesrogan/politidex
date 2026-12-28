@@ -1,10 +1,13 @@
 """Offline tests for official Congress.gov bill-summary ingest. No network."""
 from __future__ import annotations
 
+import io
 import json
 import os
+import shutil
 import sys
 import tempfile
+import urllib.error
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -139,6 +142,9 @@ def test_latest_summary_and_fallback():
     hres = B.build_record(119, "HRES", "53", B.load_bill_payloads(119, "HRES", "53", [CACHE]))
     check("H.Res. 53 has no CRS summary", hres["crs_first_sentence"] == "" and hres["crs_summary_text"] == "")
     check("H.Res. 53 falls back to the official title", hres["official_title"].startswith("Providing for consideration of the bill (H.R. 471)"))
+    check("H.Res. 53 explanation kind is official purpose", hres["explanation_kind"] == "official_purpose")
+    check("H.Res. 53 explanation label marks CRS as pending", hres["explanation_label"] == "Official bill purpose (CRS summary pending)")
+    check("H.R. 23 explanation kind is CRS summary", record["explanation_kind"] == "crs_summary")
     blob = json.dumps(record) + json.dumps(sjres) + json.dumps(hres)
     check("records never invent summary text", "hallucinat" not in blob.lower())
 
@@ -155,6 +161,7 @@ def test_offline_build_and_key_hygiene():
         ])
         data = json.loads(out.read_text())
         check("offline fixture build exits 0", code == 0)
+        check("default CLI limit is unlimited", B.parse_args([]).limit == 0)
         check("offline build writes H.R. 23 from fixtures", "119-hr-23" in data)
         check("offline build writes S.J.Res. 10 from fixtures", "119-sjres-10" in data)
         check("offline build writes H.Res. 53 from fixtures", "119-hres-53" in data)
@@ -198,6 +205,141 @@ def test_download_flag_required_for_network():
         B.fetch_json = original
 
 
+class FakeResponse:
+    def __init__(self, payload):
+        self._payload = payload if isinstance(payload, (bytes, bytearray)) else json.dumps(payload).encode("utf-8")
+
+    def read(self):
+        return self._payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exc):
+        return False
+
+
+def test_uncapped_voted_bill_discovery():
+    print("uncapped discovery")
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        votes = []
+        for number in range(1, 351):
+            votes.append({"question": "On Passage", "legis": "H R %d" % number})
+        (folder / "many.json").write_text(json.dumps({"recent_votes": votes}))
+        bills = B.collect_bills_from_profiles(B.load_profiles(folder))
+        check("collects every unique voted bill past the old 300 cap", len(bills) == 350, str(len(bills)))
+        check("default apply_limit keeps the full set", len(B.apply_limit(bills, 0)) == 350)
+        check("explicit --limit still caps a smoke run", len(B.apply_limit(bills, 300)) == 300)
+        check("None limit is unlimited", len(B.apply_limit(bills, None)) == 350)
+
+
+def test_incremental_cache_and_refresh():
+    print("incremental cache")
+    with tempfile.TemporaryDirectory() as tmp:
+        cache = Path(tmp) / "cache"
+        shutil.copytree(CACHE, cache)
+        calls = []
+
+        def fake_fetch(path, key):
+            calls.append(path)
+            raise AssertionError("cached bill should not be fetched: " + path)
+
+        payloads = B.download_bill(119, "HR", "23", "test-key", cache, fetch=fake_fetch)
+        check("cached H.R. 23 payloads are reused", payloads["bill"] is not None and payloads["summaries"] is not None)
+        check("repeat download skips already-cached bills", calls == [])
+
+        missing_dir = cache / "119-hr-10939"
+        missing_dir.mkdir()
+        (missing_dir / "bill.json").write_text(json.dumps({
+            "bill": {"title": "Nigerian Accountability Act", "number": "10939", "type": "HR"}
+        }))
+        (missing_dir / "titles.json").write_text(json.dumps({
+            "titles": [
+                {"title": "  To require   a report on accountability.  ", "titleType": "Official Title as Introduced"},
+                {"title": "Nigerian Accountability Act", "titleType": "Display Title"},
+            ]
+        }))
+        (missing_dir / "summaries.json").write_text(json.dumps({"summaries": []}))
+        fetched = []
+
+        def refresh_fetch(path, key):
+            fetched.append(path.split("?", 1)[0])
+            if path.endswith("/summaries?format=json&limit=250&fromDateTime=1990-01-01T00:00:00Z") or "/summaries?" in path:
+                return {"summaries": []}
+            if path.endswith("/titles?format=json&limit=250") or "/titles?" in path:
+                return {"titles": [{"title": "To require a report on accountability.", "titleType": "Official Title as Introduced"}]}
+            return {"bill": {"title": "Nigerian Accountability Act"}}
+
+        B.download_bill(119, "HR", "10939", "test-key", cache, fetch=refresh_fetch)
+        check("missing CRS cache is reused until a targeted refresh", fetched == [])
+        B.download_bill(119, "HR", "10939", "test-key", cache, refresh_missing_crs=True, fetch=refresh_fetch)
+        check("targeted refresh re-fetches only summaries when CRS is missing", fetched == ["/bill/119/hr/10939/summaries"], str(fetched))
+        fetched.clear()
+        B.download_bill(119, "HR", "23", "test-key", cache, refresh_missing_crs=True, fetch=refresh_fetch)
+        check("targeted refresh leaves bills that already have a CRS summary", fetched == [])
+        fetched.clear()
+        B.download_bill(119, "HR", "23", "test-key", cache, refresh=True, fetch=refresh_fetch)
+        check("--refresh re-fetches bill, titles, and summaries", fetched == [
+            "/bill/119/hr/23",
+            "/bill/119/hr/23/titles",
+            "/bill/119/hr/23/summaries",
+        ], str(fetched))
+
+
+def test_titles_purpose_fallback():
+    print("official purpose fallback")
+    payloads = {
+        "bill": {"bill": {"title": "Nigerian Accountability Act", "policyArea": {"name": "Foreign Affairs"}}},
+        "titles": {"titles": [
+            {"title": "Nigerian Accountability Act", "titleType": "Display Title"},
+            {"title": "  To require   the Secretary of State to report on accountability. \n", "titleType": "Official Title as Introduced"},
+        ]},
+        "summaries": {"summaries": []},
+    }
+    record = B.build_record(119, "HR", "10939", payloads, retrieved_at="2026-12-28T00:00:00+00:00")
+    check("vague short title still keeps the official purpose title", record["short_title"] == "Nigerian Accountability Act")
+    check("official_title strips redundant whitespace", record["official_title"] == "To require the Secretary of State to report on accountability.")
+    check("missing CRS uses official_purpose explanation", record["explanation_kind"] == "official_purpose")
+    check("purpose explanation text is the official title", record["explanation_text"] == record["official_title"])
+    check("purpose label is explicit", record["explanation_label"] == B.PURPOSE_LABEL)
+    check("CRS fields stay empty when Congress.gov has not published a summary", record["crs_summary_text"] == "" and record["crs_first_sentence"] == "")
+
+
+def test_header_only_key_and_backoff():
+    print("key hygiene and backoff")
+    seen = {"headers": None, "url": None, "n": 0}
+
+    def opener(req, timeout=40):
+        seen["n"] += 1
+        seen["headers"] = {name.lower(): value for name, value in req.header_items()}
+        seen["url"] = req.full_url
+        if seen["n"] < 3:
+            raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {"Retry-After": "0"}, io.BytesIO(b""))
+        return FakeResponse({"ok": True, "request": {"url": "https://api.congress.gov/v3/bill/119/hr/23?api_key=leaked"}})
+
+    delays = []
+    data = B.fetch_json("/bill/119/hr/23?format=json", "secret-key", opener=opener, sleep=delays.append)
+    check("X-Api-Key header is sent", seen["headers"] and seen["headers"].get("x-api-key") == "secret-key")
+    check("query string stays key-free", seen["url"] and "api_key=" not in seen["url"] and "secret-key" not in seen["url"])
+    check("HTTP 429 retries with backoff", seen["n"] == 3 and data and data.get("ok") is True)
+    check("backoff sleeps between 429 retries", len([item for item in delays if item > 0]) >= 2, str(delays))
+    packed = json.dumps(data)
+    check("persisted payloads scrub api_key=", "api_key=" not in packed and "leaked" not in packed)
+    check("scrub_text removes api_key query values", "secret" not in B.scrub_text("https://api.congress.gov/v3/bill?api_key=secret&format=json"))
+
+    five = {"n": 0}
+
+    def flaky(req, timeout=40):
+        five["n"] += 1
+        if five["n"] == 1:
+            raise urllib.error.HTTPError(req.full_url, 503, "Unavailable", {}, io.BytesIO(b""))
+        return FakeResponse({"bill": {"title": "To require a report."}})
+
+    recovered = B.fetch_json("/bill/119/hr/1?format=json", "secret-key", opener=flaky, sleep=lambda *_: None)
+    check("transient 5xx responses are retried", five["n"] == 2 and recovered["bill"]["title"].startswith("To require"))
+
+
 if __name__ == "__main__":
     test_normalization()
     test_collect_snapshot_rows()
@@ -206,6 +348,10 @@ if __name__ == "__main__":
     test_latest_summary_and_fallback()
     test_offline_build_and_key_hygiene()
     test_download_flag_required_for_network()
+    test_uncapped_voted_bill_discovery()
+    test_incremental_cache_and_refresh()
+    test_titles_purpose_fallback()
+    test_header_only_key_and_backoff()
     if failures:
         print("FAILED", len(failures))
         sys.exit(1)

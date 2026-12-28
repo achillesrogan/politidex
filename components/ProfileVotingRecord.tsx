@@ -1,17 +1,32 @@
 import Fact from "@/components/Fact";
 import { verified } from "@/lib/data";
 import { earmarkBadgeLabel, earmarkCopyIsClean, earmarkForVote, earmarkNote, earmarkSources } from "@/lib/bill-earmarks.mjs";
+import { votePurposeView } from "@/lib/bill-summaries.mjs";
 import { billIndexFromProfile, billSummaryForVote, extrasForVote, votePlainSummary } from "@/lib/vote-summary.mjs";
 
 function VotePlain({ vote, extras }: { vote: any; extras?: Record<string, any> }) {
   const summary = votePlainSummary(vote, extras);
   if (!summary) return null;
   const bill = billSummaryForVote(vote, extras);
+  const purpose = votePurposeView(bill);
   const source = bill && typeof bill.source_url === "string" && bill.source_url.startsWith("https://www.congress.gov/") ? bill.source_url : "";
   return (
     <span className="vote-plain" data-vote-plain="">
       {summary}
-      {source ? (
+      {purpose.show ? (
+        <span className="vote-purpose" data-vote-purpose="">
+          {" "}
+          {purpose.label}: {purpose.text}
+          {purpose.source_url ? (
+            <>
+              {" "}
+              <a className="vote-plain-source cite" href={purpose.source_url} rel="noopener noreferrer">
+                Congress.gov
+              </a>
+            </>
+          ) : null}
+        </span>
+      ) : source ? (
         <>
           {" "}
           <a className="vote-plain-source cite" href={source} rel="noopener noreferrer">

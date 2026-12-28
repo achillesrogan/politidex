@@ -58,11 +58,30 @@ declare module "@/lib/bill-earmarks.mjs" {
   export function earmarkBadgeLabel(record?: unknown): string;
 }
 
+declare module "@/lib/bill-summaries.mjs" {
+  export function billExplanation(record?: unknown): {
+    explanation_kind: "" | "crs_summary" | "official_purpose";
+    explanation_text: string;
+    explanation_first_sentence: string;
+    explanation_label: string;
+    official_title: string;
+    source_url: string;
+    crs_pending: boolean;
+  };
+  export function normalizeBillSummary(record?: unknown): Record<string, unknown> | null;
+  export function votePurposeView(record?: unknown): {
+    show: boolean;
+    label: string;
+    text: string;
+    source_url: string;
+  };
+}
+
 declare module "@/lib/vote-summary.mjs" {
   export function votePlainSummary(vote: unknown, extras?: unknown): string | null;
   export function summarizeVote(vote: unknown, extras?: unknown): string | null;
   export function loadBillSummaries(file?: string | null): Record<string, unknown>;
-  export function billSummaryForVote(vote: unknown, extras?: unknown): { source_url?: string } | null;
+  export function billSummaryForVote(vote: unknown, extras?: unknown): { source_url?: string; official_title?: string; crs_first_sentence?: string } | null;
   export function billIndexFromProfile(profile?: unknown): Map<string, { title: string; short_title: string; summary: string }>;
   export function extrasForVote(vote: unknown, index?: Map<string, { title?: string; short_title?: string; summary?: string }> | null, billSummaries?: Record<string, unknown> | null): { title?: string; short_title?: string; summary?: string; source_url?: string };
 }

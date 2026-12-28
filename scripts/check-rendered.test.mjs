@@ -328,6 +328,12 @@ test("official vote-plain summaries are treated as cited roll-call restatements"
   assert.deepEqual(reviewProfileBanned([{ slug: "ada", kind: "profile", file: "p/ada.html", html }]).errors, []);
 });
 
+test("official bill-purpose fallback text is treated as cited Congress.gov wording", () => {
+  const html = '<section id="voting-record"><span class="vote-purpose" data-vote-purpose="">Official bill purpose (CRS summary pending): To require a Scorecard Study. <a href="https://www.congress.gov/bill/119th-congress/house-bill/1">Congress.gov</a></span></section>';
+  const editorial = stripCitedPrimarySource(html);
+  assert.equal(editorial.includes("Scorecard Study"), false);
+});
+
 test("official earmark disclosure notes are treated as cited source text", () => {
   const html = '<section id="voting-record"><span class="vote-earmark-badge" data-earmark-badge="">Earmarks Disclosed</span><span class="vote-earmark-note" data-earmark-note="">Official disclosure tables list 872 projects for the Scorecard Study Act.</span></section>';
   const editorial = stripCitedPrimarySource(html);
