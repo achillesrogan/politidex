@@ -54,6 +54,9 @@ EDITORIAL = re.compile(
 )
 
 COMMA_AMOUNT = re.compile(r"(?<![\d,])\$?(\d{1,3}(?:,\d{3})+)(?![\d,])")
+# fy26_fsgg_cds_public_law.pdf pp. 3-4: pdftotext reads two SBA amount cells as
+# 770,00/J and 633,00D; the rendered table shows $770,000 and $633,000.
+FSGG_OCR_AMOUNT = re.compile(r"(?<![\d,])(\d{1,3},00)(?:/J|D)(?![\w,])")
 THOUSANDS_AMOUNT = re.compile(r"(?<![\d,.$])(\d{1,3}(?:,\d{3})+|\d{3,6})(?![\d,])")
 STATUTE_AMOUNT = re.compile(
     r"\$(\d{1,3}(?:,\d{3})+)\s+for Community Project Funding and Congressionally Directed Spending",
@@ -261,6 +264,8 @@ def host_allowed(url):
     parsed = urlparse(str(url or ""))
     if parsed.scheme != "https":
         return False
+    if parsed.port not in (None, 443):
+        return False
     host = (parsed.hostname or "").lower()
     return host in ALLOWED_HOSTS
 
@@ -395,9 +400,14 @@ def _comma_amounts(line):
     return [int(match.group(1).replace(",", "")) for match in COMMA_AMOUNT.finditer(line)]
 
 
+def normalize_fsgg_ocr_amounts(text):
+    """Repair the two verified FSGG pdftotext amount glyphs before parsing."""
+    return FSGG_OCR_AMOUNT.sub(r"\g<1>0", str(text or ""))
+
+
 def parse_disclosure_table(text):
     """Return verified project_count and disclosed_amount_usd, or empty dict."""
-    blob = str(text or "")
+    blob = normalize_fsgg_ocr_amounts(text)
     if not blob.strip():
         return {}
     thousands = bool(re.search(r"(?i)dollars in thousands", blob))

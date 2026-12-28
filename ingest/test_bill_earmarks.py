@@ -27,6 +27,8 @@ def test_allowlist_and_manifest():
     check("Congress.gov is allowlisted", E.host_allowed("https://www.congress.gov/bill/119th-congress/house-bill/7744"))
     check("GovInfo is allowlisted", E.host_allowed("https://www.govinfo.gov/content/pkg/BILLS-119hr7744ih/xml/BILLS-119hr7744ih.xml"))
     check("http URLs are refused", not E.host_allowed("http://www.appropriations.senate.gov/doc.pdf"))
+    check("non-standard HTTPS ports are refused", not E.host_allowed("https://www.congress.gov:8443/"))
+    check("explicit port 443 remains allowlisted", E.host_allowed("https://www.congress.gov:443/bill/119th-congress/house-bill/7744"))
     check("news hosts are refused", not E.host_allowed("https://www.nytimes.com/earmarks"))
     refused = False
     try:
@@ -66,6 +68,12 @@ def test_table_parsing():
     check("Energy & Water uses Additional Amount, not Total Amount", ew.get("disclosed_amount_usd") == 2_550_000 + 2_500_000 + 2_850_000 + 2_000_000 + 1_350_000 + 3_200_000 + 2_293_000 + 3_200_000, str(ew))
     empty = E.parse_disclosure_table((FIXTURES / "tables" / "no_text_layer.txt").read_text())
     check("empty text layer yields no fabricated counts", empty == {})
+    ocr = E.parse_disclosure_table(
+        "State Account Project Name Recipient Amount Requestor(s)\n"
+        "MD Small Business Administration Expanding the Family Child Care Pipeline Maryland Family Network 770,00/J Van Hollen\n"
+        "NM Small Business Administration New Mexico Heritage Entrepreneurial Academy Northern Rio Grande National Heritage Area 633,00D Heinrich, Lujan\n"
+    )
+    check("FSGG OCR tokens 770,00/J and 633,00D parse as $770,000 and $633,000", ocr.get("project_count") == 2 and ocr.get("disclosed_amount_usd") == 1_403_000, str(ocr))
     statute = E.parse_statutory_amount((FIXTURES / "bills" / "hr7744.txt").read_text())
     check("H.R. 7744 statutory amount is the official $272,671,513", statute.get("disclosed_amount_usd") == 272_671_513, str(statute))
     statute2 = E.parse_statutory_amount((FIXTURES / "bills" / "hr8029.txt").read_text())
