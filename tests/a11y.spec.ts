@@ -258,7 +258,7 @@ async function injectA11yVotingRecord(page: { goto: (url: string) => Promise<unk
       <ul class="vote-list">
         <li>
           <span>2026-12-21: Yea on house roll call 382 (On Motion to Suspend the Rules and Pass) — S 6088
-            <span class="vote-plain" data-vote-plain="">Fast-track vote (requiring a two-thirds majority) to pass S. 6088, the Connected Vehicle Security Act, without floor amendments.</span>
+            <span class="vote-plain" data-vote-plain="">Final vote on whether to pass H.R. 23 (Illegitimate Court Counteraction Act), which imposes sanctions against foreign persons (individuals and entities) who assist the International Criminal Court (ICC) in investigating, arresting, detaining, or prosecuting certain individuals. <a class="vote-plain-source cite" href="https://www.congress.gov/bill/119th-congress/house-bill/23" rel="noopener noreferrer">Congress.gov</a></span>
           </span>
         </li>
       </ul>`;

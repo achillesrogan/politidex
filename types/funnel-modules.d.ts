@@ -44,8 +44,11 @@ declare module "@/lib/org-display.mjs" {
 
 declare module "@/lib/vote-summary.mjs" {
   export function votePlainSummary(vote: unknown, extras?: unknown): string | null;
+  export function summarizeVote(vote: unknown, extras?: unknown): string | null;
+  export function loadBillSummaries(file?: string | null): Record<string, unknown>;
+  export function billSummaryForVote(vote: unknown, extras?: unknown): { source_url?: string } | null;
   export function billIndexFromProfile(profile?: unknown): Map<string, { title: string; short_title: string; summary: string }>;
-  export function extrasForVote(vote: unknown, index?: Map<string, { title?: string; short_title?: string; summary?: string }> | null): { title?: string; short_title?: string; summary?: string };
+  export function extrasForVote(vote: unknown, index?: Map<string, { title?: string; short_title?: string; summary?: string }> | null, billSummaries?: Record<string, unknown> | null): { title?: string; short_title?: string; summary?: string; source_url?: string };
 }
 
 declare module "@/lib/profile-summaries.mjs" {

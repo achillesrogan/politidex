@@ -1,0 +1,99 @@
+{
+ "bill": {
+  "actions": {
+   "count": 46,
+   "url": "https://api.congress.gov/v3/bill/119/hr/6500/actions?format=json"
+  },
+  "amendments": {
+   "count": 13,
+   "url": "https://api.congress.gov/v3/bill/119/hr/6500/amendments?format=json"
+  },
+  "cboCostEstimates": [
+   {
+    "description": "As passed by the House of Representatives on January 12, 2026",
+    "pubDate": "2026-01-20T21:39:00Z",
+    "title": "H.R. 6500, AGOA Extension Act",
+    "url": "https://www.cbo.gov/publication/62024"
+   }
+  ],
+  "committeeReports": [
+   {
+    "citation": "H. Rept. 119-416",
+    "url": "https://api.congress.gov/v3/committee-report/119/HRPT/416?format=json"
+   }
+  ],
+  "committees": {
+   "count": 1,
+   "url": "https://api.congress.gov/v3/bill/119/hr/6500/committees?format=json"
+  },
+  "congress": 119,
+  "constitutionalAuthorityStatementText": "<pre>\n[Congressional Record Volume 171, Number 207 (Tuesday, December 9, 2025)]\n[House]\nFrom the Congressional Record Online through the Government Publishing Office [<a href=\"https://www.gpo.gov\">www.gpo.gov</a>]\nBy Mr. SMITH of Missouri:\nH.R. 6500.\nCongress has the power to enact this legislation pursuant\nto the following:\nArticle 1 Section 8\n[Page H5112]\n</pre>",
+  "cosponsors": {
+   "count": 1,
+   "countIncludingWithdrawnCosponsors": 1,
+   "url": "https://api.congress.gov/v3/bill/119/hr/6500/cosponsors?format=json"
+  },
+  "introducedDate": "2025-12-09",
+  "latestAction": {
+   "actionDate": "2026-09-02",
+   "text": "Became Public Law No: 119-103."
+  },
+  "laws": [
+   {
+    "number": "119-103",
+    "type": "Public Law"
+   }
+  ],
+  "legislationUrl": "https://www.congress.gov/bill/119th-congress/house-bill/6500",
+  "number": "6500",
+  "originChamber": "House",
+  "originChamberCode": "H",
+  "policyArea": {
+   "name": "Economics and Public Finance"
+  },
+  "relatedBills": {
+   "count": 1,
+   "url": "https://api.congress.gov/v3/bill/119/hr/6500/relatedbills?format=json"
+  },
+  "sponsors": [
+   {
+    "bioguideId": "S001195",
+    "district": 8,
+    "firstName": "Jason",
+    "fullName": "Rep. Smith, Jason [R-MO-8]",
+    "isByRequest": "N",
+    "lastName": "Smith",
+    "party": "R",
+    "state": "MO",
+    "url": "https://api.congress.gov/v3/member/S001195?format=json"
+   }
+  ],
+  "subjects": {
+   "count": 615,
+   "url": "https://api.congress.gov/v3/bill/119/hr/6500/subjects?format=json"
+  },
+  "summaries": {
+   "count": 4,
+   "url": "https://api.congress.gov/v3/bill/119/hr/6500/summaries?format=json"
+  },
+  "textVersions": {
+   "count": 7,
+   "url": "https://api.congress.gov/v3/bill/119/hr/6500/text?format=json"
+  },
+  "title": "Continuing Appropriations and Extensions Act, 2027",
+  "titles": {
+   "count": 12,
+   "url": "https://api.congress.gov/v3/bill/119/hr/6500/titles?format=json"
+  },
+  "type": "HR",
+  "updateDate": "2026-10-16T15:52:27Z",
+  "updateDateIncludingText": "2026-10-16T15:52:27Z"
+ },
+ "request": {
+  "billNumber": "6500",
+  "billType": "hr",
+  "congress": "119",
+  "contentType": "application/json",
+  "format": "json"
+ }
+}
