@@ -1,5 +1,6 @@
 import Fact from "@/components/Fact";
 import { verified } from "@/lib/data";
+import { earmarkBadgeLabel, earmarkCopyIsClean, earmarkForVote, earmarkNote, earmarkSources } from "@/lib/bill-earmarks.mjs";
 import { billIndexFromProfile, billSummaryForVote, extrasForVote, votePlainSummary } from "@/lib/vote-summary.mjs";
 
 function VotePlain({ vote, extras }: { vote: any; extras?: Record<string, any> }) {
@@ -22,6 +23,36 @@ function VotePlain({ vote, extras }: { vote: any; extras?: Record<string, any> }
   );
 }
 
+function VoteEarmark({ vote, billEarmarks }: { vote: any; billEarmarks?: Record<string, any> }) {
+  const record = earmarkForVote(vote, billEarmarks);
+  if (!record) return null;
+  const note = earmarkNote(record);
+  const badge = earmarkBadgeLabel(record);
+  if (!note || !earmarkCopyIsClean(note) || !earmarkCopyIsClean(badge)) return null;
+  const sources = earmarkSources(record);
+  return (
+    <span className="vote-earmark">
+      <span className="vote-earmark-badge" data-earmark-badge="">{badge}</span>
+      <span className="vote-earmark-note" data-earmark-note="">
+        {note}
+        {sources.length ? (
+          <>
+            {" "}
+            {sources.map((source, index) => (
+              <span key={source.url}>
+                {index ? " · " : ""}
+                <a className="vote-earmark-source cite" href={source.url} rel="noopener noreferrer">
+                  {source.label}
+                </a>
+              </span>
+            ))}
+          </>
+        ) : null}
+      </span>
+    </span>
+  );
+}
+
 export default function ProfileVotingRecord({
   analysis,
   recentVotes,
@@ -31,6 +62,7 @@ export default function ProfileVotingRecord({
   bills,
   cosponsors,
   billSummaries,
+  billEarmarks,
 }: {
   analysis: any;
   recentVotes: any[];
@@ -40,6 +72,7 @@ export default function ProfileVotingRecord({
   bills?: any[];
   cosponsors?: any[];
   billSummaries?: Record<string, any>;
+  billEarmarks?: Record<string, any>;
 }) {
   const missed = !nonvoting && analysis && analysis.missed && verified(analysis.missed.claim) ? analysis.missed : null;
   const present = analysis && analysis.present && verified(analysis.present.claim) ? analysis.present : null;
@@ -127,6 +160,7 @@ export default function ProfileVotingRecord({
                           {vote.legis ? " — " + vote.legis : ""}
                         </a>
                         <VotePlain vote={vote} extras={extrasForVote(vote, billIndex, billSummaries)} />
+                        <VoteEarmark vote={vote} billEarmarks={billEarmarks} />
                       </li>
                     ))}
                   </ul>
@@ -155,6 +189,7 @@ export default function ProfileVotingRecord({
                   {vote.question ? " (" + vote.question + ")" : ""}
                   {vote.legis ? " — " + vote.legis : ""}
                   <VotePlain vote={vote} extras={extrasForVote(vote, billIndex, billSummaries)} />
+                  <VoteEarmark vote={vote} billEarmarks={billEarmarks} />
                 </Fact>
               </li>
             ))}

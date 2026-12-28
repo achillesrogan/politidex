@@ -226,6 +226,8 @@ export function stripCitedPrimarySource(html) {
   out = stripChunks(out, extractElementsByAttr(out, "data-career-fact"));
   out = stripChunks(out, extractElementsByAttr(out, "data-fact"));
   out = stripChunks(out, extractElementsByAttr(out, "data-vote-plain"));
+  out = stripChunks(out, extractElementsByAttr(out, "data-earmark-badge"));
+  out = stripChunks(out, extractElementsByAttr(out, "data-earmark-note"));
   out = stripChunks(out, extractElementsByClass(out, "record-popover"));
   out = stripChunks(out, extractElementsByTag(out, "blockquote"));
   return out;

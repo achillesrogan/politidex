@@ -1553,6 +1553,15 @@ async function injectVotingRecordFixture(page: Page) {
             <span class="vote-plain" data-vote-plain="">Final vote on whether to pass H.R. 23 (Illegitimate Court Counteraction Act), which imposes sanctions against foreign persons (individuals and entities) who assist the International Criminal Court (ICC) in investigating, arresting, detaining, or prosecuting certain individuals. <a class="vote-plain-source cite" href="https://www.congress.gov/bill/119th-congress/house-bill/23" rel="noopener noreferrer">Congress.gov</a></span>
           </span>
         </li>
+        <li>
+          <span data-fact="">2025-11-12: Yea on house roll call 285 (On Motion to Concur in the Senate Amendment) — H.R. 5371
+            <span class="vote-plain" data-vote-plain="">Vote on whether to concur in the amendment to H.R. 5371.</span>
+            <span class="vote-earmark">
+              <span class="vote-earmark-badge" data-earmark-badge="">Earmarks Disclosed</span>
+              <span class="vote-earmark-note" data-earmark-note="">Earmarks are member-requested Community Project Funding or Congressionally Directed Spending projects directed to specific recipients or locations. Official Congressional disclosures list member-requested Community Project Funding (House) and Congressionally Directed Spending (Senate) projects, commonly called earmarks, in the Agriculture and Military Construction-VA divisions of this enacted law. <a class="vote-earmark-source cite" href="https://www.appropriations.senate.gov/wp-content/uploads/media/doc/fy26_ag_cds_public_law.pdf" rel="noopener noreferrer">Senate Appropriations (Ag CDS/CPF)</a></span>
+            </span>
+          </span>
+        </li>
       </ul>`;
     host.appendChild(section);
   });
@@ -1570,6 +1579,29 @@ async function expectVotePlainSummaries(page: Page) {
     expect(isOneSentence(text)).toBe(true);
     expect(text.length).toBeGreaterThan(20);
   }
+}
+
+async function expectEarmarkDisclosure(page: Page) {
+  const badge = page.locator("#voting-record [data-earmark-badge]").first();
+  const note = page.locator("#voting-record [data-earmark-note]").first();
+  await expect(badge).toBeVisible();
+  await expect(badge).toHaveText("Earmarks Disclosed");
+  await expect(note).toBeVisible();
+  const noteText = (await note.innerText()).toLowerCase();
+  expect(noteText).toContain("community project funding");
+  expect(noteText).toContain("congressionally directed spending");
+  for (const word of ["pork", "boondoggle", "wasteful", "corrupt", "kickback"]) {
+    expect(noteText.includes(word)).toBe(false);
+  }
+  const source = note.locator("a").first();
+  if (await source.count()) {
+    await expect(source).toHaveAttribute("rel", /noopener/);
+    await expect(source).toHaveAttribute("href", /^https:\/\/(www\.)?(appropriations\.senate\.gov|appropriations\.house\.gov|congress\.gov|govinfo\.gov)\//);
+  }
+  const plain = page.locator("#voting-record [data-vote-plain]").last();
+  const plainText = (await plain.innerText()).replace(/\s*Congress\.gov\s*$/i, "").trim();
+  expect(isOneSentence(plainText)).toBe(true);
+  expect(await plain.locator("[data-earmark-badge], [data-earmark-note]").count()).toBe(0);
 }
 
 test("voting-record rows show a one-sentence plain-English summary", async ({ page }) => {
@@ -1604,6 +1636,28 @@ test.describe("mobile voting-record summaries", () => {
     }
     await injectVotingRecordFixture(page);
     await expectVotePlainSummaries(page);
+    await expectNoHorizontalOverflow(page);
+  });
+});
+
+test("voting-record rows can show a neutral earmark disclosure badge", async ({ page }) => {
+  const path = await firstProfilePath(page);
+  if (path) {
+    await page.goto(path + "#voting-record");
+    if (await page.locator("#voting-record [data-earmark-badge]").count()) {
+      await expectEarmarkDisclosure(page);
+      return;
+    }
+  }
+  await injectVotingRecordFixture(page);
+  await expectEarmarkDisclosure(page);
+});
+
+test.describe("mobile earmark disclosure", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("earmark disclosure badge and note stay readable without overflow at 390x844", async ({ page }) => {
+    await injectVotingRecordFixture(page);
+    await expectEarmarkDisclosure(page);
     await expectNoHorizontalOverflow(page);
   });
 });
