@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page, type Response } from "@playwright/test";
+import { isOneSentence } from "../lib/vote-summary.mjs";
 
 const pages = [
   "/",
@@ -1566,8 +1567,7 @@ async function expectVotePlainSummaries(page: Page) {
     const summary = rows.nth(i).locator("[data-vote-plain]");
     await expect(summary).toBeVisible();
     const text = (await summary.innerText()).trim();
-    expect(text.endsWith(".")).toBe(true);
-    expect(text.slice(0, -1)).not.toMatch(/[.!?]\s/);
+    expect(isOneSentence(text)).toBe(true);
     expect(text.length).toBeGreaterThan(20);
   }
 }
