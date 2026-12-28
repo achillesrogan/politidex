@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { OfficialsReport, OfficialsReportEntry } from "@/lib/officials-report.mjs";
 import { officialInitials, verifiedPortraitSrc } from "@/lib/geo-lookup.mjs";
 
@@ -18,14 +19,20 @@ export default function OfficialsReportDialog({
   const printRef = useRef<HTMLButtonElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
+  const [mounted, setMounted] = useState(false);
   onCloseRef.current = onClose;
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    document.documentElement.classList.add("officials-report-open");
+    document.body.classList.add("officials-report-open");
     printRef.current?.focus();
-    const dialog = dialogRef.current;
     function onKeyDown(event: KeyboardEvent) {
+      const dialog = dialogRef.current;
       if (event.key === "Escape") {
         event.preventDefault();
         onCloseRef.current();
@@ -47,59 +54,64 @@ export default function OfficialsReportDialog({
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      document.documentElement.classList.remove("officials-report-open");
+      document.body.classList.remove("officials-report-open");
       previousFocus.current?.focus();
     };
-  }, []);
+  }, [mounted]);
 
-  return (
-    <div className="officials-report-backdrop">
-      <div
-        className="officials-report"
-        id="officials-report"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        ref={dialogRef}
-      >
-        <div className="officials-report-actions">
-          <button type="button" className="chip" id="officials-report-print" ref={printRef} onClick={() => window.print()}>
-            Print / Save as PDF
-          </button>
-          <button type="button" className="chip" id="officials-report-close" onClick={onClose}>
-            Close
-          </button>
+  if (!mounted) return null;
+
+  return createPortal(
+    <div className="officials-report-portal">
+      <div className="officials-report-backdrop">
+        <div
+          className="officials-report"
+          id="officials-report"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          ref={dialogRef}
+        >
+          <div className="officials-report-actions">
+            <button type="button" className="chip" id="officials-report-print" ref={printRef} onClick={() => window.print()}>
+              Print / Save as PDF
+            </button>
+            <button type="button" className="chip" id="officials-report-close" onClick={onClose}>
+              Close
+            </button>
+          </div>
+          <article className="officials-report-sheet">
+            <header className="officials-report-header">
+              <p className="officials-report-kicker">Politidex civic field guide</p>
+              <h2 id={titleId}>{report.title}</h2>
+              <p className="officials-report-scope">{report.scope.geographyLabel}</p>
+              <p className="officials-report-date">Generated {report.generatedAtDisplay}</p>
+              {report.coverageNotes.map((note) => (
+                <p key={note} className="officials-report-note">{note}</p>
+              ))}
+            </header>
+            <ReportSection title="Federal" headingId="officials-report-federal" entries={report.sections.federal} empty="Current federal officials are not in this checkout." />
+            <ReportSection title="State" headingId="officials-report-state" entries={report.sections.state} empty="Current state officials are not in this checkout." />
+            <ReportSection title="Local" headingId="officials-report-local" entries={report.sections.local} empty="Current local officials are not in this checkout." />
+            {report.sections.electionOffices?.length ? (
+              <ReportSection title="Election Offices" headingId="officials-report-elections" entries={report.sections.electionOffices} />
+            ) : null}
+            {report.sections.candidates?.length ? (
+              <ReportSection
+                title={report.candidateSectionTitle || "Federal Candidates"}
+                headingId="officials-report-candidates"
+                entries={report.sections.candidates}
+              />
+            ) : null}
+            <footer className="officials-report-footer">
+              <p>{report.disclaimer}</p>
+              <p>Primary sources: {report.sources.join(" · ")}</p>
+            </footer>
+          </article>
         </div>
-        <article className="officials-report-sheet">
-          <header className="officials-report-header">
-            <p className="officials-report-kicker">Politidex civic field guide</p>
-            <h2 id={titleId}>{report.title}</h2>
-            <p className="officials-report-scope">{report.scope.geographyLabel}</p>
-            <p className="officials-report-date">Generated {report.generatedAtDisplay}</p>
-            {report.coverageNotes.map((note) => (
-              <p key={note} className="officials-report-note">{note}</p>
-            ))}
-          </header>
-          <ReportSection title="Federal" headingId="officials-report-federal" entries={report.sections.federal} empty="Current federal officials are not in this checkout." />
-          <ReportSection title="State" headingId="officials-report-state" entries={report.sections.state} empty="Current state officials are not in this checkout." />
-          <ReportSection title="Local" headingId="officials-report-local" entries={report.sections.local} empty="Current local officials are not in this checkout." />
-          {report.sections.electionOffices?.length ? (
-            <ReportSection title="Election Offices" headingId="officials-report-elections" entries={report.sections.electionOffices} />
-          ) : null}
-          {report.sections.candidates?.length ? (
-            <ReportSection
-              title={report.candidateSectionTitle || "Federal Candidates"}
-              headingId="officials-report-candidates"
-              entries={report.sections.candidates}
-            />
-          ) : null}
-          <footer className="officials-report-footer">
-            <p>{report.disclaimer}</p>
-            <p>Primary sources: {report.sources.join(" · ")}</p>
-          </footer>
-        </article>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

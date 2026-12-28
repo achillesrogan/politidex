@@ -2614,5 +2614,47 @@ test.describe("mobile officials report", () => {
     const printBox = await page.getByRole("button", { name: "Print / Save as PDF" }).boundingBox();
     expect(printBox).toBeTruthy();
     expect(printBox!.height).toBeGreaterThanOrEqual(44);
+    const bottomHit = await page.evaluate(() => {
+      const node = document.elementFromPoint(window.innerWidth / 2, window.innerHeight - 8);
+      return {
+        inPortal: Boolean(node && node.closest(".officials-report-portal")),
+        inNav: Boolean(node && node.closest("nav.primary-nav")),
+      };
+    });
+    expect(bottomHit.inPortal).toBe(true);
+    expect(bottomHit.inNav).toBe(false);
   });
+});
+
+test("print media hides site chrome and starts the officials report at the top of the page", async ({ page }) => {
+  await mockHoustonZipLookup(page);
+  await page.goto("/");
+  await page.locator("#name-filter").fill("77008");
+  await page.locator("#zip-lookup-go").click();
+  await page.getByRole("button", { name: "My Elected Officials Report" }).click();
+  await expectOfficialsReport(page);
+  const screenHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.emulateMedia({ media: "print" });
+  const printed = await page.evaluate(() => {
+    const portal = document.querySelector(".officials-report-portal");
+    const others = [...document.body.children].filter((node) => !node.classList.contains("officials-report-portal"));
+    const report = document.querySelector(".officials-report");
+    const docTop = (node: Element | null) => node ? node.getBoundingClientRect().top + window.scrollY : -1;
+    return {
+      otherDisplays: others.map((node) => getComputedStyle(node).display),
+      portalTop: docTop(portal),
+      reportTop: docTop(report),
+      portalHeight: portal ? portal.getBoundingClientRect().height : 0,
+      scrollHeight: document.documentElement.scrollHeight,
+    };
+  });
+  expect(printed.otherDisplays.length).toBeGreaterThan(0);
+  expect(printed.otherDisplays.every((value) => value === "none")).toBe(true);
+  expect(printed.portalTop).toBeGreaterThanOrEqual(0);
+  expect(printed.portalTop).toBeLessThan(24);
+  expect(printed.reportTop).toBeGreaterThanOrEqual(0);
+  expect(printed.reportTop).toBeLessThan(24);
+  expect(printed.scrollHeight).toBeLessThanOrEqual(printed.portalHeight + 48);
+  expect(printed.scrollHeight).toBeLessThan(screenHeight + printed.portalHeight);
+  await page.emulateMedia({ media: "screen" });
 });
