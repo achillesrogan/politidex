@@ -74,6 +74,10 @@ OFFICIAL_LINK_HOSTS = {
     "fortbendcountytx.gov",
     "sugarlandtx.gov",
     "mctx.org",
+    "mctxsheriff.org",
+    "mctotx.org",
+    "mocotreasurer.org",
+    "mctxdao.org",
     "cityofconroe.org",
     "wilcotx.gov",
     "roundrocktexas.gov",
@@ -158,6 +162,11 @@ OFFICIAL_IMAGE_HOSTS = {
     "fortbendcountytx.gov",
     "sugarlandtx.gov",
     "cityofconroe.org",
+    "mctx.org",
+    "mctxsheriff.org",
+    "mctotx.org",
+    "mocotreasurer.org",
+    "mctxdao.org",
     "wilcotx.gov",
     "roundrocktexas.gov",
     "cameroncountytx.gov",
@@ -389,7 +398,7 @@ def validate_enrichment_record(record, slug=None):
             for index, committee in enumerate(enrichment.get("committees") or []):
                 if not _text((committee or {}).get("name")):
                     errors.append(f"{where} committee {index} needs a name")
-                errors.extend(_cited_errors(committee, f"{where} committee {index}", require_date=False))
+                errors.extend(_cited_errors(committee, f"{where} committee {index}", require_date=True))
             for index, link in enumerate(enrichment.get("official_links") or []):
                 if not official_link_url((link or {}).get("url")):
                     errors.append(f"{where} official link {index} needs a valid official https:// URL")

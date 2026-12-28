@@ -34,7 +34,7 @@ export type CitedCommittee = {
   role?: string;
   source_url: string;
   source_publisher: string | null;
-  source_date?: string | null;
+  source_date: string | null;
 };
 
 export type OfficialLink = {
