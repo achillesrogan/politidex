@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { MORE_LINKS, PRIMARY_TABS, activeTab } from "@/lib/device-menu.mjs";
+import { classifySearchInput, setPendingMainSearch } from "@/lib/geo-lookup.mjs";
 import HeaderSignIn from "./HeaderSignIn";
 
 const DESKTOP_NAV = "(min-width: 901px)";
@@ -14,6 +15,7 @@ function tabClass(current: string | null, id: string) {
 
 export default function PrimaryNav() {
   const pathname = usePathname() || "/";
+  const router = useRouter();
   const current = activeTab(pathname);
   const [desktop, setDesktop] = useState(false);
   const [open, setOpen] = useState(false);
@@ -143,7 +145,22 @@ export default function PrimaryNav() {
         <Link href={moreTab?.href || "/more"} aria-current={tabClass(current, "more")}>{moreTab?.label || "More"}</Link>
       )}
       <HeaderSignIn />
-      <form className="nav-search" action="/" method="get" role="search">
+      <form
+        className="nav-search"
+        action="/"
+        method="get"
+        role="search"
+        onSubmit={(event) => {
+          const input = event.currentTarget.querySelector<HTMLInputElement>("#nav-search");
+          const value = input?.value || "";
+          const kind = classifySearchInput(value).kind;
+          if (kind === "zip" || kind === "address") {
+            event.preventDefault();
+            setPendingMainSearch(value);
+            router.push("/");
+          }
+        }}
+      >
         <label className="visually-hidden" htmlFor="nav-search">Search officials</label>
         <input id="nav-search" name="q" type="search" placeholder="Name" />
         <button type="submit">Search</button>

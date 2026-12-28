@@ -33,13 +33,7 @@ export default function IndexView({ cards, query = "" }: { cards: IndexCard[]; q
           <h1 className="page-title">A field guide to U.S. federal officials</h1>
           <p className="lede">Politidex is a free, nonpartisan public-record field guide to current members of Congress and executive officeholders. It brings together officeholders, committees, votes, bills, campaign finance, and lobbying filings from official government records, including Congress.gov, the FEC, Senate LDA, and GovInfo. Every published fact links to its primary source. Open a card to read an entry. Filters narrow the list.</p>
           <div className="filters" id="filters">
-            <form className="filter-name-form" action="/" method="get" role="search">
-              <div className="filter-group filter-name">
-                <label htmlFor="name-filter">Name</label>
-                <input id="name-filter" name="q" type="search" defaultValue={query} placeholder="Name" />
-              </div>
-            </form>
-            <ZipLookup fieldsOnly />
+            <ZipLookup fieldsOnly initialQuery={query} />
             <details className="filter-more" id="filter-more">
               <summary className="filter-toggle">
                 Filters

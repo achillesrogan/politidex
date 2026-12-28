@@ -111,7 +111,7 @@ test("search redirects onto browse and keeps the query", async ({ page }) => {
 
 test("browse ZIP lookup stays in the browser and does not put the ZIP in the URL", async ({ page }) => {
   await page.goto("/");
-  const zip = page.locator("#zip-filter");
+  const zip = page.locator("#name-filter");
   await expect(page.locator("#state-filter")).toBeVisible();
   await expect(zip).toBeVisible();
   await zip.fill("85033");
@@ -192,7 +192,7 @@ test("split ZIP rendering lists every overlapping district when lookup files are
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("85033");
+  await page.locator("#name-filter").fill("85033");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-lookup-results")).toBeVisible();
   await expect(page.locator("#zip-lookup-results").getByText("AZ-9", { exact: true })).toBeVisible();
@@ -279,7 +279,7 @@ test("Texas ZIP lookup shows state legislative districts and keeps the ZIP out o
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("77008");
+  await page.locator("#name-filter").fill("77008");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-state-legislature")).toBeVisible();
   await expect(page.getByRole("heading", { name: "State Legislature (Texas Pilot)" })).toBeVisible();
@@ -313,7 +313,7 @@ test("a non-Texas ZIP does not show the Texas legislature pilot section", async 
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("85033");
+  await page.locator("#name-filter").fill("85033");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-lookup-results")).toBeVisible();
   await expect(page.locator("#zip-state-legislature")).toHaveCount(0);
@@ -390,7 +390,7 @@ test("Houston / Harris ZIP lookup shows local officials and keeps the ZIP out of
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("77008");
+  await page.locator("#name-filter").fill("77008");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-local-officials")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Local Officials & Elections (Houston / Harris County Pilot)" })).toBeVisible();
@@ -462,7 +462,7 @@ test("a mocked second metro ZIP lookup renders local officials with no UI change
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("78701");
+  await page.locator("#name-filter").fill("78701");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-local-officials")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
@@ -536,7 +536,7 @@ test("Fort Worth / Tarrant ZIP lookup shows local officials and keeps the ZIP ou
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("76102");
+  await page.locator("#name-filter").fill("76102");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-local-officials")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
@@ -611,7 +611,7 @@ test("Dallas / Dallas County ZIP lookup shows local officials and keeps the ZIP 
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("75201");
+  await page.locator("#name-filter").fill("75201");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-local-officials")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
@@ -686,7 +686,7 @@ test("San Antonio / Bexar ZIP lookup shows local officials and keeps the ZIP out
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("78205");
+  await page.locator("#name-filter").fill("78205");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-local-officials")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
@@ -761,7 +761,7 @@ test("El Paso / El Paso County ZIP lookup shows local officials and keeps the ZI
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("79901");
+  await page.locator("#name-filter").fill("79901");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-local-officials")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
@@ -836,7 +836,7 @@ test("Collin County / Plano ZIP lookup shows local officials and keeps the ZIP o
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("75074");
+  await page.locator("#name-filter").fill("75074");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-local-officials")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
@@ -911,7 +911,7 @@ test("Denton County / Denton ZIP lookup shows local officials and keeps the ZIP 
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("76201");
+  await page.locator("#name-filter").fill("76201");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-local-officials")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
@@ -986,7 +986,7 @@ test("Hidalgo County / McAllen ZIP lookup shows local officials and keeps the ZI
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("78501");
+  await page.locator("#name-filter").fill("78501");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-local-officials")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
@@ -1061,7 +1061,7 @@ test("Fort Bend County / Sugar Land ZIP lookup shows local officials and keeps t
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("77479");
+  await page.locator("#name-filter").fill("77479");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-local-officials")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
@@ -1136,7 +1136,7 @@ test("Montgomery County / Conroe ZIP lookup shows local officials and keeps the 
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("77301");
+  await page.locator("#name-filter").fill("77301");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-local-officials")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
@@ -1211,7 +1211,7 @@ test("Williamson County / Round Rock ZIP lookup shows local officials and keeps 
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("78664");
+  await page.locator("#name-filter").fill("78664");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-local-officials")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
@@ -1286,7 +1286,7 @@ test("Cameron County / Brownsville ZIP lookup shows local officials and keeps th
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("78520");
+  await page.locator("#name-filter").fill("78520");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-local-officials")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
@@ -1703,7 +1703,7 @@ test.describe("mobile home catalog above the fold", () => {
     await expect(page.locator(".filter-toggle")).toBeVisible();
     await expect(page.locator("#filter-more")).not.toHaveJSProperty("open", true);
     await expect(page.locator("#state-filter")).toBeHidden();
-    await expect(page.locator("#zip-filter")).toBeVisible();
+    await expect(page.locator("#name-filter")).toBeVisible();
     await expect(page.locator("#zip-lookup-go")).toBeVisible();
     const columns = await page.locator("#grid").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").filter(Boolean).length);
     expect(columns).toBe(5);
@@ -1718,7 +1718,7 @@ test.describe("mobile home catalog above the fold", () => {
     await page.locator(".filter-toggle").click();
     await expect(page.locator("#filter-more")).toHaveJSProperty("open", true);
     await expect(page.locator("#state-filter")).toBeVisible();
-    await expect(page.locator("#zip-filter")).toBeVisible();
+    await expect(page.locator("#name-filter")).toBeVisible();
     await page.getByRole("button", { name: "Senate" }).click();
     await expect(page.locator("#filter-count")).toHaveText("1");
     await expectNoHorizontalOverflow(page);
@@ -1820,8 +1820,8 @@ test("ZIP lookup queued before district files load finishes after the files arri
   const gate = new Promise<void>((resolve) => { release = resolve; });
   await mockHoustonZipLookup(page, gate);
   await page.goto("/");
-  await page.locator("#zip-filter").fill("77008");
-  await page.locator("#zip-filter").press("Enter");
+  await page.locator("#name-filter").fill("77008");
+  await page.locator("#name-filter").press("Enter");
   await expect(page.locator("#zip-lookup-status")).toContainText("Loading district files");
   await expect(page.locator("#zip-lookup-results")).toHaveCount(0);
   expect(page.url()).not.toContain("77008");
@@ -1840,11 +1840,11 @@ test("typing a new ZIP while district files load is not overwritten by localStor
   await page.addInitScript(() => { localStorage.setItem("politidex.zip", "85033"); });
   await mockHoustonZipLookup(page, gate);
   await page.goto("/");
-  await page.locator("#zip-filter").fill("77008");
+  await page.locator("#name-filter").fill("77008");
   await expect(page.locator("#zip-lookup-loading")).toBeVisible();
   release();
   await expect(page.locator("#zip-lookup-loading")).toHaveCount(0);
-  await expect(page.locator("#zip-filter")).toHaveValue("77008");
+  await expect(page.locator("#name-filter")).toHaveValue("77008");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-lookup-results")).toBeVisible();
   await expect(page.getByText("TX-18")).toBeVisible();
@@ -1858,7 +1858,7 @@ test.describe("mobile ZIP lookup", () => {
     await mockHoustonZipLookup(page);
     await page.goto("/");
     await expect(page.locator("#filter-more")).not.toHaveJSProperty("open", true);
-    const zip = page.locator("#zip-filter");
+    const zip = page.locator("#name-filter");
     const go = page.locator("#zip-lookup-go");
     await expect(zip).toBeVisible();
     await expect(go).toBeVisible();
@@ -2078,7 +2078,7 @@ async function expectGroupedZipCards(page: Page, row: GroupedZipCase) {
     if (request.url().includes(row.zip)) leaked.push(request.url());
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill(row.zip);
+  await page.locator("#name-filter").fill(row.zip);
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-lookup-results")).toBeVisible();
   await expect(page.locator("#zip-federal")).toBeVisible();
@@ -2157,7 +2157,7 @@ test("ZIP cards show a verified portrait thumbnail and a monogram fallback witho
     });
   });
   await page.goto("/");
-  await page.locator("#zip-filter").fill("77008");
+  await page.locator("#name-filter").fill("77008");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-lookup-results")).toBeVisible();
   const house = page.locator("#zip-federal a.zip-card[href='/p/tx-house-18']");
@@ -2332,6 +2332,149 @@ test.describe("mobile earmark disclosure", () => {
   test("earmark disclosure badge and note stay readable without overflow at 390x844", async ({ page }) => {
     await injectVotingRecordFixture(page);
     await expectEarmarkDisclosure(page);
+    await expectNoHorizontalOverflow(page);
+  });
+});
+
+const SAMPLE_ADDRESS = "123 Main St, Houston, TX 77008";
+
+async function mockAddressLookup(page: Page, payload: Record<string, unknown>, status = 200) {
+  await page.route("**/api/geo/address-lookup", async (route) => {
+    expect(route.request().method()).toBe("POST");
+    expect(route.request().url()).not.toContain("Main");
+    expect(route.request().url()).not.toContain("77008");
+    const body = route.request().postData() || "";
+    expect(body).toContain("address");
+    await route.fulfill({
+      status,
+      contentType: "application/json",
+      headers: { "Cache-Control": "private, no-store" },
+      body: JSON.stringify(payload),
+    });
+  });
+}
+
+test("street address search renders narrowed cards and keeps the address out of the URL", async ({ page }) => {
+  const leaked: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("Main") || request.url().includes("Houston") || request.url().includes("77008")) leaked.push(request.url());
+  });
+  await mockHoustonZipLookup(page);
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        members: [
+          { slug: "tx-senate-a", name: "Senate A", chamber: "senate", state: "TX", district: null, party: "Republican" },
+          { slug: "tx-house-18", name: "House Eighteen", chamber: "house", state: "TX", district: 18, party: "Democratic" },
+          { slug: "tx-house-7", name: "House Seven", chamber: "house", state: "TX", district: 7, party: "Republican" },
+        ],
+      }),
+    });
+  });
+  await mockAddressLookup(page, {
+    matched: true,
+    stateFips: "48",
+    stateCode: "TX",
+    congressionalDistrict: "TX-18",
+    stateSenateDistrict: "15",
+    stateHouseDistrict: "145",
+    countyFips: "48201",
+    countyName: "Harris County",
+    placeFips: "4835000",
+    placeName: "Houston city",
+    zip: "77008",
+    source: "U.S. Census Bureau Geocoder",
+    sourceUrl: "https://geocoding.geo.census.gov/",
+  });
+  await page.goto("/");
+  await expect(page.locator("#name-filter")).toHaveAttribute("placeholder", /name, 5-digit ZIP, or street address/i);
+  await page.locator("#name-filter").fill(SAMPLE_ADDRESS);
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-lookup-results")).toBeVisible();
+  await expect(page.locator("#address-privacy-note")).toContainText("never stored or logged by Politidex");
+  await expect(page.locator("#zip-lookup-results").getByText("TX-18", { exact: true })).toBeVisible();
+  await expect(page.locator("#zip-lookup-results").getByText("TX-7", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "House Eighteen" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "House Seven" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "John Whitmire" })).toBeVisible();
+  await expect(page.locator("#zip-lookup-clear")).toBeVisible();
+  expect(page.url()).not.toContain("Main");
+  expect(page.url()).not.toContain("77008");
+  expect(new URL(page.url()).searchParams.get("q")).toBeNull();
+  expect(new URL(page.url()).searchParams.get("address")).toBeNull();
+  expect(leaked).toEqual([]);
+  const stored = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage } }));
+  expect(JSON.stringify(stored)).not.toContain("Main");
+  await page.locator("#zip-lookup-clear").click();
+  await expect(page.locator("#zip-lookup-results")).toHaveCount(0);
+});
+
+test("a 5-digit ZIP search never calls the address lookup endpoint", async ({ page }) => {
+  let addressCalls = 0;
+  await mockHoustonZipLookup(page);
+  await page.route("**/api/geo/address-lookup", async (route) => {
+    addressCalls += 1;
+    await route.fulfill({ status: 500, body: "{}" });
+  });
+  await page.goto("/");
+  await page.locator("#name-filter").fill("77008");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-lookup-results")).toBeVisible();
+  expect(addressCalls).toBe(0);
+  expect(page.url()).not.toContain("77008");
+});
+
+test("address lookup falls back to ZIP-wide districts when the geocoder is unavailable", async ({ page }) => {
+  await mockHoustonZipLookup(page);
+  await mockAddressLookup(page, { matched: false, error: "unavailable", zip: "77008" }, 503);
+  await page.goto("/");
+  await page.locator("#name-filter").fill(SAMPLE_ADDRESS);
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#address-zip-fallback")).toContainText("ZIP-wide districts");
+  await expect(page.locator("#zip-lookup-results").getByText("TX-18", { exact: true })).toBeVisible();
+  await expect(page.locator("#zip-lookup-results").getByText("TX-7", { exact: true })).toBeVisible();
+  expect(page.url()).not.toContain("Main");
+  expect(page.url()).not.toContain("77008");
+});
+
+test.describe("mobile street address lookup", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("narrowed address cards stay readable at 390x844 with a clean URL", async ({ page }) => {
+    await mockHoustonZipLookup(page);
+    await mockAddressLookup(page, {
+      matched: true,
+      stateFips: "48",
+      stateCode: "TX",
+      congressionalDistrict: "TX-18",
+      stateSenateDistrict: "15",
+      stateHouseDistrict: "145",
+      countyFips: "48201",
+      countyName: "Harris County",
+      placeFips: "4835000",
+      placeName: "Houston city",
+      zip: "77008",
+      source: "U.S. Census Bureau Geocoder",
+      sourceUrl: "https://geocoding.geo.census.gov/",
+    });
+    await page.goto("/");
+    const search = page.locator("#name-filter");
+    const go = page.locator("#zip-lookup-go");
+    await expect(search).toBeVisible();
+    const searchBox = await search.boundingBox();
+    const goBox = await go.boundingBox();
+    expect(searchBox && goBox).toBeTruthy();
+    expect(searchBox!.height).toBeGreaterThanOrEqual(44);
+    expect(goBox!.height).toBeGreaterThanOrEqual(44);
+    await search.fill(SAMPLE_ADDRESS);
+    await go.click();
+    await expect(page.locator("#zip-lookup-results")).toBeVisible();
+    await expect(page.locator("#zip-federal")).toBeVisible();
+    await expect(page.locator("#zip-state-legislature")).toBeVisible();
+    await expect(page.locator("#zip-local-officials")).toBeVisible();
+    expect(page.url()).not.toContain("Main");
+    expect(page.url()).not.toContain("77008");
     await expectNoHorizontalOverflow(page);
   });
 });

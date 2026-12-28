@@ -222,7 +222,7 @@ test("ZIP lookup grouped cards have no serious axe violations", async ({ page })
   await mockA11yZipLookup(page);
   await page.goto("/");
   await page.locator(".field-app").waitFor();
-  await page.locator("#zip-filter").fill("77008");
+  await page.locator("#name-filter").fill("77008");
   await page.locator("#zip-lookup-go").click();
   await expect(page.locator("#zip-lookup-results")).toBeVisible();
   await expect(page.locator("#zip-federal .zip-card").first()).toBeVisible();
@@ -240,7 +240,7 @@ test.describe("mobile ZIP lookup cards", () => {
     await mockA11yZipLookup(page);
     await page.goto("/");
     await page.locator(".field-app").waitFor();
-    await page.locator("#zip-filter").fill("77008");
+    await page.locator("#name-filter").fill("77008");
     await page.locator("#zip-lookup-go").click();
     await expect(page.locator("#zip-lookup-results")).toBeVisible();
     await expect(page.locator("#zip-local-officials .zip-card").first()).toBeVisible();
@@ -311,18 +311,89 @@ test.describe("mobile voting-record summaries", () => {
   });
 });
 
+test("street address lookup cards have no serious axe violations", async ({ page }) => {
+  await mockA11yZipLookup(page);
+  await page.route("**/api/geo/address-lookup", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: { "Cache-Control": "private, no-store" },
+      body: JSON.stringify({
+        matched: true,
+        stateFips: "48",
+        stateCode: "TX",
+        congressionalDistrict: "TX-18",
+        stateSenateDistrict: "15",
+        stateHouseDistrict: "145",
+        countyFips: "48201",
+        countyName: "Harris County",
+        placeFips: "4835000",
+        placeName: "Houston city",
+        zip: "77008",
+        source: "U.S. Census Bureau Geocoder",
+        sourceUrl: "https://geocoding.geo.census.gov/",
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator(".field-app").waitFor();
+  await page.locator("#name-filter").fill("123 Main St, Houston, TX 77008");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-lookup-results")).toBeVisible();
+  await expect(page.locator("#address-privacy-note")).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  const serious = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
+  expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);
+});
+
+test.describe("mobile street address lookup cards", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("narrowed address cards have no serious axe violations at 390x844", async ({ page }) => {
+    await mockA11yZipLookup(page);
+    await page.route("**/api/geo/address-lookup", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          matched: true,
+          stateFips: "48",
+          stateCode: "TX",
+          congressionalDistrict: "TX-18",
+          stateSenateDistrict: "15",
+          stateHouseDistrict: "145",
+          countyFips: "48201",
+          countyName: "Harris County",
+          placeFips: "4835000",
+          placeName: "Houston city",
+          zip: "77008",
+          source: "U.S. Census Bureau Geocoder",
+          sourceUrl: "https://geocoding.geo.census.gov/",
+        }),
+      });
+    });
+    await page.goto("/");
+    await page.locator(".field-app").waitFor();
+    await page.locator("#name-filter").fill("123 Main St, Houston, TX 77008");
+    await page.locator("#zip-lookup-go").click();
+    await expect(page.locator("#zip-local-officials .zip-card").first()).toBeVisible();
+    const results = await new AxeBuilder({ page }).analyze();
+    const serious = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
+    expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);
+  });
+});
+
 test.describe("mobile home filters", () => {
   test.use({ viewport: { width: 390, height: 844 } });
   test("collapsed catalog filters have no serious axe violations", async ({ page }) => {
     await page.goto("/");
     await page.locator(".field-app").waitFor();
     await expect(page.locator(".filter-toggle")).toBeVisible();
-    await expect(page.locator("#zip-filter")).toBeVisible();
+    await expect(page.locator("#name-filter")).toBeVisible();
     const collapsed = await new AxeBuilder({ page }).analyze();
     expect(collapsed.violations.filter((item) => item.impact === "serious" || item.impact === "critical").map((item) => item.id + " " + item.help)).toEqual([]);
     await page.locator(".filter-toggle").click();
     await expect(page.locator("#state-filter")).toBeVisible();
-    await expect(page.locator("#zip-filter")).toBeVisible();
+    await expect(page.locator("#name-filter")).toBeVisible();
     const open = await new AxeBuilder({ page }).analyze();
     expect(open.violations.filter((item) => item.impact === "serious" || item.impact === "critical").map((item) => item.id + " " + item.help)).toEqual([]);
   });
