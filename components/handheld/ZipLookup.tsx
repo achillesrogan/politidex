@@ -31,6 +31,8 @@ import {
   verifiedPortraitSrc,
   zipToKeepAfterLoad,
 } from "@/lib/geo-lookup.mjs";
+import { buildOfficialsReport } from "@/lib/officials-report.mjs";
+import OfficialsReportDialog from "./OfficialsReport";
 
 type PortraitThumb = { src: string } | null;
 type District = { state: string; district: number; share?: number; label?: string; chamber?: string };
@@ -438,6 +440,10 @@ export default function ZipLookup({ fieldsOnly = false, resultsOnly = false, ini
 
 function ZipLookupResults({ state }: { state: Store }) {
   const scrolledFor = useRef("");
+  const reportButtonRef = useRef<HTMLButtonElement>(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportStamp, setReportStamp] = useState("");
+  useEffect(() => { setReportOpen(false); }, [state.lookupKind, state.zip, state.status]);
   useEffect(() => {
     if (!state.lookedUp) return;
     const key = [state.lookupKind, state.zip, state.ready ? "ready" : "loading", state.status, state.districts.length].join("|");
@@ -465,6 +471,27 @@ function ZipLookupResults({ state }: { state: Store }) {
   const showLocal = matchedLocal.length > 0;
   const federal = federalOfficialsForZip(state.roster, state.districts);
   const showFederal = state.districts.length > 0;
+  const reportMode = state.lookupKind === "address" ? "address" : "zip";
+  const report = (showFederal || showState || showLocal) ? buildOfficialsReport({
+    mode: reportMode,
+    zip: state.zip,
+    split: state.split,
+    sldSplit: state.sldSplit,
+    districts: state.districts,
+    sldu: state.sldu,
+    sldl: state.sldl,
+    counties: state.counties,
+    places: state.places,
+    roster: state.roster,
+    legislators: state.legislators,
+    localOfficials: state.localOfficials,
+    offices: state.offices,
+    candidates: state.candidates,
+    stateCode: (state.districts[0] && state.districts[0].state) || "",
+    placeName: (state.places[0] && state.places[0].name) || "",
+    countyName: (state.counties[0] && state.counties[0].name) || "",
+    generatedAt: reportStamp || undefined,
+  }) : null;
 
   return (
     <section className="zip-lookup" id="zip-lookup" aria-labelledby="zip-lookup-heading">
@@ -477,8 +504,31 @@ function ZipLookupResults({ state }: { state: Store }) {
       {state.lookupKind === "zip-fallback" ? <p className="hint" id="address-zip-fallback">{ADDRESS_ZIP_FALLBACK_NOTE}</p> : null}
       <p className="hint zip-status-banner" id="zip-lookup-status" role="status">{state.ready ? state.status : "Loading district files…"}</p>
       <p className="zip-lookup-row">
-        <button type="button" className="chip" id="zip-lookup-clear" onClick={() => clearResults("")}>Clear lookup</button>
+        {report ? (
+          <button
+            type="button"
+            className="chip"
+            id="officials-report-open"
+            ref={reportButtonRef}
+            onClick={() => {
+              setReportStamp(new Date().toISOString());
+              setReportOpen(true);
+            }}
+          >
+            My Elected Officials Report
+          </button>
+        ) : null}
+        <button type="button" className="chip" id="zip-lookup-clear" onClick={() => { setReportOpen(false); clearResults(""); }}>Clear lookup</button>
       </p>
+      {reportOpen && report ? (
+        <OfficialsReportDialog
+          report={report}
+          onClose={() => {
+            setReportOpen(false);
+            reportButtonRef.current?.focus();
+          }}
+        />
+      ) : null}
       {showFederal || showState || showLocal ? (
         <div id="zip-lookup-results">
           {showFederal ? (
