@@ -11,6 +11,7 @@ import {
   reviewProfileIa,
   reviewRoleRecords,
   reviewProfileBanned,
+  stripCitedPrimarySource,
 } from "./check-rendered.mjs";
 
 test("organization profile pages need filing tabs, a grounded summary, and a correction link", () => {
@@ -318,6 +319,13 @@ test("editorial banned words in Politidex UI copy still fail check:rendered", ()
   assert.ok(compareLeaderboard.errors.some((error) => error.includes("score or rank")));
   const compareBattle = reviewComparePage("<p>This is a battle of records.</p>", "compare.html");
   assert.ok(compareBattle.errors.some((error) => error.includes("score or rank")));
+});
+
+test("official vote-plain summaries are treated as cited roll-call restatements", () => {
+  const html = '<section id="voting-record"><p>These figures are not a score or rank.</p><span class="vote-plain" data-vote-plain="">Final vote on whether to pass H.R. 1, the Scorecard Study Act.</span></section>';
+  const editorial = stripCitedPrimarySource(html);
+  assert.equal(editorial.includes("Scorecard Study Act"), false);
+  assert.deepEqual(reviewProfileBanned([{ slug: "ada", kind: "profile", file: "p/ada.html", html }]).errors, []);
 });
 
 test("role-record checks require descriptions on clickable org cards when those cards render", () => {

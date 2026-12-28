@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page, type Response } from "@playwright/test";
+import { isOneSentence } from "../lib/vote-summary.mjs";
 
 const pages = [
   "/",
@@ -1525,4 +1526,84 @@ test.describe("mobile grouped ZIP cards", () => {
       expect(columns).toBeLessThanOrEqual(2);
     });
   }
+});
+
+async function injectVotingRecordFixture(page: Page) {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const app = document.querySelector(".field-app");
+    app?.setAttribute("data-page", "entry");
+    const host = document.querySelector("#main") || document.querySelector(".screens-index");
+    if (!host) return;
+    const section = document.createElement("section");
+    section.className = "lcd profile-section";
+    section.id = "voting-record";
+    section.setAttribute("aria-labelledby", "voting-record-heading");
+    section.innerHTML = `
+      <h2 id="voting-record-heading">Voting record</h2>
+      <h3>Recently listed roll calls</h3>
+      <ul class="vote-list">
+        <li>
+          <span data-fact="">2026-12-21: Yea on house roll call 382 (On Motion to Suspend the Rules and Pass) — S 6088
+            <span class="vote-plain" data-vote-plain="">Fast-track vote (requiring a two-thirds majority) to pass S. 6088, the Connected Vehicle Security Act, without floor amendments.</span>
+          </span>
+        </li>
+        <li>
+          <span data-fact="">2026-12-20: Yea on senate roll call 340 (On Cloture on the Motion to Proceed S. 4784) — S. 4784
+            <span class="vote-plain" data-vote-plain="">Procedural Senate vote to end debate on whether to take up S. 4784, an original bill to authorize appropriations for fiscal year 2027 for military activities of the Department of Defense.</span>
+          </span>
+        </li>
+      </ul>`;
+    host.appendChild(section);
+  });
+  await expect(page.locator("#voting-record")).toBeVisible();
+}
+
+async function expectVotePlainSummaries(page: Page) {
+  const rows = page.locator("#voting-record .vote-list li");
+  const count = await rows.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) {
+    const summary = rows.nth(i).locator("[data-vote-plain]");
+    await expect(summary).toBeVisible();
+    const text = (await summary.innerText()).trim();
+    expect(isOneSentence(text)).toBe(true);
+    expect(text.length).toBeGreaterThan(20);
+  }
+}
+
+test("voting-record rows show a one-sentence plain-English summary", async ({ page }) => {
+  const path = await firstProfilePath(page);
+  if (path) {
+    const response = await page.goto(path + "#voting-record");
+    expect(response?.status()).toBeLessThan(400);
+    const record = page.locator("#voting-record");
+    if (await record.count()) {
+      await expect(record).toBeVisible();
+      if (await page.locator("#voting-record .vote-list li").count()) {
+        await expectVotePlainSummaries(page);
+        return;
+      }
+    }
+  }
+  await injectVotingRecordFixture(page);
+  await expectVotePlainSummaries(page);
+});
+
+test.describe("mobile voting-record summaries", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("plain-English vote summaries stay readable without overflow at 390x844", async ({ page }) => {
+    const path = await firstProfilePath(page);
+    if (path) {
+      await page.goto(path + "#voting-record");
+      if (await page.locator("#voting-record .vote-list li").count()) {
+        await expectVotePlainSummaries(page);
+        await expectNoHorizontalOverflow(page);
+        return;
+      }
+    }
+    await injectVotingRecordFixture(page);
+    await expectVotePlainSummaries(page);
+    await expectNoHorizontalOverflow(page);
+  });
 });

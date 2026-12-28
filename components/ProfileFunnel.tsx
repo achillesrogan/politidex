@@ -88,7 +88,7 @@ export default function ProfileFunnel({
           <DeepRecordPanel panel="record" hidePriorRoles={priorRoles.length > 0} showStatus />
         </section>
         {hasActions ? <ProfileActions notes={record.notes} actions={record.actions} /> : null}
-        {hasVotes ? <ProfileVotingRecord analysis={profile.analysis} recentVotes={profile.recent_votes} nonvoting={nonvoting} notes={record.notes} votePatterns={profile.vote_patterns} /> : null}
+        {hasVotes ? <ProfileVotingRecord analysis={profile.analysis} recentVotes={profile.recent_votes} nonvoting={nonvoting} notes={record.notes} votePatterns={profile.vote_patterns} bills={profile.bills} cosponsors={profile.cosponsors} /> : null}
         {executive ? <DeepRecordPanel panel="note" /> : null}
       </>
     ),

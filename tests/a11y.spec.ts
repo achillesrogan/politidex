@@ -244,6 +244,59 @@ test.describe("mobile ZIP lookup cards", () => {
   });
 });
 
+async function injectA11yVotingRecord(page: { goto: (url: string) => Promise<unknown>; locator: (sel: string) => { waitFor: () => Promise<unknown> }; evaluate: (fn: () => void) => Promise<unknown> }) {
+  await page.goto("/");
+  await page.locator(".field-app").waitFor();
+  await page.evaluate(() => {
+    const host = document.querySelector("#main") || document.body;
+    const section = document.createElement("section");
+    section.className = "lcd profile-section";
+    section.id = "voting-record";
+    section.setAttribute("aria-labelledby", "voting-record-heading");
+    section.innerHTML = `
+      <h2 id="voting-record-heading">Voting record</h2>
+      <ul class="vote-list">
+        <li>
+          <span>2026-12-21: Yea on house roll call 382 (On Motion to Suspend the Rules and Pass) — S 6088
+            <span class="vote-plain" data-vote-plain="">Fast-track vote (requiring a two-thirds majority) to pass S. 6088, the Connected Vehicle Security Act, without floor amendments.</span>
+          </span>
+        </li>
+      </ul>`;
+    host.appendChild(section);
+  });
+}
+
+test("voting-record plain-English summaries have no serious axe violations", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator('a.card[href^="/p/"]');
+  if (await cards.count()) {
+    await cards.first().click();
+    await page.locator(".field-app").waitFor();
+    if (await page.locator("#voting-record [data-vote-plain]").count()) {
+      await expect(page.locator("#voting-record [data-vote-plain]").first()).toBeVisible();
+      const live = await new AxeBuilder({ page }).analyze();
+      expect(live.violations.filter((item) => item.impact === "serious" || item.impact === "critical").map((item) => item.id + " " + item.help)).toEqual([]);
+      return;
+    }
+  }
+  await injectA11yVotingRecord(page);
+  await expect(page.locator("#voting-record [data-vote-plain]")).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  const serious = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
+  expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);
+});
+
+test.describe("mobile voting-record summaries", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("plain-English vote summaries have no serious axe violations at 390x844", async ({ page }) => {
+    await injectA11yVotingRecord(page);
+    await expect(page.locator("#voting-record [data-vote-plain]")).toBeVisible();
+    const results = await new AxeBuilder({ page }).analyze();
+    const serious = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
+    expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);
+  });
+});
+
 test.describe("mobile home filters", () => {
   test.use({ viewport: { width: 390, height: 844 } });
   test("collapsed catalog filters have no serious axe violations", async ({ page }) => {
