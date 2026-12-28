@@ -683,7 +683,46 @@
   max-width: 62%;
   overflow-wrap: anywhere;
 }
-.field-app .zip-card-body { padding: .2rem .65rem .7rem; min-width: 0; }
+.field-app .zip-card-body {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  padding: .2rem .65rem .7rem;
+  min-width: 0;
+}
+.field-app .zip-card-thumb {
+  flex: 0 0 3.1rem;
+  width: 3.1rem;
+  height: 3.875rem;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid #1e3d40;
+  background: #0a1819;
+  box-shadow: inset 0 0 0 1px #0006;
+}
+.field-app .zip-card-thumb img,
+.field-app .zip-card-monogram {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.field-app .zip-card-thumb img {
+  object-fit: cover;
+  object-position: top;
+  display: block;
+}
+.field-app .zip-card-monogram {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-pixel);
+  font-size: 1.35rem;
+  line-height: 1;
+  letter-spacing: .02em;
+  color: var(--phosphor);
+  background: #10282b;
+}
+.field-app .zip-card-copy { min-width: 0; flex: 1 1 auto; }
 .field-app .zip-card-name {
   display: block;
   font-family: var(--font-pixel);

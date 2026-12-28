@@ -10,3 +10,4 @@ export function localOfficialsSnapshot(): any;
 export function localOfficialBySlug(slug: string): any;
 export function localOfficialSlugs(): string[];
 export function rosterSnapshot(): { members: any[] };
+export function withVerifiedPortrait(row: any, people?: Map<string, any> | null): any;

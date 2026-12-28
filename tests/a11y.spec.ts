@@ -175,9 +175,9 @@ async function mockA11yZipLookup(page: import("@playwright/test").Page) {
       contentType: "application/json",
       body: JSON.stringify({
         members: [
-          { slug: "tx-house-18", name: "House Eighteen", chamber: "house", state: "TX", district: 18, party: "Democratic" },
+          { slug: "tx-house-18", name: "House Eighteen", chamber: "house", state: "TX", district: 18, party: "Democratic", portrait: { src: "https://www.congress.gov/img/member/example_200.jpg" } },
           { slug: "tx-house-7", name: "House Seven", chamber: "house", state: "TX", district: 7, party: "Republican" },
-          { slug: "tx-senate-example", name: "Senate Example", chamber: "senate", state: "TX", district: null, party: "Republican" },
+          { slug: "tx-senate-example", name: "Senate Example", chamber: "senate", state: "TX", district: null, party: "Republican", portrait: { src: "https://upload.wikimedia.org/wikipedia/commons/x.jpg" } },
         ],
       }),
     });
@@ -216,6 +216,9 @@ async function mockA11yZipLookup(page: import("@playwright/test").Page) {
 }
 
 test("ZIP lookup grouped cards have no serious axe violations", async ({ page }) => {
+  await page.route("https://www.congress.gov/**", async (route) => {
+    await route.fulfill({ status: 200, contentType: "image/gif", body: Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64") });
+  });
   await mockA11yZipLookup(page);
   await page.goto("/");
   await page.locator(".field-app").waitFor();
@@ -231,6 +234,9 @@ test("ZIP lookup grouped cards have no serious axe violations", async ({ page })
 test.describe("mobile ZIP lookup cards", () => {
   test.use({ viewport: { width: 390, height: 844 } });
   test("grouped ZIP cards have no serious axe violations at 390x844", async ({ page }) => {
+    await page.route("https://www.congress.gov/**", async (route) => {
+      await route.fulfill({ status: 200, contentType: "image/gif", body: Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64") });
+    });
     await mockA11yZipLookup(page);
     await page.goto("/");
     await page.locator(".field-app").waitFor();

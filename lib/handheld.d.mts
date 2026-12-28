@@ -28,3 +28,4 @@ export function officeLine(person: any): string | null;
 export function officialImageUrl(url: string): boolean;
 export function congressImageUrl(url: string): boolean;
 export function portraitFor(bioguide: string | null | undefined, profile: any, slug?: string | null): { src: string; attribution: string; retrieved: string | null; sourceUrl?: string | null } | null;
+export function portraitThumbFor(bioguide: string | null | undefined, profile: any, slug?: string | null): { src: string } | null;

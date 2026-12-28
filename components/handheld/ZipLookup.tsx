@@ -15,16 +15,19 @@ import {
   matchStateLegislator,
   normalizeZip,
   officeFor,
+  officialInitials,
   shouldFinishPendingLookup,
   sldLabel,
   texasDistricts,
   vacantStateSeat,
+  verifiedPortraitSrc,
   zipToKeepAfterLoad,
 } from "@/lib/geo-lookup.mjs";
 
+type PortraitThumb = { src: string } | null;
 type District = { state: string; district: number; share?: number; label?: string; chamber?: string };
-type StateLegislator = { slug: string; name: string; chamber: string; district: number; party?: string | null };
-type LocalOfficial = { slug: string; name: string; office: string; jurisdiction?: string; scope?: string; fips?: string; county_fips?: string; place_fips?: string };
+type StateLegislator = { slug: string; name: string; chamber: string; district: number; party?: string | null; portrait?: PortraitThumb };
+type LocalOfficial = { slug: string; name: string; office: string; jurisdiction?: string; scope?: string; fips?: string; county_fips?: string; place_fips?: string; portrait?: PortraitThumb };
 type LocalOfficeLink = { office: string; url: string };
 type MatchedJurisdiction = {
   fips: string;
@@ -41,7 +44,7 @@ type MatchedJurisdiction = {
   officials: LocalOfficial[];
 };
 type GeoShare = { fips: string; name: string; land_share?: number };
-type Member = { slug: string; name: string; chamber: string; state: string; district: number | null; party: string | null };
+type Member = { slug: string; name: string; chamber: string; state: string; district: number | null; party: string | null; portrait?: PortraitThumb };
 type Candidate = {
   slug: string;
   name: string;
@@ -52,6 +55,7 @@ type Candidate = {
   party: string | null;
   incumbent_slug?: string | null;
   filing_label?: string;
+  portrait?: PortraitThumb;
 };
 
 type Store = {
@@ -341,6 +345,7 @@ function ZipLookupResults({ state }: { state: Store }) {
                         office={"U.S. Senator · " + member.state}
                         party={member.party}
                         level="Federal"
+                        portrait={member.portrait}
                       />
                     </li>
                   ))}
@@ -354,6 +359,7 @@ function ZipLookupResults({ state }: { state: Store }) {
                           office={"U.S. Representative · " + districtLabel(district) + (district.share != null ? " · overlap share " + Math.round(district.share * 100) + "%" : "")}
                           party={member.party}
                           level="Federal"
+                          portrait={member.portrait}
                         />
                       </li>
                     );
@@ -399,6 +405,7 @@ function ZipLookupResults({ state }: { state: Store }) {
                           office={[row.election_year + " " + row.office, row.state && row.district ? row.state + "-" + row.district : row.state, "FEC filing, not certified ballot access"].filter(Boolean).join(" · ")}
                           party={row.party}
                           level="Federal"
+                          portrait={row.portrait}
                         />
                       </li>
                     ))}
@@ -438,6 +445,7 @@ function ZipLookupResults({ state }: { state: Store }) {
                                 office="Texas Senate"
                                 party={member.party}
                                 level="State"
+                                portrait={member.portrait}
                               />
                             ) : (
                               <p className="na">{vacant ? "The official Senate roster lists this seat as vacant." : "Current state senator is not in this checkout."}</p>
@@ -466,6 +474,7 @@ function ZipLookupResults({ state }: { state: Store }) {
                                 office="Texas House"
                                 party={member.party}
                                 level="State"
+                                portrait={member.portrait}
                               />
                             ) : (
                               <p className="na">{vacant ? "The official House roster lists this seat as vacant." : "Current state representative is not in this checkout."}</p>
@@ -523,6 +532,7 @@ function ZipLookupResults({ state }: { state: Store }) {
                             office={official.office + " · " + jurisdiction.name}
                             party={null}
                             level="Local"
+                            portrait={official.portrait}
                           />
                         </li>
                       ))}
@@ -561,6 +571,7 @@ function ZipOfficialCard({
   party,
   level,
   badge,
+  portrait,
 }: {
   href: string;
   name: string;
@@ -568,6 +579,7 @@ function ZipOfficialCard({
   party?: string | null;
   level: string;
   badge?: string | null;
+  portrait?: PortraitThumb;
 }) {
   const mark = party || badge || "";
   return (
@@ -577,9 +589,35 @@ function ZipOfficialCard({
         {mark ? <span className="party-mark">{mark}</span> : null}
       </span>
       <span className="zip-card-body">
-        <span className="zip-card-name">{name}</span>
-        <span className="zip-card-office">{office}</span>
+        <ZipCardThumb name={name} portrait={portrait} />
+        <span className="zip-card-copy">
+          <span className="zip-card-name">{name}</span>
+          <span className="zip-card-office">{office}</span>
+        </span>
       </span>
     </Link>
+  );
+}
+
+function ZipCardThumb({ name, portrait }: { name: string; portrait?: PortraitThumb }) {
+  const src = verifiedPortraitSrc(portrait);
+  const [failed, setFailed] = useState(false);
+  const show = Boolean(src) && !failed;
+  return (
+    <span className="zip-card-thumb">
+      {show ? (
+        <img
+          src={src || undefined}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="object-cover object-top"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <span className="zip-card-monogram" aria-hidden="true">{officialInitials(name)}</span>
+      )}
+    </span>
   );
 }
