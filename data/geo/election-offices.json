@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-28T03:30:00+00:00",
+ "generated_at": "2026-12-28T05:30:24+00:00",
  "source_name": "Federal Election Commission — State Election Offices",
  "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/",
  "vote_gov_url": "https://vote.gov/",
@@ -960,6 +960,74 @@
     {
      "office": "City of Conroe Elections",
      "url": "https://www.cityofconroe.org/government/elections.php"
+    }
+   ]
+  },
+  "48491": {
+   "kind": "county",
+   "fips": "48491",
+   "slug": "williamson",
+   "name": "Williamson County",
+   "state": "TX",
+   "lookup_url": "https://www.wilcotx.gov/190/Maps",
+   "lookup_label": "Williamson County Maps",
+   "lookup_heading": "Official Williamson County precinct lookup",
+   "split_note": "Split jurisdiction: a Williamson County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Williamson County Elections",
+     "url": "https://www.wilcotx.gov/elections"
+    }
+   ]
+  },
+  "4863500": {
+   "kind": "place",
+   "fips": "4863500",
+   "slug": "round-rock",
+   "name": "City of Round Rock",
+   "state": "TX",
+   "lookup_url": "https://www.roundrocktexas.gov/city-about-round-rock/city-council/",
+   "lookup_label": "Round Rock City Council",
+   "lookup_heading": "Official Round Rock council lookup",
+   "split_note": "Round Rock City Council places are elected at large. Every listed council official is shown for a Round Rock ZIP.",
+   "offices": [
+    {
+     "office": "City of Round Rock Elections",
+     "url": "https://www.roundrocktexas.gov/city-departments/administration/city-clerk/elections-elecciones/"
+    }
+   ]
+  },
+  "48061": {
+   "kind": "county",
+   "fips": "48061",
+   "slug": "cameron",
+   "name": "Cameron County",
+   "state": "TX",
+   "lookup_url": "https://www.cameroncountytx.gov/elections/index.php/maps/",
+   "lookup_label": "Cameron County District Maps",
+   "lookup_heading": "Official Cameron County precinct lookup",
+   "split_note": "Split jurisdiction: a Cameron County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Cameron County Elections",
+     "url": "https://www.cameroncountytx.gov/elections/"
+    }
+   ]
+  },
+  "4810768": {
+   "kind": "place",
+   "fips": "4810768",
+   "slug": "brownsville",
+   "name": "City of Brownsville",
+   "state": "TX",
+   "lookup_url": "https://www.brownsvilletx.gov/808/Electoral-District-Map",
+   "lookup_label": "Electoral District Map",
+   "lookup_heading": "Official Brownsville commission district lookup",
+   "split_note": "Split jurisdiction: a Brownsville ZIP can overlap more than one City Commission district. Every listed district official is shown until an official address lookup confirms the district.",
+   "offices": [
+    {
+     "office": "City of Brownsville Elections",
+     "url": "https://www.brownsvilletx.gov/2458/Elections-Resources"
     }
    ]
   }

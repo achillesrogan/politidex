@@ -16,7 +16,7 @@ def check(label, ok, detail=""):
 
 
 def main():
-    mapping = R.jurisdictions_map(["48201", "4835000", "48141", "4824000", "48085", "4858016", "48121", "4819972", "48215", "4845384", "48157", "4870808", "48339", "4816432"])
+    mapping = R.jurisdictions_map(["48201", "4835000", "48141", "4824000", "48085", "4858016", "48121", "4819972", "48215", "4845384", "48157", "4870808", "48339", "4816432", "48491", "4863500", "48061", "4810768"])
     check("registry maps county FIPS", mapping["48201"]["kind"] == "county" and mapping["48201"]["slug"] == "harris")
     check("registry maps place FIPS", mapping["4835000"]["kind"] == "place" and mapping["4835000"]["slug"] == "houston")
     check("registry maps El Paso County FIPS", mapping["48141"]["kind"] == "county" and mapping["48141"]["slug"] == "el-paso-county")
@@ -31,6 +31,10 @@ def main():
     check("registry maps Sugar Land place FIPS", mapping["4870808"]["kind"] == "place" and mapping["4870808"]["slug"] == "sugar-land")
     check("registry maps Montgomery County FIPS", mapping["48339"]["kind"] == "county" and mapping["48339"]["slug"] == "montgomery")
     check("registry maps Conroe place FIPS", mapping["4816432"]["kind"] == "place" and mapping["4816432"]["slug"] == "conroe")
+    check("registry maps Williamson County FIPS", mapping["48491"]["kind"] == "county" and mapping["48491"]["slug"] == "williamson")
+    check("registry maps Round Rock place FIPS", mapping["4863500"]["kind"] == "place" and mapping["4863500"]["slug"] == "round-rock")
+    check("registry maps Cameron County FIPS", mapping["48061"]["kind"] == "county" and mapping["48061"]["slug"] == "cameron")
+    check("registry maps Brownsville place FIPS", mapping["4810768"]["kind"] == "place" and mapping["4810768"]["slug"] == "brownsville")
     check("registry copies official lookup URLs", mapping["48201"]["lookup_url"].startswith("https://"))
     check("official FIPS prefers county_fips", R.official_fips({"county_fips": "48201", "jurisdiction": "harris"}) == "48201")
     check("PII guard flags email", R.contains_pii("clerk@example.invalid"))
