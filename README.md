@@ -123,7 +123,9 @@ python3 ingest/state_legislature_tx.py --download          # Texas legislators; 
 python3 ingest/local_houston_harris.py --download          # Houston / Harris County local officials from official pages
 python3 ingest/local_austin_travis.py --download           # Austin / Travis County local officials from official pages
 python3 ingest/local_fortworth_tarrant.py --download       # Fort Worth / Tarrant County local officials from official pages
-python3 ingest/local_texas.py --download                   # merge Houston, Austin, and Fort Worth local snapshots
+python3 ingest/local_dallas.py --download                  # Dallas / Dallas County local officials from official pages
+python3 ingest/local_sanantonio_bexar.py --download        # San Antonio / Bexar County local officials from official pages
+python3 ingest/local_texas.py --download                   # merge Houston, Austin, Fort Worth, Dallas, and San Antonio local snapshots
 cd ..
 npm run build               # prebuild runs match tests; build fails if any rendered fact lacks a verified claim
 ```

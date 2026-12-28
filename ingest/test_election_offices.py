@@ -46,18 +46,30 @@ def main():
     austin = local.get("4805000") or {}
     tarrant = local.get("48439") or {}
     fortworth = local.get("4827000") or {}
+    dallas_county = local.get("48113") or {}
+    dallas = local.get("4819000") or {}
+    bexar = local.get("48029") or {}
+    sanantonio = local.get("4865000") or {}
     check("Harris County local offices are present", harris.get("name") == "Harris County")
     check("Houston local offices are present", houston.get("name") == "City of Houston")
     check("Travis County local offices are present", travis.get("name") == "Travis County")
     check("Austin local offices are present", austin.get("name") == "City of Austin")
     check("Tarrant County local offices are present", tarrant.get("name") == "Tarrant County")
     check("Fort Worth local offices are present", fortworth.get("name") == "City of Fort Worth")
+    check("Dallas County local offices are present", dallas_county.get("name") == "Dallas County")
+    check("Dallas local offices are present", dallas.get("name") == "City of Dallas")
+    check("Bexar County local offices are present", bexar.get("name") == "Bexar County")
+    check("San Antonio local offices are present", sanantonio.get("name") == "City of San Antonio")
     harris_urls = [item["url"] for item in harris.get("offices") or []]
     houston_urls = [item["url"] for item in houston.get("offices") or []]
     travis_urls = [item["url"] for item in travis.get("offices") or []]
     austin_urls = [item["url"] for item in austin.get("offices") or []]
     tarrant_urls = [item["url"] for item in tarrant.get("offices") or []]
     fortworth_urls = [item["url"] for item in fortworth.get("offices") or []]
+    dallas_county_urls = [item["url"] for item in dallas_county.get("offices") or []]
+    dallas_urls = [item["url"] for item in dallas.get("offices") or []]
+    bexar_urls = [item["url"] for item in bexar.get("offices") or []]
+    sanantonio_urls = [item["url"] for item in sanantonio.get("offices") or []]
     check("Harris County Clerk Elections uses harrisvotes.com", "https://www.harrisvotes.com/" in harris_urls)
     check("Harris County government link is official", "https://www.harriscountytx.gov/" in harris_urls)
     check("Houston City Secretary elections link is official", "https://www.houstontx.gov/citysec/" in houston_urls)
@@ -65,13 +77,18 @@ def main():
     check("Austin City Clerk elections link is official", "https://www.austintexas.gov/clerk/programs/elections" in austin_urls)
     check("Tarrant County Elections link is official", "https://www.tarrantcountytx.gov/en/elections.html" in tarrant_urls)
     check("Fort Worth City Secretary elections link is official", "https://www.fortworthtexas.gov/departments/citysecretary/elections" in fortworth_urls)
+    check("Dallas County Elections uses dallascountyvotes.org", "https://www.dallascountyvotes.org/" in dallas_county_urls)
+    check("Dallas City Secretary elections link is official", "https://dallascityhall.com/government/citysecretary/elections/Pages/elections.aspx" in dallas_urls)
+    check("Bexar County Elections Department link is official", "https://www.bexar.org/m/directory/department?did=40" in bexar_urls)
+    check("San Antonio City Clerk elections link is official", "https://www.sa.gov/Directory/Departments/OCC/Government/Elections-Campaign-Finance/Elections" in sanantonio_urls)
     local_urls = (
         harris_urls + houston_urls + travis_urls + austin_urls + tarrant_urls + fortworth_urls
-        + [harris.get("lookup_url"), houston.get("lookup_url"), travis.get("lookup_url"), austin.get("lookup_url"), tarrant.get("lookup_url"), fortworth.get("lookup_url")]
+        + dallas_county_urls + dallas_urls + bexar_urls + sanantonio_urls
+        + [harris.get("lookup_url"), houston.get("lookup_url"), travis.get("lookup_url"), austin.get("lookup_url"), tarrant.get("lookup_url"), fortworth.get("lookup_url"), dallas_county.get("lookup_url"), dallas.get("lookup_url"), bexar.get("lookup_url"), sanantonio.get("lookup_url")]
     )
     for url in local_urls:
         check("local office URL is an official local host", E.official_local_host(url), url)
-    check("non-official local hosts are rejected", not E.official_local_host("https://ballotpedia.org/") and not E.official_local_host("https://bit.ly/harris") and not E.official_local_host("https://tarrantcounty.com/"))
+    check("non-official local hosts are rejected", not E.official_local_host("https://ballotpedia.org/") and not E.official_local_host("https://bit.ly/harris") and not E.official_local_host("https://tarrantcounty.com/") and not E.official_local_host("http://dallascityhall.com/") and not E.official_local_host("https://dallascounty.com/") and not E.official_local_host("https://bexar.com/") and not E.official_local_host("https://sa.com/"))
     if failures:
         print("FAILED", len(failures))
         sys.exit(1)
