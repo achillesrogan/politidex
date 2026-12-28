@@ -894,6 +894,74 @@
      "url": "https://mcallen.net/departments/secretary/city-elections"
     }
    ]
+  },
+  "48157": {
+   "kind": "county",
+   "fips": "48157",
+   "slug": "fort-bend",
+   "name": "Fort Bend County",
+   "state": "TX",
+   "lookup_url": "https://www.fortbendcountytx.gov/government/departments/commissioners-court/current-redistricting-boundaries-adopted-jan-1-2026",
+   "lookup_label": "Commissioner Precinct Boundaries",
+   "lookup_heading": "Official Fort Bend County precinct lookup",
+   "split_note": "Split jurisdiction: a Fort Bend County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Fort Bend County Elections",
+     "url": "https://www.fortbendcountytx.gov/government/departments/elections-voter-registration"
+    }
+   ]
+  },
+  "4870808": {
+   "kind": "place",
+   "fips": "4870808",
+   "slug": "sugar-land",
+   "name": "City of Sugar Land",
+   "state": "TX",
+   "lookup_url": "https://www.sugarlandtx.gov/1714/Know-Your-District",
+   "lookup_label": "Know Your District",
+   "lookup_heading": "Official Sugar Land council district lookup",
+   "split_note": "Split jurisdiction: a Sugar Land ZIP can overlap more than one City Council district. Every listed district official is shown until an official address lookup confirms the district.",
+   "offices": [
+    {
+     "office": "City of Sugar Land City Clerk / Elections",
+     "url": "https://www.sugarlandtx.gov/101/City-Clerk"
+    }
+   ]
+  },
+  "48339": {
+   "kind": "county",
+   "fips": "48339",
+   "slug": "montgomery",
+   "name": "Montgomery County",
+   "state": "TX",
+   "lookup_url": "https://gis.mctx.org/",
+   "lookup_label": "Montgomery County GIS lookup",
+   "lookup_heading": "Official Montgomery County precinct lookup",
+   "split_note": "Split jurisdiction: a Montgomery County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Montgomery County Elections",
+     "url": "https://elections.mctx.org/"
+    }
+   ]
+  },
+  "4816432": {
+   "kind": "place",
+   "fips": "4816432",
+   "slug": "conroe",
+   "name": "City of Conroe",
+   "state": "TX",
+   "lookup_url": "https://www.cityofconroe.org/services/geographic_information_system/interactive_maps/index.php",
+   "lookup_label": "Interactive Maps",
+   "lookup_heading": "Official Conroe district lookup",
+   "split_note": "Split jurisdiction: a Conroe ZIP can overlap more than one City Council place. Every listed council official is shown until an official address lookup confirms the place.",
+   "offices": [
+    {
+     "office": "City of Conroe Elections",
+     "url": "https://www.cityofconroe.org/government/elections.php"
+    }
+   ]
   }
  }
 }

@@ -1,4 +1,4 @@
-"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, Collin County / Plano, Denton County / Denton, and Hidalgo County / McAllen local snapshots.
+"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, Collin County / Plano, Denton County / Denton, Hidalgo County / McAllen, Fort Bend County / Sugar Land, and Montgomery County / Conroe local snapshots.
 
 Each metro ingest stays independently runnable. This runner downloads or reads
 the official pages, builds each snapshot, then writes one FIPS-keyed
@@ -19,9 +19,11 @@ import local_collin_plano as CP
 import local_dallas as DA
 import local_denton as DN
 import local_elpaso as EP
+import local_fort_bend_sugar_land as FB
 import local_fortworth_tarrant as FT
 import local_hidalgo_mcallen as HM
 import local_houston_harris as HH
+import local_montgomery_conroe as MC
 import local_sanantonio_bexar as SB
 from local_registry import merge_local_snapshots, write_local_outputs
 
@@ -58,7 +60,8 @@ def merge_texas_snapshots(*built):
         "Published facts are confirmed against official Houston, Harris County, "
         "Austin, Travis County, Fort Worth, Tarrant County, Dallas, Dallas County, "
         "San Antonio, Bexar County, El Paso, El Paso County, Collin County, "
-        "Plano, Denton County, Denton, Hidalgo County, and McAllen pages. "
+        "Plano, Denton County, Denton, Hidalgo County, McAllen, Fort Bend County, "
+        "Sugar Land, Montgomery County, and Conroe pages. "
         "Personal contact fields are omitted. "
         "ZIP codes do not map 1:1 to local precincts or council districts."
     )
@@ -124,6 +127,22 @@ def main(argv=None):
     parser.add_argument("--hidalgo-court-html")
     parser.add_argument("--hidalgo-officials-html")
     parser.add_argument("--mcallen-commission-html")
+    parser.add_argument("--fort-bend-elected-html")
+    parser.add_argument("--fort-bend-court-html")
+    parser.add_argument("--sugar-land-council-html")
+    parser.add_argument("--sugar-land-mayor-html")
+    parser.add_argument("--montgomery-court-html")
+    parser.add_argument("--montgomery-gov-html")
+    parser.add_argument("--montgomery-clerk-html")
+    parser.add_argument("--montgomery-sheriff-html")
+    parser.add_argument("--montgomery-tax-html")
+    parser.add_argument("--montgomery-treasurer-html")
+    parser.add_argument("--montgomery-da-html")
+    parser.add_argument("--montgomery-ca-html")
+    parser.add_argument("--montgomery-dc-html")
+    parser.add_argument("--conroe-council-html")
+    parser.add_argument("--conroe-gov-html")
+    parser.add_argument("--conroe-mayor-html")
     args = parser.parse_args(argv)
 
     raw = RAW / "local"
@@ -138,6 +157,8 @@ def main(argv=None):
         collin = CP.download_pages(raw)
         denton = DN.download_pages(raw)
         hidalgo = HM.download_pages(raw)
+        fortbend = FB.download_pages(raw)
+        montgomery = MC.download_pages(raw)
         harris_html = houston["harris-elected.html"]
         mayor_html = houston["houston-mayor.html"]
         controller_html = houston["houston-controller.html"]
@@ -180,6 +201,23 @@ def main(argv=None):
         hidalgo_court_html = hidalgo["hidalgo-court.html"]
         hidalgo_officials_html = hidalgo["hidalgo-officials.html"]
         mcallen_commission_html = hidalgo["mcallen-commission.html"]
+        fort_bend_elected_html = fortbend["fort-bend-elected.html"]
+        fort_bend_court_html = fortbend["fort-bend-court.html"]
+        sugar_land_council_html = fortbend["sugar-land-council.html"]
+        sugar_land_mayor_html = fortbend["sugar-land-mayor.html"]
+        montgomery_court_html = montgomery["montgomery-court.html"]
+        montgomery_gov_html = montgomery["montgomery-gov.html"]
+        montgomery_clerk_html = montgomery["montgomery-clerk.html"]
+        montgomery_sheriff_html = montgomery.get("montgomery-sheriff-admin.html") or montgomery["montgomery-sheriff.html"]
+        montgomery_sheriff_url = montgomery.get("montgomery-sheriff-url") or MC.MONTGOMERY_SHERIFF
+        montgomery_tax_html = montgomery["montgomery-tax.html"]
+        montgomery_treasurer_html = montgomery["montgomery-treasurer.html"]
+        montgomery_da_html = montgomery["montgomery-da.html"]
+        montgomery_ca_html = montgomery["montgomery-ca.html"]
+        montgomery_dc_html = montgomery["montgomery-dc.html"]
+        conroe_council_html = montgomery["conroe-council.html"]
+        conroe_gov_html = montgomery["conroe-gov.html"]
+        conroe_mayor_html = montgomery["conroe-mayor.html"]
     else:
         required = [
             args.harris_html, args.houston_mayor_html, args.houston_controller_html, args.houston_council_html,
@@ -190,9 +228,11 @@ def main(argv=None):
             args.collin_court_html, args.collin_officials_html, args.plano_council_html,
             args.denton_court_html, args.denton_elected_html, args.denton_city_council_html,
             args.hidalgo_court_html, args.hidalgo_officials_html, args.mcallen_commission_html,
+            args.fort_bend_elected_html, args.sugar_land_council_html,
+            args.montgomery_court_html, args.conroe_council_html,
         ]
         if not all(required):
-            parser.error("provide --download or official HTML paths for Houston, Austin/Travis, Fort Worth/Tarrant, Dallas/Dallas County, San Antonio/Bexar, El Paso/El Paso County, Collin County/Plano, Denton County/Denton, and Hidalgo County/McAllen")
+            parser.error("provide --download or official HTML paths for Houston, Austin/Travis, Fort Worth/Tarrant, Dallas/Dallas County, San Antonio/Bexar, El Paso/El Paso County, Collin County/Plano, Denton County/Denton, Hidalgo County/McAllen, Fort Bend County/Sugar Land, and Montgomery County/Conroe")
         harris_html = HH.read_html(args.harris_html)
         mayor_html = HH.read_html(args.houston_mayor_html)
         controller_html = HH.read_html(args.houston_controller_html)
@@ -235,6 +275,23 @@ def main(argv=None):
         hidalgo_court_html = HM.read_html(args.hidalgo_court_html)
         hidalgo_officials_html = HM.read_html(args.hidalgo_officials_html)
         mcallen_commission_html = HM.read_html(args.mcallen_commission_html)
+        fort_bend_elected_html = FB.read_html(args.fort_bend_elected_html)
+        fort_bend_court_html = FB.read_html(args.fort_bend_court_html) if args.fort_bend_court_html else ""
+        sugar_land_council_html = FB.read_html(args.sugar_land_council_html)
+        sugar_land_mayor_html = FB.read_html(args.sugar_land_mayor_html) if args.sugar_land_mayor_html else ""
+        montgomery_court_html = MC.read_html(args.montgomery_court_html)
+        montgomery_gov_html = MC.read_html(args.montgomery_gov_html) if args.montgomery_gov_html else ""
+        montgomery_clerk_html = MC.read_html(args.montgomery_clerk_html) if args.montgomery_clerk_html else ""
+        montgomery_sheriff_html = MC.read_html(args.montgomery_sheriff_html) if args.montgomery_sheriff_html else ""
+        montgomery_sheriff_url = MC.MONTGOMERY_SHERIFF
+        montgomery_tax_html = MC.read_html(args.montgomery_tax_html) if args.montgomery_tax_html else ""
+        montgomery_treasurer_html = MC.read_html(args.montgomery_treasurer_html) if args.montgomery_treasurer_html else ""
+        montgomery_da_html = MC.read_html(args.montgomery_da_html) if args.montgomery_da_html else ""
+        montgomery_ca_html = MC.read_html(args.montgomery_ca_html) if args.montgomery_ca_html else ""
+        montgomery_dc_html = MC.read_html(args.montgomery_dc_html) if args.montgomery_dc_html else ""
+        conroe_council_html = MC.read_html(args.conroe_council_html)
+        conroe_gov_html = MC.read_html(args.conroe_gov_html) if args.conroe_gov_html else ""
+        conroe_mayor_html = MC.read_html(args.conroe_mayor_html) if args.conroe_mayor_html else ""
 
     houston_members = {}
     austin_members = {}
@@ -308,6 +365,29 @@ def main(argv=None):
             hidalgo_court_html,
             hidalgo_officials_html,
             mcallen_commission_html,
+            {},
+        ),
+        FB.build(
+            fort_bend_elected_html,
+            sugar_land_council_html,
+            fort_bend_court_html,
+            sugar_land_mayor_html,
+            {},
+        ),
+        MC.build(
+            montgomery_court_html,
+            conroe_council_html,
+            conroe_gov_html,
+            montgomery_gov_html,
+            montgomery_clerk_html,
+            montgomery_sheriff_html,
+            montgomery_sheriff_url,
+            montgomery_tax_html,
+            montgomery_treasurer_html,
+            montgomery_da_html,
+            montgomery_ca_html,
+            montgomery_dc_html,
+            conroe_mayor_html,
             {},
         ),
     ]
