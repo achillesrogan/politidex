@@ -1002,6 +1002,156 @@ test("Hidalgo County / McAllen ZIP lookup shows local officials and keeps the ZI
   expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
 });
 
+test("Fort Bend County / Sugar Land ZIP lookup shows local officials and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "77479": {
+            split: false,
+            districts: [{ state: "TX", district: 22, share: 1 }],
+            counties: [{ fips: "48157", name: "Fort Bend County", land_share: 1 }],
+            places: [{ fips: "4870808", name: "Sugar Land city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48157": { kind: "county", fips: "48157", slug: "fort-bend", name: "Fort Bend County", lookup_url: "https://www.fortbendcountytx.gov/government/departments/commissioners-court/current-redistricting-boundaries-adopted-jan-1-2026", lookup_label: "Commissioner Precinct Boundaries", lookup_heading: "Official Fort Bend County precinct lookup", offices: [{ office: "Fort Bend County Elections", url: "https://www.fortbendcountytx.gov/government/departments/elections-voter-registration" }] },
+          "4870808": { kind: "place", fips: "4870808", slug: "sugar-land", name: "City of Sugar Land", lookup_url: "https://www.sugarlandtx.gov/1714/Know-Your-District", lookup_label: "Know Your District", lookup_heading: "Official Sugar Land council district lookup", offices: [{ office: "City of Sugar Land City Clerk / Elections", url: "https://www.sugarlandtx.gov/101/City-Clerk" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          "48157": { fips: "48157", slug: "fort-bend", kind: "county", name: "Fort Bend County" },
+          "4870808": { fips: "4870808", slug: "sugar-land", kind: "place", name: "City of Sugar Land" },
+        },
+        officials: [
+          { slug: "tx-fort-bend-county-judge", name: "County Judge Example", office: "Fort Bend County Judge", jurisdiction: "fort-bend", county_fips: "48157", scope: "countywide" },
+          { slug: "tx-sugar-land-mayor", name: "Mayor Example", office: "Mayor of Sugar Land", jurisdiction: "sugar-land", place_fips: "4870808", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("77479");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
+  await expect(page.getByText("County: Fort Bend County")).toBeVisible();
+  await expect(page.getByText("Place: City of Sugar Land")).toBeVisible();
+  await expect(page.getByRole("link", { name: "County Judge Example" })).toHaveAttribute("href", "/p/tx-fort-bend-county-judge");
+  await expect(page.getByRole("link", { name: "Mayor Example" })).toHaveAttribute("href", "/p/tx-sugar-land-mayor");
+  await expect(page.getByRole("link", { name: "Commissioner Precinct Boundaries" })).toHaveAttribute("href", "https://www.fortbendcountytx.gov/government/departments/commissioners-court/current-redistricting-boundaries-adopted-jan-1-2026");
+  await expect(page.getByRole("link", { name: "Know Your District" })).toHaveAttribute("href", "https://www.sugarlandtx.gov/1714/Know-Your-District");
+  await expect(page.getByRole("link", { name: "Fort Bend County Elections" })).toHaveAttribute("href", "https://www.fortbendcountytx.gov/government/departments/elections-voter-registration");
+  await expect(page.getByRole("link", { name: "City of Sugar Land City Clerk / Elections" })).toHaveAttribute("href", "https://www.sugarlandtx.gov/101/City-Clerk");
+  expect(page.url()).not.toContain("77479");
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+});
+
+test("Montgomery County / Conroe ZIP lookup shows local officials and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "77301": {
+            split: false,
+            districts: [{ state: "TX", district: 8, share: 1 }],
+            counties: [{ fips: "48339", name: "Montgomery County", land_share: 1 }],
+            places: [{ fips: "4816432", name: "Conroe city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48339": { kind: "county", fips: "48339", slug: "montgomery", name: "Montgomery County", lookup_url: "https://gis.mctx.org/", lookup_label: "Montgomery County GIS lookup", lookup_heading: "Official Montgomery County precinct lookup", offices: [{ office: "Montgomery County Elections", url: "https://elections.mctx.org/" }] },
+          "4816432": { kind: "place", fips: "4816432", slug: "conroe", name: "City of Conroe", lookup_url: "https://www.cityofconroe.org/services/geographic_information_system/interactive_maps/index.php", lookup_label: "Interactive Maps", lookup_heading: "Official Conroe district lookup", offices: [{ office: "City of Conroe Elections", url: "https://www.cityofconroe.org/government/elections.php" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          "48339": { fips: "48339", slug: "montgomery", kind: "county", name: "Montgomery County" },
+          "4816432": { fips: "4816432", slug: "conroe", kind: "place", name: "City of Conroe" },
+        },
+        officials: [
+          { slug: "tx-montgomery-county-judge", name: "County Judge Example", office: "Montgomery County Judge", jurisdiction: "montgomery", county_fips: "48339", scope: "countywide" },
+          { slug: "tx-conroe-mayor", name: "Mayor Example", office: "Mayor of Conroe", jurisdiction: "conroe", place_fips: "4816432", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("77301");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
+  await expect(page.getByText("County: Montgomery County")).toBeVisible();
+  await expect(page.getByText("Place: City of Conroe")).toBeVisible();
+  await expect(page.getByRole("link", { name: "County Judge Example" })).toHaveAttribute("href", "/p/tx-montgomery-county-judge");
+  await expect(page.getByRole("link", { name: "Mayor Example" })).toHaveAttribute("href", "/p/tx-conroe-mayor");
+  await expect(page.getByRole("link", { name: "Montgomery County GIS lookup" })).toHaveAttribute("href", "https://gis.mctx.org/");
+  await expect(page.getByRole("link", { name: "Interactive Maps" })).toHaveAttribute("href", "https://www.cityofconroe.org/services/geographic_information_system/interactive_maps/index.php");
+  await expect(page.getByRole("link", { name: "Montgomery County Elections" })).toHaveAttribute("href", "https://elections.mctx.org/");
+  await expect(page.getByRole("link", { name: "City of Conroe Elections" })).toHaveAttribute("href", "https://www.cityofconroe.org/government/elections.php");
+  expect(page.url()).not.toContain("77301");
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+});
+
 test("a Houston local official profile degrades when the snapshot is absent", async ({ page }) => {
   const response = await page.goto("/p/tx-houston-mayor");
   expect(response?.status()).toBe(404);
