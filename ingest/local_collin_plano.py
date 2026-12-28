@@ -439,7 +439,7 @@ def main(argv=None):
         plano_council_html = read_html(args.plano_council_html)
 
     member_pages = {}
-    if not args.skip_member_pages:
+    if args.download and not args.skip_member_pages:
         try:
             member_pages[collin_slug("county-judge")] = fetch_text(COLLIN_JUDGE)
         except RuntimeError:

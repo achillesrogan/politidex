@@ -511,7 +511,7 @@ def main(argv=None):
         elpaso_county_judge_html = read_html(args.elpaso_county_judge_html) if args.elpaso_county_judge_html else ""
 
     member_pages = {}
-    if not args.skip_member_pages:
+    if args.download and not args.skip_member_pages:
         try:
             member_pages[elpaso_slug("mayor")] = fetch_text(ELPASO_MAYOR)
         except RuntimeError:

@@ -150,10 +150,36 @@ def test_registry_merge_and_guards():
     check("http official host is rejected by the publishable guard", http_rejected is True)
 
 
+def test_offline_main_skips_member_page_fetches():
+    print("offline main")
+    calls = []
+
+    def boom(url):
+        calls.append(url)
+        raise AssertionError(f"offline main fetched {url}")
+
+    original_fetch = L.fetch_text
+    original_write = L.write_local_outputs
+    L.fetch_text = boom
+    L.write_local_outputs = lambda snapshot, profiles, claims: snapshot
+    try:
+        snapshot = L.main([
+            "--elpaso-gov-html", str(FIXTURES / "elpaso-government.html"),
+            "--elpaso-mayor-html", str(FIXTURES / "elpaso-mayor.html"),
+            "--elpaso-county-elected-html", str(FIXTURES / "elpaso-county-elected.html"),
+        ])
+        check("offline El Paso main does not call fetch_text", calls == [])
+        check("offline El Paso main still builds from local HTML", snapshot and snapshot.get("official_count") == 20)
+    finally:
+        L.fetch_text = original_fetch
+        L.write_local_outputs = original_write
+
+
 if __name__ == "__main__":
     test_hosts_and_pii()
     test_rosters_and_build()
     test_registry_merge_and_guards()
+    test_offline_main_skips_member_page_fetches()
     if failures:
         print("FAILED", len(failures))
         sys.exit(1)
