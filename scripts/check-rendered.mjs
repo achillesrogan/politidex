@@ -225,6 +225,7 @@ export function stripCitedPrimarySource(html) {
   let out = String(html || "");
   out = stripChunks(out, extractElementsByAttr(out, "data-career-fact"));
   out = stripChunks(out, extractElementsByAttr(out, "data-fact"));
+  out = stripChunks(out, extractElementsByAttr(out, "data-vote-plain"));
   out = stripChunks(out, extractElementsByClass(out, "record-popover"));
   out = stripChunks(out, extractElementsByTag(out, "blockquote"));
   return out;

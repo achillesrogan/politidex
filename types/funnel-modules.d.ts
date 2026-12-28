@@ -42,6 +42,12 @@ declare module "@/lib/org-display.mjs" {
   export function relativeBar(value: number, max: number): number;
 }
 
+declare module "@/lib/vote-summary.mjs" {
+  export function votePlainSummary(vote: unknown, extras?: unknown): string | null;
+  export function billIndexFromProfile(profile?: unknown): Map<string, { title: string; short_title: string; summary: string }>;
+  export function extrasForVote(vote: unknown, index?: Map<string, { title?: string; short_title?: string; summary?: string }> | null): { title?: string; short_title?: string; summary?: string };
+}
+
 declare module "@/lib/profile-summaries.mjs" {
   export function billsSummary(profile: unknown, claims?: unknown, career?: unknown): string | null;
   export function backersSummary(profile: unknown, claims?: unknown): string | null;
