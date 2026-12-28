@@ -1,4 +1,4 @@
-"""Merge Houston / Harris, Austin / Travis, and Fort Worth / Tarrant local snapshots.
+"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, and San Antonio / Bexar local snapshots.
 
 Each metro ingest stays independently runnable. This runner downloads or reads
 the official pages, builds each snapshot, then writes one FIPS-keyed
@@ -15,8 +15,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import BUILD, RAW, now_iso
 import local_austin_travis as AT
+import local_dallas as DA
 import local_fortworth_tarrant as FT
 import local_houston_harris as HH
+import local_sanantonio_bexar as SB
 from local_registry import merge_local_snapshots, write_local_outputs
 
 SITE = BUILD / "site"
@@ -50,9 +52,9 @@ def merge_texas_snapshots(*built):
     merged["source_name"] = "Official Texas city and county pages"
     merged["note"] = (
         "Published facts are confirmed against official Houston, Harris County, "
-        "Austin, Travis County, Fort Worth, and Tarrant County pages. Personal "
-        "contact fields are omitted. ZIP codes do not map 1:1 to local precincts "
-        "or council districts."
+        "Austin, Travis County, Fort Worth, Tarrant County, Dallas, Dallas County, "
+        "San Antonio, and Bexar County pages. Personal contact fields are omitted. "
+        "ZIP codes do not map 1:1 to local precincts or council districts."
     )
     merged["generated_at"] = merged.get("generated_at") or now_iso()
     return merged, profiles, claims
@@ -92,6 +94,16 @@ def main(argv=None):
     parser.add_argument("--travis-treasurer-html")
     parser.add_argument("--fortworth-html")
     parser.add_argument("--tarrant-html")
+    parser.add_argument("--dallas-council-html")
+    parser.add_argument("--dallas-mayor-html")
+    parser.add_argument("--dallas-county-html")
+    parser.add_argument("--sanantonio-elected-html")
+    parser.add_argument("--sanantonio-council-html")
+    parser.add_argument("--bexar-gov-html")
+    parser.add_argument("--bexar-clerk-html")
+    parser.add_argument("--bexar-sheriff-html")
+    parser.add_argument("--bexar-tax-html")
+    parser.add_argument("--bexar-da-html")
     args = parser.parse_args(argv)
 
     raw = RAW / "local"
@@ -100,6 +112,8 @@ def main(argv=None):
         houston = download_houston(raw)
         austin = AT.download_pages(raw)
         fortworth = FT.download_pages(raw)
+        dallas = DA.download_pages(raw)
+        sanantonio = SB.download_pages(raw)
         harris_html = houston["harris-elected.html"]
         mayor_html = houston["houston-mayor.html"]
         controller_html = houston["houston-controller.html"]
@@ -115,13 +129,25 @@ def main(argv=None):
         travis_treasurer_html = austin["travis-treasurer.html"]
         fortworth_html = fortworth["fortworth-officials.html"]
         tarrant_html = fortworth["tarrant-elected.html"]
+        dallas_council_html = dallas["dallas-council.html"]
+        dallas_mayor_html = dallas["dallas-mayor.html"]
+        dallas_county_html = dallas["dallas-county-elected.html"]
+        sanantonio_elected_html = sanantonio["sanantonio-elected.html"]
+        sanantonio_council_html = sanantonio["sanantonio-council.html"]
+        bexar_gov_html = sanantonio["bexar-government.html"]
+        bexar_clerk_html = sanantonio["bexar-clerk.html"]
+        bexar_sheriff_html = sanantonio["bexar-sheriff.html"]
+        bexar_tax_html = sanantonio["bexar-tax.html"]
+        bexar_da_html = sanantonio["bexar-da.html"]
     else:
         required = [
             args.harris_html, args.houston_mayor_html, args.houston_controller_html, args.houston_council_html,
             args.austin_council_html, args.travis_court_html, args.fortworth_html, args.tarrant_html,
+            args.dallas_council_html, args.dallas_mayor_html, args.dallas_county_html,
+            args.sanantonio_elected_html, args.bexar_gov_html,
         ]
         if not all(required):
-            parser.error("provide --download or official HTML paths for Houston, Austin/Travis, and Fort Worth/Tarrant")
+            parser.error("provide --download or official HTML paths for Houston, Austin/Travis, Fort Worth/Tarrant, Dallas/Dallas County, and San Antonio/Bexar")
         harris_html = HH.read_html(args.harris_html)
         mayor_html = HH.read_html(args.houston_mayor_html)
         controller_html = HH.read_html(args.houston_controller_html)
@@ -137,10 +163,22 @@ def main(argv=None):
         travis_treasurer_html = AT.read_html(args.travis_treasurer_html) if args.travis_treasurer_html else ""
         fortworth_html = FT.read_html(args.fortworth_html)
         tarrant_html = FT.read_html(args.tarrant_html)
+        dallas_council_html = DA.read_html(args.dallas_council_html)
+        dallas_mayor_html = DA.read_html(args.dallas_mayor_html)
+        dallas_county_html = DA.read_html(args.dallas_county_html)
+        sanantonio_elected_html = SB.read_html(args.sanantonio_elected_html)
+        sanantonio_council_html = SB.read_html(args.sanantonio_council_html) if args.sanantonio_council_html else ""
+        bexar_gov_html = SB.read_html(args.bexar_gov_html)
+        bexar_clerk_html = SB.read_html(args.bexar_clerk_html) if args.bexar_clerk_html else ""
+        bexar_sheriff_html = SB.read_html(args.bexar_sheriff_html) if args.bexar_sheriff_html else ""
+        bexar_tax_html = SB.read_html(args.bexar_tax_html) if args.bexar_tax_html else ""
+        bexar_da_html = SB.read_html(args.bexar_da_html) if args.bexar_da_html else ""
 
     houston_members = {}
     austin_members = {}
     fortworth_members = {}
+    dallas_members = {}
+    sanantonio_members = {}
     if not args.skip_member_pages and args.download:
         for letter in HH.HOUSTON_DISTRICTS:
             slug = HH.houston_slug(f"district-{letter.lower()}")
@@ -170,6 +208,17 @@ def main(argv=None):
             austin_members,
         ),
         FT.build(fortworth_html, tarrant_html, fortworth_members),
+        DA.build(dallas_council_html, dallas_mayor_html, dallas_county_html, dallas_members),
+        SB.build(
+            sanantonio_elected_html,
+            bexar_gov_html,
+            sanantonio_council_html,
+            bexar_clerk_html,
+            bexar_sheriff_html,
+            bexar_tax_html,
+            bexar_da_html,
+            sanantonio_members,
+        ),
     ]
     snapshot, profiles, claims = merge_texas_snapshots(*built)
     write_local_outputs(snapshot, profiles, claims)

@@ -551,6 +551,156 @@ test("Fort Worth / Tarrant ZIP lookup shows local officials and keeps the ZIP ou
   expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
 });
 
+test("Dallas / Dallas County ZIP lookup shows local officials and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "75201": {
+            split: false,
+            districts: [{ state: "TX", district: 30, share: 1 }],
+            counties: [{ fips: "48113", name: "Dallas County", land_share: 1 }],
+            places: [{ fips: "4819000", name: "Dallas city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48113": { kind: "county", fips: "48113", slug: "dallas-county", name: "Dallas County", lookup_url: "https://www.dallascounty.org/government/comcrt/whois.php", lookup_label: "Who is My Commissioner?", lookup_heading: "Official Dallas County commissioner lookup", offices: [{ office: "Dallas County Elections Department", url: "https://www.dallascountyvotes.org/" }] },
+          "4819000": { kind: "place", fips: "4819000", slug: "dallas", name: "City of Dallas", lookup_url: "https://dallascityhall.com/government/citysecretary/elections/Pages/MAPS.aspx", lookup_label: "City Council District Map", lookup_heading: "Official Dallas council district lookup", offices: [{ office: "City of Dallas City Secretary / Elections", url: "https://dallascityhall.com/government/citysecretary/elections/Pages/elections.aspx" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          "48113": { fips: "48113", slug: "dallas-county", kind: "county", name: "Dallas County" },
+          "4819000": { fips: "4819000", slug: "dallas", kind: "place", name: "City of Dallas" },
+        },
+        officials: [
+          { slug: "tx-dallas-county-county-judge", name: "County Judge Example", office: "Dallas County Judge", jurisdiction: "dallas-county", county_fips: "48113", scope: "countywide" },
+          { slug: "tx-dallas-mayor", name: "Mayor Example", office: "Mayor of Dallas", jurisdiction: "dallas", place_fips: "4819000", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("75201");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
+  await expect(page.getByText("County: Dallas County")).toBeVisible();
+  await expect(page.getByText("Place: City of Dallas")).toBeVisible();
+  await expect(page.getByRole("link", { name: "County Judge Example" })).toHaveAttribute("href", "/p/tx-dallas-county-county-judge");
+  await expect(page.getByRole("link", { name: "Mayor Example" })).toHaveAttribute("href", "/p/tx-dallas-mayor");
+  await expect(page.getByRole("link", { name: "Who is My Commissioner?" })).toHaveAttribute("href", "https://www.dallascounty.org/government/comcrt/whois.php");
+  await expect(page.getByRole("link", { name: "City Council District Map" })).toHaveAttribute("href", "https://dallascityhall.com/government/citysecretary/elections/Pages/MAPS.aspx");
+  await expect(page.getByRole("link", { name: "Dallas County Elections Department" })).toHaveAttribute("href", "https://www.dallascountyvotes.org/");
+  await expect(page.getByRole("link", { name: "City of Dallas City Secretary / Elections" })).toHaveAttribute("href", "https://dallascityhall.com/government/citysecretary/elections/Pages/elections.aspx");
+  expect(page.url()).not.toContain("75201");
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+});
+
+test("San Antonio / Bexar ZIP lookup shows local officials and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "78205": {
+            split: false,
+            districts: [{ state: "TX", district: 20, share: 1 }],
+            counties: [{ fips: "48029", name: "Bexar County", land_share: 1 }],
+            places: [{ fips: "4865000", name: "San Antonio city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48029": { kind: "county", fips: "48029", slug: "bexar", name: "Bexar County", lookup_url: "https://maps.bexar.org/PrecinctFinder/", lookup_label: "Who Represents Me? Precinct Finder", lookup_heading: "Official Bexar County precinct lookup", offices: [{ office: "Bexar County Elections Department", url: "https://www.bexar.org/m/directory/department?did=40" }] },
+          "4865000": { kind: "place", fips: "4865000", slug: "san-antonio", name: "City of San Antonio", lookup_url: "https://www.sanantonio.gov/Council/Find-My-Council-Member", lookup_label: "Find My Council Member", lookup_heading: "Official San Antonio council district lookup", offices: [{ office: "City of San Antonio City Clerk / Elections", url: "https://www.sa.gov/Directory/Departments/OCC/Government/Elections-Campaign-Finance/Elections" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          "48029": { fips: "48029", slug: "bexar", kind: "county", name: "Bexar County" },
+          "4865000": { fips: "4865000", slug: "san-antonio", kind: "place", name: "City of San Antonio" },
+        },
+        officials: [
+          { slug: "tx-bexar-county-judge", name: "County Judge Example", office: "Bexar County Judge", jurisdiction: "bexar", county_fips: "48029", scope: "countywide" },
+          { slug: "tx-san-antonio-mayor", name: "Mayor Example", office: "Mayor of San Antonio", jurisdiction: "san-antonio", place_fips: "4865000", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("78205");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
+  await expect(page.getByText("County: Bexar County")).toBeVisible();
+  await expect(page.getByText("Place: City of San Antonio")).toBeVisible();
+  await expect(page.getByRole("link", { name: "County Judge Example" })).toHaveAttribute("href", "/p/tx-bexar-county-judge");
+  await expect(page.getByRole("link", { name: "Mayor Example" })).toHaveAttribute("href", "/p/tx-san-antonio-mayor");
+  await expect(page.getByRole("link", { name: "Who Represents Me? Precinct Finder" })).toHaveAttribute("href", "https://maps.bexar.org/PrecinctFinder/");
+  await expect(page.getByRole("link", { name: "Find My Council Member" })).toHaveAttribute("href", "https://www.sanantonio.gov/Council/Find-My-Council-Member");
+  await expect(page.getByRole("link", { name: "Bexar County Elections Department" })).toHaveAttribute("href", "https://www.bexar.org/m/directory/department?did=40");
+  await expect(page.getByRole("link", { name: "City of San Antonio City Clerk / Elections" })).toHaveAttribute("href", "https://www.sa.gov/Directory/Departments/OCC/Government/Elections-Campaign-Finance/Elections");
+  expect(page.url()).not.toContain("78205");
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+});
+
 test("a Houston local official profile degrades when the snapshot is absent", async ({ page }) => {
   const response = await page.goto("/p/tx-houston-mayor");
   expect(response?.status()).toBe(404);

@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-27T23:54:50+00:00",
+ "generated_at": "2026-12-28T00:08:19+00:00",
  "source_name": "Federal Election Commission — State Election Offices",
  "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/",
  "vote_gov_url": "https://vote.gov/",
@@ -680,6 +680,78 @@
     {
      "office": "City of Fort Worth City Secretary / Elections",
      "url": "https://www.fortworthtexas.gov/departments/citysecretary/elections"
+    }
+   ]
+  },
+  "48113": {
+   "kind": "county",
+   "fips": "48113",
+   "slug": "dallas-county",
+   "name": "Dallas County",
+   "state": "TX",
+   "lookup_url": "https://www.dallascounty.org/government/comcrt/whois.php",
+   "lookup_label": "Who is My Commissioner?",
+   "lookup_heading": "Official Dallas County commissioner lookup",
+   "split_note": "Split jurisdiction: a Dallas County ZIP can overlap more than one commissioner district. Every listed district official is shown until an official address lookup confirms the district.",
+   "offices": [
+    {
+     "office": "Dallas County Elections Department",
+     "url": "https://www.dallascountyvotes.org/"
+    },
+    {
+     "office": "Dallas County Voter Lookup",
+     "url": "https://www.dallascountyvotes.org/voters/registration/lookup/"
+    }
+   ]
+  },
+  "4819000": {
+   "kind": "place",
+   "fips": "4819000",
+   "slug": "dallas",
+   "name": "City of Dallas",
+   "state": "TX",
+   "lookup_url": "https://dallascityhall.com/government/citysecretary/elections/Pages/MAPS.aspx",
+   "lookup_label": "City Council District Map",
+   "lookup_heading": "Official Dallas council district lookup",
+   "split_note": "Split jurisdiction: a Dallas ZIP can overlap more than one City Council district. Every listed district official is shown until an official address lookup confirms the district.",
+   "offices": [
+    {
+     "office": "City of Dallas City Secretary / Elections",
+     "url": "https://dallascityhall.com/government/citysecretary/elections/Pages/elections.aspx"
+    }
+   ]
+  },
+  "48029": {
+   "kind": "county",
+   "fips": "48029",
+   "slug": "bexar",
+   "name": "Bexar County",
+   "state": "TX",
+   "lookup_url": "https://maps.bexar.org/PrecinctFinder/",
+   "lookup_label": "Who Represents Me? Precinct Finder",
+   "lookup_heading": "Official Bexar County precinct lookup",
+   "split_note": "Split jurisdiction: a Bexar County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Bexar County Elections Department",
+     "url": "https://www.bexar.org/m/directory/department?did=40"
+    }
+   ]
+  },
+  "4865000": {
+   "kind": "place",
+   "fips": "4865000",
+   "slug": "san-antonio",
+   "name": "City of San Antonio",
+   "state": "TX",
+   "lookup_url": "https://www.sanantonio.gov/Council/Find-My-Council-Member",
+   "lookup_label": "Find My Council Member",
+   "lookup_heading": "Official San Antonio council district lookup",
+   "split_note": "Split jurisdiction: a San Antonio ZIP can overlap more than one City Council district. Every listed district official is shown until an official address lookup confirms the district.",
+   "offices": [
+    {
+     "office": "City of San Antonio City Clerk / Elections",
+     "url": "https://www.sa.gov/Directory/Departments/OCC/Government/Elections-Campaign-Finance/Elections"
     }
    ]
   }
