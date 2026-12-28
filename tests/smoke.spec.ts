@@ -1152,6 +1152,156 @@ test("Montgomery County / Conroe ZIP lookup shows local officials and keeps the 
   expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
 });
 
+test("Williamson County / Round Rock ZIP lookup shows local officials and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "78664": {
+            split: false,
+            districts: [{ state: "TX", district: 31, share: 1 }],
+            counties: [{ fips: "48491", name: "Williamson County", land_share: 1 }],
+            places: [{ fips: "4863500", name: "Round Rock city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48491": { kind: "county", fips: "48491", slug: "williamson", name: "Williamson County", lookup_url: "https://www.wilcotx.gov/190/Maps", lookup_label: "Williamson County Maps", lookup_heading: "Official Williamson County precinct lookup", offices: [{ office: "Williamson County Elections", url: "https://www.wilcotx.gov/elections" }] },
+          "4863500": { kind: "place", fips: "4863500", slug: "round-rock", name: "City of Round Rock", lookup_url: "https://www.roundrocktexas.gov/city-about-round-rock/city-council/", lookup_label: "Round Rock City Council", lookup_heading: "Official Round Rock council lookup", offices: [{ office: "City of Round Rock Elections", url: "https://www.roundrocktexas.gov/city-departments/administration/city-clerk/elections-elecciones/" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          "48491": { fips: "48491", slug: "williamson", kind: "county", name: "Williamson County" },
+          "4863500": { fips: "4863500", slug: "round-rock", kind: "place", name: "City of Round Rock" },
+        },
+        officials: [
+          { slug: "tx-williamson-county-judge", name: "County Judge Example", office: "Williamson County Judge", jurisdiction: "williamson", county_fips: "48491", scope: "countywide" },
+          { slug: "tx-round-rock-mayor", name: "Mayor Example", office: "Mayor of Round Rock", jurisdiction: "round-rock", place_fips: "4863500", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("78664");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
+  await expect(page.getByText("County: Williamson County")).toBeVisible();
+  await expect(page.getByText("Place: City of Round Rock")).toBeVisible();
+  await expect(page.getByRole("link", { name: "County Judge Example" })).toHaveAttribute("href", "/p/tx-williamson-county-judge");
+  await expect(page.getByRole("link", { name: "Mayor Example" })).toHaveAttribute("href", "/p/tx-round-rock-mayor");
+  await expect(page.getByRole("link", { name: "Williamson County Maps" })).toHaveAttribute("href", "https://www.wilcotx.gov/190/Maps");
+  await expect(page.getByRole("link", { name: "Round Rock City Council" })).toHaveAttribute("href", "https://www.roundrocktexas.gov/city-about-round-rock/city-council/");
+  await expect(page.getByRole("link", { name: "Williamson County Elections" })).toHaveAttribute("href", "https://www.wilcotx.gov/elections");
+  await expect(page.getByRole("link", { name: "City of Round Rock Elections" })).toHaveAttribute("href", "https://www.roundrocktexas.gov/city-departments/administration/city-clerk/elections-elecciones/");
+  expect(page.url()).not.toContain("78664");
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+});
+
+test("Cameron County / Brownsville ZIP lookup shows local officials and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "78520": {
+            split: false,
+            districts: [{ state: "TX", district: 34, share: 1 }],
+            counties: [{ fips: "48061", name: "Cameron County", land_share: 1 }],
+            places: [{ fips: "4810768", name: "Brownsville city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48061": { kind: "county", fips: "48061", slug: "cameron", name: "Cameron County", lookup_url: "https://www.cameroncountytx.gov/elections/index.php/maps/", lookup_label: "Cameron County District Maps", lookup_heading: "Official Cameron County precinct lookup", offices: [{ office: "Cameron County Elections", url: "https://www.cameroncountytx.gov/elections/" }] },
+          "4810768": { kind: "place", fips: "4810768", slug: "brownsville", name: "City of Brownsville", lookup_url: "https://www.brownsvilletx.gov/808/Electoral-District-Map", lookup_label: "Electoral District Map", lookup_heading: "Official Brownsville commission district lookup", offices: [{ office: "City of Brownsville Elections", url: "https://www.brownsvilletx.gov/2458/Elections-Resources" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          "48061": { fips: "48061", slug: "cameron", kind: "county", name: "Cameron County" },
+          "4810768": { fips: "4810768", slug: "brownsville", kind: "place", name: "City of Brownsville" },
+        },
+        officials: [
+          { slug: "tx-cameron-county-judge", name: "County Judge Example", office: "Cameron County Judge", jurisdiction: "cameron", county_fips: "48061", scope: "countywide" },
+          { slug: "tx-brownsville-mayor", name: "Mayor Example", office: "Mayor of Brownsville", jurisdiction: "brownsville", place_fips: "4810768", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("78520");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
+  await expect(page.getByText("County: Cameron County")).toBeVisible();
+  await expect(page.getByText("Place: City of Brownsville")).toBeVisible();
+  await expect(page.getByRole("link", { name: "County Judge Example" })).toHaveAttribute("href", "/p/tx-cameron-county-judge");
+  await expect(page.getByRole("link", { name: "Mayor Example" })).toHaveAttribute("href", "/p/tx-brownsville-mayor");
+  await expect(page.getByRole("link", { name: "Cameron County District Maps" })).toHaveAttribute("href", "https://www.cameroncountytx.gov/elections/index.php/maps/");
+  await expect(page.getByRole("link", { name: "Electoral District Map" })).toHaveAttribute("href", "https://www.brownsvilletx.gov/808/Electoral-District-Map");
+  await expect(page.getByRole("link", { name: "Cameron County Elections" })).toHaveAttribute("href", "https://www.cameroncountytx.gov/elections/");
+  await expect(page.getByRole("link", { name: "City of Brownsville Elections" })).toHaveAttribute("href", "https://www.brownsvilletx.gov/2458/Elections-Resources");
+  expect(page.url()).not.toContain("78520");
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+});
+
 test("a Houston local official profile degrades when the snapshot is absent", async ({ page }) => {
   const response = await page.goto("/p/tx-houston-mayor");
   expect(response?.status()).toBe(404);

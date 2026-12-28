@@ -131,7 +131,9 @@ python3 ingest/local_denton.py --download                  # Denton County / Cit
 python3 ingest/local_hidalgo_mcallen.py --download         # Hidalgo County / McAllen local officials from official pages
 python3 ingest/local_fort_bend_sugar_land.py --download    # Fort Bend County / Sugar Land local officials from official pages
 python3 ingest/local_montgomery_conroe.py --download       # Montgomery County / Conroe local officials from official pages
-python3 ingest/local_texas.py --download                   # merge Houston, Austin, Fort Worth, Dallas, San Antonio, El Paso, Collin/Plano, Denton, Hidalgo/McAllen, Fort Bend/Sugar Land, and Montgomery/Conroe local snapshots
+python3 ingest/local_williamson_round_rock.py --download   # Williamson County / Round Rock local officials from official pages
+python3 ingest/local_cameron_brownsville.py --download     # Cameron County / Brownsville local officials from official pages
+python3 ingest/local_texas.py --download                   # merge Houston, Austin, Fort Worth, Dallas, San Antonio, El Paso, Collin/Plano, Denton, Hidalgo/McAllen, Fort Bend/Sugar Land, Montgomery/Conroe, Williamson/Round Rock, and Cameron/Brownsville local snapshots
 cd ..
 npm run build               # prebuild runs match tests; build fails if any rendered fact lacks a verified claim
 ```

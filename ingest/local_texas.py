@@ -1,4 +1,4 @@
-"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, Collin County / Plano, Denton County / Denton, Hidalgo County / McAllen, Fort Bend County / Sugar Land, and Montgomery County / Conroe local snapshots.
+"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, Collin County / Plano, Denton County / Denton, Hidalgo County / McAllen, Fort Bend County / Sugar Land, Montgomery County / Conroe, Williamson County / Round Rock, and Cameron County / Brownsville local snapshots.
 
 Each metro ingest stays independently runnable. This runner downloads or reads
 the official pages, builds each snapshot, then writes one FIPS-keyed
@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import BUILD, RAW, now_iso
 import local_austin_travis as AT
+import local_cameron_brownsville as CB
 import local_collin_plano as CP
 import local_dallas as DA
 import local_denton as DN
@@ -25,6 +26,7 @@ import local_hidalgo_mcallen as HM
 import local_houston_harris as HH
 import local_montgomery_conroe as MC
 import local_sanantonio_bexar as SB
+import local_williamson_round_rock as WR
 from local_registry import merge_local_snapshots, write_local_outputs
 
 SITE = BUILD / "site"
@@ -61,7 +63,8 @@ def merge_texas_snapshots(*built):
         "Austin, Travis County, Fort Worth, Tarrant County, Dallas, Dallas County, "
         "San Antonio, Bexar County, El Paso, El Paso County, Collin County, "
         "Plano, Denton County, Denton, Hidalgo County, McAllen, Fort Bend County, "
-        "Sugar Land, Montgomery County, and Conroe pages. "
+        "Sugar Land, Montgomery County, Conroe, Williamson County, "
+        "Round Rock, Cameron County, and Brownsville pages. "
         "Personal contact fields are omitted. "
         "ZIP codes do not map 1:1 to local precincts or council districts."
     )
@@ -143,6 +146,16 @@ def main(argv=None):
     parser.add_argument("--conroe-council-html")
     parser.add_argument("--conroe-gov-html")
     parser.add_argument("--conroe-mayor-html")
+    parser.add_argument("--williamson-elected-html")
+    parser.add_argument("--williamson-court-html")
+    parser.add_argument("--round-rock-members-html")
+    parser.add_argument("--round-rock-council-html")
+    parser.add_argument("--cameron-elected-html")
+    parser.add_argument("--cameron-directory-html")
+    parser.add_argument("--cameron-court-html")
+    parser.add_argument("--cameron-da-html")
+    parser.add_argument("--brownsville-commission-html")
+    parser.add_argument("--brownsville-mayor-html")
     args = parser.parse_args(argv)
 
     raw = RAW / "local"
@@ -159,6 +172,8 @@ def main(argv=None):
         hidalgo = HM.download_pages(raw)
         fortbend = FB.download_pages(raw)
         montgomery = MC.download_pages(raw)
+        williamson = WR.download_pages(raw)
+        cameron = CB.download_pages(raw)
         harris_html = houston["harris-elected.html"]
         mayor_html = houston["houston-mayor.html"]
         controller_html = houston["houston-controller.html"]
@@ -218,6 +233,16 @@ def main(argv=None):
         conroe_council_html = montgomery["conroe-council.html"]
         conroe_gov_html = montgomery["conroe-gov.html"]
         conroe_mayor_html = montgomery["conroe-mayor.html"]
+        williamson_elected_html = williamson["williamson-elected.html"]
+        williamson_court_html = williamson["williamson-court.html"]
+        round_rock_members_html = williamson["round-rock-members.html"]
+        round_rock_council_html = williamson["round-rock-council.html"]
+        cameron_elected_html = cameron["cameron-elected.html"]
+        cameron_directory_html = cameron["cameron-directory.html"]
+        cameron_court_html = cameron["cameron-court.html"]
+        cameron_da_html = cameron["cameron-da.html"]
+        brownsville_commission_html = cameron["brownsville-commission.html"]
+        brownsville_mayor_html = cameron["brownsville-mayor.html"]
     else:
         required = [
             args.harris_html, args.houston_mayor_html, args.houston_controller_html, args.houston_council_html,
@@ -230,9 +255,11 @@ def main(argv=None):
             args.hidalgo_court_html, args.hidalgo_officials_html, args.mcallen_commission_html,
             args.fort_bend_elected_html, args.sugar_land_council_html,
             args.montgomery_court_html, args.conroe_council_html,
+            args.williamson_elected_html, args.round_rock_members_html,
+            args.cameron_elected_html, args.brownsville_commission_html,
         ]
         if not all(required):
-            parser.error("provide --download or official HTML paths for Houston, Austin/Travis, Fort Worth/Tarrant, Dallas/Dallas County, San Antonio/Bexar, El Paso/El Paso County, Collin County/Plano, Denton County/Denton, Hidalgo County/McAllen, Fort Bend County/Sugar Land, and Montgomery County/Conroe")
+            parser.error("provide --download or official HTML paths for Houston, Austin/Travis, Fort Worth/Tarrant, Dallas/Dallas County, San Antonio/Bexar, El Paso/El Paso County, Collin County/Plano, Denton County/Denton, Hidalgo County/McAllen, Fort Bend County/Sugar Land, Montgomery County/Conroe, Williamson County/Round Rock, and Cameron County/Brownsville")
         harris_html = HH.read_html(args.harris_html)
         mayor_html = HH.read_html(args.houston_mayor_html)
         controller_html = HH.read_html(args.houston_controller_html)
@@ -292,6 +319,16 @@ def main(argv=None):
         conroe_council_html = MC.read_html(args.conroe_council_html)
         conroe_gov_html = MC.read_html(args.conroe_gov_html) if args.conroe_gov_html else ""
         conroe_mayor_html = MC.read_html(args.conroe_mayor_html) if args.conroe_mayor_html else ""
+        williamson_elected_html = WR.read_html(args.williamson_elected_html)
+        williamson_court_html = WR.read_html(args.williamson_court_html) if args.williamson_court_html else ""
+        round_rock_members_html = WR.read_html(args.round_rock_members_html)
+        round_rock_council_html = WR.read_html(args.round_rock_council_html) if args.round_rock_council_html else ""
+        cameron_elected_html = CB.read_html(args.cameron_elected_html)
+        cameron_directory_html = CB.read_html(args.cameron_directory_html) if args.cameron_directory_html else ""
+        cameron_court_html = CB.read_html(args.cameron_court_html) if args.cameron_court_html else ""
+        cameron_da_html = CB.read_html(args.cameron_da_html) if args.cameron_da_html else ""
+        brownsville_commission_html = CB.read_html(args.brownsville_commission_html)
+        brownsville_mayor_html = CB.read_html(args.brownsville_mayor_html) if args.brownsville_mayor_html else ""
 
     houston_members = {}
     austin_members = {}
@@ -388,6 +425,22 @@ def main(argv=None):
             montgomery_ca_html,
             montgomery_dc_html,
             conroe_mayor_html,
+            {},
+        ),
+        WR.build(
+            williamson_elected_html,
+            round_rock_members_html,
+            williamson_court_html,
+            round_rock_council_html,
+            {},
+        ),
+        CB.build(
+            cameron_elected_html,
+            brownsville_commission_html,
+            cameron_directory_html,
+            cameron_court_html,
+            cameron_da_html,
+            brownsville_mayor_html,
             {},
         ),
     ]
