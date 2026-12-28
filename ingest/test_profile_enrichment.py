@@ -78,6 +78,14 @@ class ProfileEnrichmentTests(unittest.TestCase):
         self.assertTrue(15 <= len(state) <= 25)
         self.assertTrue(15 <= len(local) <= 25)
         self.assertTrue(any(slug.startswith("tx-montgomery-") for slug in local))
+        self.assertIn("tx-dallas-county-county-judge", slugs)
+        self.assertNotIn("tx-dallas-county-judge", slugs)
+        site = Path(__file__).resolve().parent.parent / "data" / "build" / "site"
+        available = E.available_profile_slugs(site)
+        if available is None:
+            self.assertEqual(E.unmatched_overlay_slugs(doc, available), [])
+        else:
+            self.assertEqual(E.validate_overlay(doc, available_slugs=available), [])
         for slug, record in (doc.get("profiles") or {}).items():
             self.assertRegex(slug, r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
             self.assertFalse(E.contains_pii(record), slug)
@@ -102,16 +110,27 @@ class ProfileEnrichmentTests(unittest.TestCase):
             profiles = site / "profiles"
             profiles.mkdir()
             (profiles / "tx-sen-15.json").write_text(json.dumps({"person": {"slug": "tx-sen-15"}, "facts": []}))
-            written = E.merge_overlay_into_profiles(site, {
+            overlay = {
                 "profiles": {
                     "tx-sen-15": {"path_and_background": {"milestones": [{"category": "career", "text": "Listed role", **CITED}]}},
                     "missing-slug": {"enrichment": {"office_context": {"level": "local"}}},
+                }
+            }
+            available = E.available_profile_slugs(site)
+            self.assertEqual(E.unmatched_overlay_slugs(overlay, available), ["missing-slug"])
+            self.assertTrue(any("missing-slug" in item for item in E.validate_overlay(overlay, available_slugs=available)))
+            with self.assertRaises(ValueError):
+                E.merge_overlay_into_profiles(site, overlay)
+            written = E.merge_overlay_into_profiles(site, {
+                "profiles": {
+                    "tx-sen-15": {"path_and_background": {"milestones": [{"category": "career", "text": "Listed role", **CITED}]}},
                 }
             })
             self.assertEqual(written, 1)
             saved = json.loads((profiles / "tx-sen-15.json").read_text())
             self.assertIn("path_and_background", saved)
             self.assertFalse((profiles / "missing-slug.json").exists())
+            self.assertIsNone(E.available_profile_slugs(Path(folder) / "absent-site"))
 
     def test_district_labels_omit_duplicates_and_never_stay_bare(self):
         self.assertEqual(
