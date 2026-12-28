@@ -128,6 +128,122 @@ test("profile category tabs have no serious axe violations", async ({ page }) =>
   expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);
 });
 
+async function mockA11yZipLookup(page: import("@playwright/test").Page) {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "77008": {
+            split: true,
+            districts: [
+              { state: "TX", district: 18, share: 0.51 },
+              { state: "TX", district: 7, share: 0.49 },
+            ],
+            sldu: [{ state: "TX", district: 15, label: "TX-SD-15", share: 1 }],
+            sldl: [
+              { state: "TX", district: 145, label: "TX-HD-145", share: 0.65 },
+              { state: "TX", district: 134, label: "TX-HD-134", share: 0.35 },
+            ],
+            sldl_split: true,
+            counties: [{ fips: "48201", name: "Harris County", land_share: 1 }],
+            places: [{ fips: "4835000", name: "Houston city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48201": { kind: "county", fips: "48201", slug: "harris", name: "Harris County", lookup_url: "https://www.harriscountytx.gov/Harris-County-Commissioner-Court-Precincts", lookup_label: "Harris County Commissioner Court Precincts", offices: [{ office: "Harris County Clerk Elections", url: "https://www.harrisvotes.com/" }] },
+          "4835000": { kind: "place", fips: "4835000", slug: "houston", name: "City of Houston", lookup_url: "https://www.houstontx.gov/council/whoismycm.html", lookup_label: "Who Is My Council Member?", offices: [{ office: "City of Houston City Secretary / Elections", url: "https://www.houstontx.gov/citysec/" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        members: [
+          { slug: "tx-house-18", name: "House Eighteen", chamber: "house", state: "TX", district: 18, party: "Democratic" },
+          { slug: "tx-house-7", name: "House Seven", chamber: "house", state: "TX", district: 7, party: "Republican" },
+          { slug: "tx-senate-example", name: "Senate Example", chamber: "senate", state: "TX", district: null, party: "Republican" },
+        ],
+      }),
+    });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        legislators: [
+          { slug: "tx-sen-15", name: "Molly Cook", chamber: "senate", district: 15, party: "Democratic" },
+          { slug: "tx-rep-134", name: "Ann Johnson", chamber: "house", district: 134, party: "Democratic" },
+          { slug: "tx-rep-145", name: "Christina Morales", chamber: "house", district: 145, party: "Democratic" },
+        ],
+        vacant: { sldu: [], sldl: [] },
+      }),
+    });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        officials: [
+          { slug: "tx-harris-county-judge", name: "Lina Hidalgo", office: "Harris County Judge", jurisdiction: "harris", county_fips: "48201" },
+          { slug: "tx-houston-mayor", name: "John Whitmire", office: "Mayor of Houston", jurisdiction: "houston", place_fips: "4835000" },
+        ],
+      }),
+    });
+  });
+}
+
+test("ZIP lookup grouped cards have no serious axe violations", async ({ page }) => {
+  await mockA11yZipLookup(page);
+  await page.goto("/");
+  await page.locator(".field-app").waitFor();
+  await page.locator("#zip-filter").fill("77008");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-lookup-results")).toBeVisible();
+  await expect(page.locator("#zip-federal .zip-card").first()).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  const serious = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
+  expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);
+});
+
+test.describe("mobile ZIP lookup cards", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("grouped ZIP cards have no serious axe violations at 390x844", async ({ page }) => {
+    await mockA11yZipLookup(page);
+    await page.goto("/");
+    await page.locator(".field-app").waitFor();
+    await page.locator("#zip-filter").fill("77008");
+    await page.locator("#zip-lookup-go").click();
+    await expect(page.locator("#zip-lookup-results")).toBeVisible();
+    await expect(page.locator("#zip-local-officials .zip-card").first()).toBeVisible();
+    const results = await new AxeBuilder({ page }).analyze();
+    const serious = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
+    expect(serious.map((item) => item.id + " " + item.help)).toEqual([]);
+  });
+});
+
 test.describe("mobile home filters", () => {
   test.use({ viewport: { width: 390, height: 844 } });
   test("collapsed catalog filters have no serious axe violations", async ({ page }) => {

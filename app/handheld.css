@@ -601,11 +601,132 @@
   padding: .45rem .8rem;
 }
 .field-app .zip-lookup-controls .hint { margin: 0; font-size: .78rem; }
-.field-app .zip-district-list, .field-app #zip-candidate-results ul {
+.field-app .zip-district-list {
   margin: .4rem 0 0;
   padding-left: 1.1rem;
 }
 .field-app .zip-split-note { color: var(--amber); }
+.field-app .zip-status-banner {
+  margin: .35rem 0 .7rem;
+  padding: .45rem .65rem;
+  border: 1px solid #2c555c;
+  border-radius: 6px;
+  background: #0e2326;
+  color: var(--phosphor);
+}
+.field-app .zip-lookup h4 {
+  font-family: var(--font-micro);
+  font-size: .62rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin: .7rem 0 .35rem;
+}
+.field-app .zip-level {
+  margin: .9rem 0 0;
+  padding: .75rem 0 0;
+  border-top: 1px solid #1e3d40;
+  min-width: 0;
+}
+.field-app .zip-level:first-child {
+  margin-top: .35rem;
+  padding-top: 0;
+  border-top: 0;
+}
+.field-app .zip-card-grid {
+  list-style: none;
+  margin: .55rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .55rem;
+}
+.field-app .zip-card-grid > li { min-width: 0; }
+.field-app .zip-card-grid > li > p { margin: 0 0 .35rem; }
+.field-app .zip-card {
+  background: #0c1e20;
+  border: 2px solid #1e3d40;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 3px 0 #051011;
+  position: relative;
+  transition: transform .12s ease, border-color .12s ease;
+}
+.field-app .zip-card:hover,
+.field-app .zip-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--mint);
+  outline: 0;
+  box-shadow: 0 0 0 2px var(--mint), 0 4px 0 #051011;
+}
+.field-app .zip-card:active { transform: translateY(1px); box-shadow: 0 1px 0 #051011; }
+.field-app .zip-card-top {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .4rem .6rem .1rem;
+}
+.field-app .zip-card-level {
+  font-family: var(--font-micro);
+  font-size: .52rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.field-app .zip-card .party-mark {
+  max-width: 62%;
+  overflow-wrap: anywhere;
+}
+.field-app .zip-card-body { padding: .2rem .65rem .7rem; min-width: 0; }
+.field-app .zip-card-name {
+  display: block;
+  font-family: var(--font-pixel);
+  font-size: 1.45rem;
+  line-height: 1.15;
+  color: var(--phosphor);
+  overflow-wrap: anywhere;
+}
+.field-app .zip-card-office {
+  display: block;
+  margin-top: .15rem;
+  font-size: .78rem;
+  color: var(--phosphor-dim);
+  overflow-wrap: anywhere;
+}
+.field-app .zip-jurisdiction-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  margin: .7rem 0 .25rem;
+}
+.field-app .zip-jurisdiction-badge {
+  font-family: var(--font-micro);
+  font-size: .52rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border: 1px solid #3d6a70;
+  padding: .18rem .3rem;
+  color: var(--phosphor);
+  background: #0a1819;
+  line-height: 1.2;
+}
+.field-app .zip-local-jurisdiction { min-width: 0; }
+@media (min-width: 560px) {
+  .field-app .zip-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 901px) {
+  .field-app .zip-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .field-app .zip-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 
 .field-app .grid {
   display: grid;
@@ -782,11 +903,13 @@
 .field-app .dpad-btn:focus-visible,
 .field-app .ab-btn:focus-visible,
 .field-app .card:focus-visible,
+.field-app .zip-card:focus-visible,
 .field-app .pager a:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
 }
-.field-app .card:focus-visible { outline-offset: -3px; }
+.field-app .card:focus-visible,
+.field-app .zip-card:focus-visible { outline-offset: -3px; }
 .field-app .tablist button:active { transform: translateY(1px); }
 .field-app .tablist button[aria-selected="true"] {
   background: var(--lcd);
@@ -1138,7 +1261,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .field-app .is-booting .scan-beam, .field-app .is-ready .lcd-data .tab-panel, .field-app .card, .field-app .chip, .field-app .dpad-btn, .field-app .ab-btn, .field-app .tablist button {
+  .field-app .is-booting .scan-beam, .field-app .is-ready .lcd-data .tab-panel, .field-app .card, .field-app .zip-card, .field-app .chip, .field-app .dpad-btn, .field-app .ab-btn, .field-app .tablist button {
     animation: none !important;
     transition: none !important;
   }
@@ -1148,7 +1271,8 @@
     filter: none;
   }
   .field-app .is-booting .lcd-portrait img, .field-app .is-booting .lcd-data { filter: none; }
-  .field-app .card:hover, .field-app .card:focus-visible, .field-app .card.is-cursor, .field-app .card:active { transform: none; }
+  .field-app .card:hover, .field-app .card:focus-visible, .field-app .card.is-cursor, .field-app .card:active,
+  .field-app .zip-card:hover, .field-app .zip-card:focus-visible, .field-app .zip-card:active { transform: none; }
   .field-app .chip:active, .field-app .dpad-btn:active, .field-app .ab-btn:active { transform: none; }
 }
 

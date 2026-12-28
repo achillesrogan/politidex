@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ZIP_STORAGE_KEY,
   districtLabel,
+  federalOfficialsForZip,
   lookupZip,
   localPilotPlaces,
   localSectionHeading,
@@ -294,165 +295,239 @@ function ZipLookupResults({ state }: { state: Store }) {
   const matchedCandidates = matchCandidates({ candidates: state.candidates }, state.districts);
   const texasOffice = officeFor(state.offices, "TX");
   const showTexas = state.sldu.length + state.sldl.length > 0;
+  const showState = showTexas || states.includes("TX");
   const matchedLocal = matchLocalJurisdictions(
     { counties: state.counties, places: state.places },
     state.localOfficials,
     state.offices,
   ) as MatchedJurisdiction[];
   const showLocal = matchedLocal.length > 0;
+  const federal = federalOfficialsForZip(state.roster, state.districts);
+  const showFederal = state.districts.length > 0;
 
   return (
     <section className="zip-lookup" id="zip-lookup" aria-labelledby="zip-lookup-heading">
       <h2 id="zip-lookup-heading">ZIP lookup</h2>
       <p className="hint">The 5-digit ZIP stays in this browser. It is not placed in the page URL, a query string, or a server lookup. Optional: this device can remember the last ZIP in localStorage.</p>
-      <p className="hint" id="zip-lookup-status" role="status">{state.ready ? state.status : "Loading district files…"}</p>
-      {state.districts.length || showTexas || showLocal ? (
+      <p className="hint zip-status-banner" id="zip-lookup-status" role="status">{state.ready ? state.status : "Loading district files…"}</p>
+      {showFederal || showState || showLocal ? (
         <div id="zip-lookup-results">
-          {state.split ? <p className="zip-split-note">Split ZIP: more than one congressional district overlaps this Census ZCTA.</p> : null}
-          <ul className="zip-district-list">
-            {state.districts.map((district) => {
-              const matched = matchRoster(state.roster, district);
-              const office = officeFor(state.offices, district.state);
-              return (
-                <li key={district.state + "-" + district.district}>
-                  <p>
-                    <strong>{districtLabel(district)}</strong>
-                    {district.share != null ? " · overlap share " + Math.round(district.share * 100) + "%" : ""}
-                  </p>
-                  <p>
-                    Representative: {matched.house.length
-                      ? matched.house.map((member) => <Link key={member.slug} href={"/p/" + member.slug}>{member.name}</Link>)
-                      : "Current representative is not in this checkout."}
-                  </p>
-                  <p>
-                    Senators: {matched.senate.length
-                      ? matched.senate.map((member, index) => <span key={member.slug}>{index ? ", " : ""}<Link href={"/p/" + member.slug}>{member.name}</Link></span>)
-                      : "Current senators are not in this checkout."}
-                  </p>
-                  {office ? (
-                    <p>
-                      Official election office: <a href={office.address_lookup_url} rel="noopener noreferrer">{office.office}</a>
-                      {" · "}
-                      <a href={office.vote_gov_url} rel="noopener noreferrer">Vote.gov</a>
-                    </p>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-          {states.length ? (
-            <p className="hint">
-              Voting information: {states.map((code) => {
+          {showFederal ? (
+            <section className="zip-level" id="zip-federal" aria-labelledby="zip-federal-heading">
+              <h3 id="zip-federal-heading">Federal</h3>
+              {state.split ? <p className="zip-split-note">Split ZIP: more than one congressional district overlaps this Census ZCTA.</p> : null}
+              <ul className="zip-district-list">
+                {state.districts.map((district) => {
+                  const matched = matchRoster(state.roster, district);
+                  return (
+                    <li key={district.state + "-" + district.district}>
+                      <p>
+                        <strong>{districtLabel(district)}</strong>
+                        {district.share != null ? " · overlap share " + Math.round(district.share * 100) + "%" : ""}
+                      </p>
+                      {!matched.house.length ? <p className="na">Current representative is not in this checkout.</p> : null}
+                      {!matched.senate.length ? <p className="na">Current senators are not in this checkout.</p> : null}
+                    </li>
+                  );
+                })}
+              </ul>
+              {federal.senate.length || federal.house.length ? (
+                <ul className="zip-card-grid" aria-label="Federal officials">
+                  {federal.senate.map((member) => (
+                    <li key={"senate-" + member.slug}>
+                      <ZipOfficialCard
+                        href={"/p/" + member.slug}
+                        name={member.name}
+                        office={"U.S. Senator · " + member.state}
+                        party={member.party}
+                        level="Federal"
+                      />
+                    </li>
+                  ))}
+                  {federal.house.map((member) => {
+                    const district = member.matched_district || {};
+                    return (
+                      <li key={"house-" + member.slug + "-" + districtLabel(district)}>
+                        <ZipOfficialCard
+                          href={"/p/" + member.slug}
+                          name={member.name}
+                          office={"U.S. Representative · " + districtLabel(district) + (district.share != null ? " · overlap share " + Math.round(district.share * 100) + "%" : "")}
+                          party={member.party}
+                          level="Federal"
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+              {states.map((code) => {
                 const office = officeFor(state.offices, code);
                 if (!office) return null;
                 return (
-                  <span key={code}>
-                    <a href={office.election_url} rel="noopener noreferrer">{office.name} election office</a>
+                  <p key={"federal-office-" + code}>
+                    Official election office: <a href={office.address_lookup_url} rel="noopener noreferrer">{office.office}</a>
                     {" · "}
-                  </span>
+                    <a href={office.vote_gov_url} rel="noopener noreferrer">Vote.gov</a>
+                  </p>
                 );
               })}
-              <a href="https://vote.gov/" rel="noopener noreferrer">https://vote.gov/</a>
-            </p>
+              {states.length ? (
+                <p className="hint">
+                  Voting information: {states.map((code) => {
+                    const office = officeFor(state.offices, code);
+                    if (!office) return null;
+                    return (
+                      <span key={code}>
+                        <a href={office.election_url} rel="noopener noreferrer">{office.name} election office</a>
+                        {" · "}
+                      </span>
+                    );
+                  })}
+                  <a href="https://vote.gov/" rel="noopener noreferrer">https://vote.gov/</a>
+                </p>
+              ) : null}
+              <div id="zip-candidate-results">
+                <h4>2027 and 2028 federal FEC filings</h4>
+                <p className="hint">These rows are FEC candidate-master filings for the matched state or district. A filing is not certified ballot access.</p>
+                {matchedCandidates.length ? (
+                  <ul className="zip-card-grid" aria-label="Federal candidate filings">
+                    {matchedCandidates.map((row) => (
+                      <li key={row.slug + row.election_year}>
+                        <ZipOfficialCard
+                          href={"/p/" + (row.incumbent_slug || row.slug)}
+                          name={row.name}
+                          office={[row.election_year + " " + row.office, row.state && row.district ? row.state + "-" + row.district : row.state, "FEC filing, not certified ballot access"].filter(Boolean).join(" · ")}
+                          party={row.party}
+                          level="Federal"
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="na">No 2027 or 2028 FEC filings for this state or district are in this checkout.</p>
+                )}
+              </div>
+            </section>
           ) : null}
-          {showTexas ? (
-            <div id="zip-state-legislature">
-              <h3>State Legislature (Texas Pilot)</h3>
-              <p className="hint">Texas Senate (sldu) and Texas House (sldl) districts come from the Census ZCTA relationship files. Split ZIPs list every overlapping district with land-area share. Confirm a residence with Who Represents Me. Politidex does not collect street addresses.</p>
-              {state.sldu.length ? (
-                <ul className="zip-sldu-list">
-                  {state.sldu.map((district) => {
-                    const member = matchStateLegislator(state.legislators, "sldu", district.district);
-                    const vacant = vacantStateSeat(state.legislators, "sldu", district.district);
-                    return (
-                      <li key={"sldu-" + district.district}>
-                        <p>
-                          <strong>Texas Senate {sldLabel(district, "sldu")}</strong>
-                          {district.share != null ? " · overlap share " + Math.round(district.share * 100) + "%" : ""}
-                        </p>
-                        <p>
-                          State senator: {member
-                            ? <Link href={"/p/" + member.slug}>{member.name}</Link>
-                            : vacant
-                              ? "The official Senate roster lists this seat as vacant."
-                              : "Current state senator is not in this checkout."}
-                        </p>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : null}
-              {state.sldl.length ? (
-                <ul className="zip-sldl-list">
-                  {state.sldl.map((district) => {
-                    const member = matchStateLegislator(state.legislators, "sldl", district.district);
-                    const vacant = vacantStateSeat(state.legislators, "sldl", district.district);
-                    return (
-                      <li key={"sldl-" + district.district}>
-                        <p>
-                          <strong>Texas House {sldLabel(district, "sldl")}</strong>
-                          {district.share != null ? " · overlap share " + Math.round(district.share * 100) + "%" : ""}
-                        </p>
-                        <p>
-                          State representative: {member
-                            ? <Link href={"/p/" + member.slug}>{member.name}</Link>
-                            : vacant
-                              ? "The official House roster lists this seat as vacant."
-                              : "Current state representative is not in this checkout."}
-                        </p>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : null}
-              {state.sldSplit ? (
-                <p className="zip-split-note">Split ZIP: more than one Texas legislative district overlaps this Census ZCTA.</p>
-              ) : null}
-              <p>
-                Official district lookup: <a href="https://wrm.capitol.texas.gov/" rel="noopener noreferrer">Who Represents Me? (wrm.capitol.texas.gov)</a>
-              </p>
-              {texasOffice ? (
-                <p>
-                  Texas statewide candidate filings: <a href={texasOffice.statewide_candidates_url || texasOffice.election_url} rel="noopener noreferrer">Texas Secretary of State</a>
-                  {" · "}
-                  Voter registration: <a href={texasOffice.voter_registration_url || "https://www.votetexas.gov/register-to-vote/index.html"} rel="noopener noreferrer">VoteTexas.gov</a>
-                </p>
+          {showState ? (
+            <section className="zip-level" id="zip-state-legislature" aria-labelledby="zip-state-heading">
+              <h3 id="zip-state-heading">State</h3>
+              {showTexas ? (
+                <>
+                  <h4>State Legislature (Texas Pilot)</h4>
+                  <p className="hint">Texas Senate (sldu) and Texas House (sldl) districts come from the Census ZCTA relationship files. Split ZIPs list every overlapping district with land-area share. Confirm a residence with Who Represents Me. Politidex does not collect street addresses.</p>
+                  {state.sldSplit ? (
+                    <p className="zip-split-note">Split ZIP: more than one Texas legislative district overlaps this Census ZCTA.</p>
+                  ) : null}
+                  {state.sldu.length ? (
+                    <ul className="zip-sldu-list zip-card-grid" aria-label="Texas Senate officials">
+                      {state.sldu.map((district) => {
+                        const member = matchStateLegislator(state.legislators, "sldu", district.district);
+                        const vacant = vacantStateSeat(state.legislators, "sldu", district.district);
+                        const label = sldLabel(district, "sldu");
+                        return (
+                          <li key={"sldu-" + district.district}>
+                            <p>
+                              <strong>Texas Senate {label}</strong>
+                              {district.share != null ? " · overlap share " + Math.round(district.share * 100) + "%" : ""}
+                            </p>
+                            {member ? (
+                              <ZipOfficialCard
+                                href={"/p/" + member.slug}
+                                name={member.name}
+                                office="Texas Senate"
+                                party={member.party}
+                                level="State"
+                              />
+                            ) : (
+                              <p className="na">{vacant ? "The official Senate roster lists this seat as vacant." : "Current state senator is not in this checkout."}</p>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : null}
+                  {state.sldl.length ? (
+                    <ul className="zip-sldl-list zip-card-grid" aria-label="Texas House officials">
+                      {state.sldl.map((district) => {
+                        const member = matchStateLegislator(state.legislators, "sldl", district.district);
+                        const vacant = vacantStateSeat(state.legislators, "sldl", district.district);
+                        const label = sldLabel(district, "sldl");
+                        return (
+                          <li key={"sldl-" + district.district}>
+                            <p>
+                              <strong>Texas House {label}</strong>
+                              {district.share != null ? " · overlap share " + Math.round(district.share * 100) + "%" : ""}
+                            </p>
+                            {member ? (
+                              <ZipOfficialCard
+                                href={"/p/" + member.slug}
+                                name={member.name}
+                                office="Texas House"
+                                party={member.party}
+                                level="State"
+                              />
+                            ) : (
+                              <p className="na">{vacant ? "The official House roster lists this seat as vacant." : "Current state representative is not in this checkout."}</p>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : null}
+                  <p>
+                    Official district lookup: <a href="https://wrm.capitol.texas.gov/" rel="noopener noreferrer">Who Represents Me? (wrm.capitol.texas.gov)</a>
+                  </p>
+                  {texasOffice ? (
+                    <p>
+                      Texas statewide candidate filings: <a href={texasOffice.statewide_candidates_url || texasOffice.election_url} rel="noopener noreferrer">Texas Secretary of State</a>
+                      {" · "}
+                      Voter registration: <a href={texasOffice.voter_registration_url || "https://www.votetexas.gov/register-to-vote/index.html"} rel="noopener noreferrer">VoteTexas.gov</a>
+                    </p>
+                  ) : (
+                    <p>
+                      Texas statewide candidate filings: <a href="https://www.sos.texas.gov/elections/find-current-election-information" rel="noopener noreferrer">Texas Secretary of State</a>
+                      {" · "}
+                      Voter registration: <a href="https://www.votetexas.gov/register-to-vote/index.html" rel="noopener noreferrer">VoteTexas.gov</a>
+                    </p>
+                  )}
+                </>
               ) : (
-                <p>
-                  Texas statewide candidate filings: <a href="https://www.sos.texas.gov/elections/find-current-election-information" rel="noopener noreferrer">Texas Secretary of State</a>
-                  {" · "}
-                  Voter registration: <a href="https://www.votetexas.gov/register-to-vote/index.html" rel="noopener noreferrer">VoteTexas.gov</a>
-                </p>
+                <p className="hint">Texas state legislative districts are not in this checkout. Use the official <a href="https://wrm.capitol.texas.gov/" rel="noopener noreferrer">Who Represents Me?</a> lookup.</p>
               )}
-            </div>
-          ) : states.includes("TX") ? (
-            <p className="hint">Texas state legislative districts are not in this checkout. Use the official <a href="https://wrm.capitol.texas.gov/" rel="noopener noreferrer">Who Represents Me?</a> lookup.</p>
+            </section>
           ) : null}
           {showLocal ? (
-            <div id="zip-local-officials">
-              <h3>{localSectionHeading(state.localOfficials)}</h3>
+            <section className="zip-level" id="zip-local-officials" aria-labelledby="zip-local-heading">
+              <h3 id="zip-local-heading">Local</h3>
+              <h4>{localSectionHeading(state.localOfficials)}</h4>
               <p className="hint">County and place overlap comes from the Census 2020 ZCTA relationship files. ZIP codes do not map 1:1 to local precincts or council districts. Confirm a residence with the official lookup for each matched jurisdiction. Politidex does not collect street addresses.</p>
               {matchedLocal.map((jurisdiction) => (
                 <div key={jurisdiction.fips} className="zip-local-jurisdiction" data-fips={jurisdiction.fips}>
-                  <p>
+                  <p className="zip-jurisdiction-label">
+                    <span className="zip-jurisdiction-badge">{jurisdiction.kind === "place" ? "City" : "County"}</span>
+                    {" "}
                     {jurisdiction.kind === "place" ? "Place" : "County"}: {jurisdiction.name}
                     {jurisdiction.land_share != null ? " · overlap share " + Math.round(jurisdiction.land_share * 100) + "%" : ""}
                   </p>
                   {jurisdiction.split_note ? <p className="zip-split-note">{jurisdiction.split_note}</p> : (
                     <p className="zip-split-note">Split jurisdiction: a ZIP can overlap more than one local district or precinct. Every listed official is shown until an official address lookup confirms the district.</p>
                   )}
-                  <ul className={jurisdiction.list_class}>
-                    {jurisdiction.officials.map((official) => (
-                      <li key={official.slug}>
-                        <p>
-                          <strong>{official.office}</strong>
-                          {": "}
-                          <Link href={"/p/" + official.slug}>{official.name}</Link>
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                  {!jurisdiction.officials.length ? <p className="na">{jurisdiction.name} officials are not in this checkout.</p> : null}
+                  {jurisdiction.officials.length ? (
+                    <ul className={jurisdiction.list_class + " zip-card-grid"} aria-label={jurisdiction.name + " officials"}>
+                      {jurisdiction.officials.map((official) => (
+                        <li key={official.slug}>
+                          <ZipOfficialCard
+                            href={"/p/" + official.slug}
+                            name={official.name}
+                            office={official.office + " · " + jurisdiction.name}
+                            party={null}
+                            level="Local"
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <p className="na">{jurisdiction.name} officials are not in this checkout.</p>}
                   {jurisdiction.lookup_url ? (
                     <p>
                       {jurisdiction.lookup_heading || ("Official " + jurisdiction.name + " district lookup")}: <a href={jurisdiction.lookup_url} rel="noopener noreferrer">{jurisdiction.lookup_label || "Official lookup"}</a>
@@ -471,31 +546,40 @@ function ZipLookupResults({ state }: { state: Store }) {
                   ) : null}
                 </div>
               ))}
-            </div>
+            </section>
           ) : null}
-          <div id="zip-candidate-results">
-            <h3>2027 and 2028 federal FEC filings</h3>
-            <p className="hint">These rows are FEC candidate-master filings for the matched state or district. A filing is not certified ballot access.</p>
-            {matchedCandidates.length ? (
-              <ul>
-                {matchedCandidates.map((row) => (
-                  <li key={row.slug + row.election_year}>
-                    <Link href={"/p/" + (row.incumbent_slug || row.slug)}>{row.name}</Link>
-                    {" · "}
-                    {row.election_year} {row.office}
-                    {row.state ? " · " + row.state : ""}
-                    {row.district ? "-" + row.district : ""}
-                    {row.party ? " · " + row.party : ""}
-                    {" · FEC filing, not certified ballot access"}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="na">No 2027 or 2028 FEC filings for this state or district are in this checkout.</p>
-            )}
-          </div>
         </div>
       ) : null}
     </section>
+  );
+}
+
+function ZipOfficialCard({
+  href,
+  name,
+  office,
+  party,
+  level,
+  badge,
+}: {
+  href: string;
+  name: string;
+  office: string;
+  party?: string | null;
+  level: string;
+  badge?: string | null;
+}) {
+  const mark = party || badge || "";
+  return (
+    <Link className="zip-card" href={href}>
+      <span className="zip-card-top">
+        <span className="zip-card-level">{level}</span>
+        {mark ? <span className="party-mark">{mark}</span> : null}
+      </span>
+      <span className="zip-card-body">
+        <span className="zip-card-name">{name}</span>
+        <span className="zip-card-office">{office}</span>
+      </span>
+    </Link>
   );
 }
