@@ -1,4 +1,6 @@
 export const ZIP_STORAGE_KEY: string;
+export function officialInitials(name: unknown): string;
+export function verifiedPortraitSrc(portrait: unknown): string | null;
 export function normalizeZip(value: unknown): string;
 export function lookupZip(snapshot: any, zip: unknown): any;
 export function districtLabel(row: { state?: string; district?: number; label?: string } | null): string;

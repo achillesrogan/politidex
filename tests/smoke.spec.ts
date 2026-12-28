@@ -2094,6 +2094,24 @@ async function expectGroupedZipCards(page: Page, row: GroupedZipCase) {
   await expect(page.locator("#zip-federal a.zip-card[href='/p/" + row.house.slug + "']")).toBeVisible();
   await expect(page.locator("#zip-state-legislature a.zip-card[href='/p/" + row.stateSenator.slug + "']")).toBeVisible();
   await expect(page.locator("#zip-local-officials a.zip-card[href='/p/" + row.cityOfficial.slug + "']")).toBeVisible();
+  const cards = page.locator("#zip-lookup-results a.zip-card");
+  const cardCount = await cards.count();
+  expect(cardCount).toBeGreaterThan(0);
+  for (let i = 0; i < cardCount; i++) {
+    const thumb = cards.nth(i).locator(".zip-card-thumb");
+    await expect(thumb).toBeVisible();
+    const img = thumb.locator("img");
+    if (await img.count()) {
+      await expect(img).toHaveAttribute("alt", "");
+      await expect(img).toHaveAttribute("loading", "lazy");
+      await expect(img).toHaveAttribute("decoding", "async");
+      const src = await img.getAttribute("src");
+      expect(src).toBeTruthy();
+      expect(src!.startsWith("/portraits/") || /^https:\/\/([a-z0-9-]+\.)*(congress\.gov|whitehouse\.gov|usda\.gov|energy\.gov|doi\.gov|va\.gov)\//i.test(src!)).toBeTruthy();
+    } else {
+      await expect(thumb.locator(".zip-card-monogram")).toHaveAttribute("aria-hidden", "true");
+    }
+  }
   await expect(page.getByRole("link", { name: row.lookupLabel })).toHaveAttribute("href", row.lookupUrl);
   await expect(page.getByRole("link", { name: row.electionLabel })).toHaveAttribute("href", row.electionUrl);
   await expect(page.getByText("Split jurisdiction").first()).toBeVisible();
@@ -2114,6 +2132,62 @@ for (const row of groupedZipCases) {
     await expectGroupedZipCards(page, row);
   });
 }
+
+const PIXEL_GIF = Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64");
+
+test("ZIP cards show a verified portrait thumbnail and a monogram fallback without unverified image hosts", async ({ page }) => {
+  const leaked: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("77008")) leaked.push(request.url());
+  });
+  await page.route("https://www.congress.gov/**", async (route) => {
+    await route.fulfill({ status: 200, contentType: "image/gif", body: PIXEL_GIF });
+  });
+  await mockGroupedZipLookup(page, groupedZipCases[0]);
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        members: [
+          { slug: "tx-house-18", name: "House Eighteen", chamber: "house", state: "TX", district: 18, party: "Democratic", portrait: { src: "https://www.congress.gov/img/member/example_200.jpg" } },
+          { slug: "tx-senate-example", name: "Senate Example", chamber: "senate", state: "TX", district: null, party: "Republican", portrait: { src: "https://upload.wikimedia.org/wikipedia/commons/x.jpg" } },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("77008");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-lookup-results")).toBeVisible();
+  const house = page.locator("#zip-federal a.zip-card[href='/p/tx-house-18']");
+  await expect(house.locator(".zip-card-thumb img")).toHaveAttribute("src", "https://www.congress.gov/img/member/example_200.jpg");
+  await expect(house.locator(".zip-card-thumb img")).toHaveAttribute("alt", "");
+  await expect(house.locator(".zip-card-thumb img")).toHaveAttribute("loading", "lazy");
+  await expect(house.locator(".zip-card-thumb img")).toHaveAttribute("decoding", "async");
+  const senate = page.locator("#zip-federal a.zip-card[href='/p/tx-senate-example']");
+  await expect(senate.locator(".zip-card-thumb img")).toHaveCount(0);
+  await expect(senate.locator(".zip-card-monogram")).toHaveText("SE");
+  await expect(senate.locator(".zip-card-monogram")).toHaveAttribute("aria-hidden", "true");
+  const local = page.locator("#zip-local-officials a.zip-card[href='/p/tx-houston-mayor']");
+  await expect(local.locator(".zip-card-thumb img")).toHaveCount(0);
+  await expect(local.locator(".zip-card-monogram")).toHaveText("JW");
+  const thumbs = page.locator("#zip-lookup-results .zip-card-thumb");
+  const thumbCount = await thumbs.count();
+  expect(thumbCount).toBeGreaterThan(3);
+  const firstBox = await thumbs.first().boundingBox();
+  expect(firstBox).toBeTruthy();
+  for (let i = 0; i < thumbCount; i++) {
+    const box = await thumbs.nth(i).boundingBox();
+    expect(box).toBeTruthy();
+    expect(Math.abs(box!.width - firstBox!.width)).toBeLessThan(1);
+    expect(Math.abs(box!.height - firstBox!.height)).toBeLessThan(1);
+  }
+  const badImages = await page.locator("#zip-lookup-results img").evaluateAll((nodes) => nodes.map((node) => (node as HTMLImageElement).src).filter((src) => !src.startsWith("https://www.congress.gov/") && !src.includes("/portraits/")));
+  expect(badImages).toEqual([]);
+  expect(page.url()).not.toContain("77008");
+  expect(leaked).toEqual([]);
+});
 
 test.describe("mobile grouped ZIP cards", () => {
   test.use({ viewport: { width: 390, height: 844 } });
