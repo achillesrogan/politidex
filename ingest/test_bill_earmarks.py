@@ -28,6 +28,7 @@ def test_allowlist_and_manifest():
     check("GovInfo is allowlisted", E.host_allowed("https://www.govinfo.gov/content/pkg/BILLS-119hr7744ih/xml/BILLS-119hr7744ih.xml"))
     check("http URLs are refused", not E.host_allowed("http://www.appropriations.senate.gov/doc.pdf"))
     check("non-standard HTTPS ports are refused", not E.host_allowed("https://www.congress.gov:8443/"))
+    check("malformed ports are refused", not E.host_allowed("https://www.congress.gov:abc/"))
     check("explicit port 443 remains allowlisted", E.host_allowed("https://www.congress.gov:443/bill/119th-congress/house-bill/7744"))
     check("news hosts are refused", not E.host_allowed("https://www.nytimes.com/earmarks"))
     refused = False

@@ -264,7 +264,11 @@ def host_allowed(url):
     parsed = urlparse(str(url or ""))
     if parsed.scheme != "https":
         return False
-    if parsed.port not in (None, 443):
+    try:
+        port = parsed.port
+    except ValueError:
+        return False
+    if port not in (None, 443):
         return False
     host = (parsed.hostname or "").lower()
     return host in ALLOWED_HOSTS
