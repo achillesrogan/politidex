@@ -1,13 +1,23 @@
 import Fact from "@/components/Fact";
 import { verified } from "@/lib/data";
-import { billIndexFromProfile, extrasForVote, votePlainSummary } from "@/lib/vote-summary.mjs";
+import { billIndexFromProfile, billSummaryForVote, extrasForVote, votePlainSummary } from "@/lib/vote-summary.mjs";
 
-function VotePlain({ vote, extras }: { vote: any; extras?: Record<string, string> }) {
+function VotePlain({ vote, extras }: { vote: any; extras?: Record<string, any> }) {
   const summary = votePlainSummary(vote, extras);
   if (!summary) return null;
+  const bill = billSummaryForVote(vote, extras);
+  const source = bill && typeof bill.source_url === "string" && bill.source_url.startsWith("https://www.congress.gov/") ? bill.source_url : "";
   return (
     <span className="vote-plain" data-vote-plain="">
       {summary}
+      {source ? (
+        <>
+          {" "}
+          <a className="vote-plain-source cite" href={source} rel="noopener noreferrer">
+            Congress.gov
+          </a>
+        </>
+      ) : null}
     </span>
   );
 }
@@ -20,6 +30,7 @@ export default function ProfileVotingRecord({
   votePatterns,
   bills,
   cosponsors,
+  billSummaries,
 }: {
   analysis: any;
   recentVotes: any[];
@@ -28,6 +39,7 @@ export default function ProfileVotingRecord({
   votePatterns?: any;
   bills?: any[];
   cosponsors?: any[];
+  billSummaries?: Record<string, any>;
 }) {
   const missed = !nonvoting && analysis && analysis.missed && verified(analysis.missed.claim) ? analysis.missed : null;
   const present = analysis && analysis.present && verified(analysis.present.claim) ? analysis.present : null;
@@ -114,7 +126,7 @@ export default function ProfileVotingRecord({
                           {vote.chamber} roll call {vote.roll}
                           {vote.legis ? " — " + vote.legis : ""}
                         </a>
-                        <VotePlain vote={vote} extras={extrasForVote(vote, billIndex)} />
+                        <VotePlain vote={vote} extras={extrasForVote(vote, billIndex, billSummaries)} />
                       </li>
                     ))}
                   </ul>
@@ -134,7 +146,7 @@ export default function ProfileVotingRecord({
       {votes.length ? (
         <>
           <h3>Recently listed roll calls</h3>
-          <p className="hint">Each line restates the official roll-call question and measure in one plain-English sentence.</p>
+          <p className="hint">Each line restates the official roll-call question and measure in one plain-English sentence, with the official Congress.gov title or CRS summary when that text is on file.</p>
           <ul className="vote-list">
             {votes.map((vote) => (
               <li key={vote.claim}>
@@ -142,7 +154,7 @@ export default function ProfileVotingRecord({
                   {vote.date}: {vote.position} on {vote.chamber} roll call {vote.roll}
                   {vote.question ? " (" + vote.question + ")" : ""}
                   {vote.legis ? " — " + vote.legis : ""}
-                  <VotePlain vote={vote} extras={extrasForVote(vote, billIndex)} />
+                  <VotePlain vote={vote} extras={extrasForVote(vote, billIndex, billSummaries)} />
                 </Fact>
               </li>
             ))}

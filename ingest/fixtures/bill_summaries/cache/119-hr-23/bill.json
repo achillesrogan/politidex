@@ -1,0 +1,79 @@
+{
+ "bill": {
+  "actions": {
+   "count": 18,
+   "url": "https://api.congress.gov/v3/bill/119/hr/23/actions?format=json"
+  },
+  "amendments": {
+   "count": 3,
+   "url": "https://api.congress.gov/v3/bill/119/hr/23/amendments?format=json"
+  },
+  "committees": {
+   "count": 3,
+   "url": "https://api.congress.gov/v3/bill/119/hr/23/committees?format=json"
+  },
+  "congress": 119,
+  "constitutionalAuthorityStatementText": "<pre>\n[Congressional Record Volume 171, Number 1 (Friday, January 3, 2025)]\n[House]\nFrom the Congressional Record Online through the Government Publishing Office [<a href=\"https://www.gpo.gov\">www.gpo.gov</a>]\nBy Mr. ROY:\nH.R. 23.\nCongress has the power to enact this legislation pursuant\nto the following:\nArticle I. Section 8\nThe single subject of this legislation is:\nTo sanction the ICC if they investigate, arrest, detain, or\nprosecute a United States person, or ally of the United\nStates that are not part of the ICC or have not granted the\nICC jurisdiction.\n[Page H36]\n</pre>",
+  "cosponsors": {
+   "count": 38,
+   "countIncludingWithdrawnCosponsors": 38,
+   "url": "https://api.congress.gov/v3/bill/119/hr/23/cosponsors?format=json"
+  },
+  "introducedDate": "2025-01-03",
+  "latestAction": {
+   "actionDate": "2025-01-28",
+   "text": "Cloture on the motion to proceed to the measure not invoked in Senate by Yea-Nay Vote. 54 - 45. Record Vote Number: 22. (CR S410)"
+  },
+  "legislationUrl": "https://www.congress.gov/bill/119th-congress/house-bill/23",
+  "number": "23",
+  "originChamber": "House",
+  "originChamberCode": "H",
+  "policyArea": {
+   "name": "International Affairs"
+  },
+  "relatedBills": {
+   "count": 1,
+   "url": "https://api.congress.gov/v3/bill/119/hr/23/relatedbills?format=json"
+  },
+  "sponsors": [
+   {
+    "bioguideId": "R000614",
+    "district": 21,
+    "firstName": "Chip",
+    "fullName": "Rep. Roy, Chip [R-TX-21]",
+    "isByRequest": "N",
+    "lastName": "Roy",
+    "party": "R",
+    "state": "TX",
+    "url": "https://api.congress.gov/v3/member/R000614?format=json"
+   }
+  ],
+  "subjects": {
+   "count": 11,
+   "url": "https://api.congress.gov/v3/bill/119/hr/23/subjects?format=json"
+  },
+  "summaries": {
+   "count": 1,
+   "url": "https://api.congress.gov/v3/bill/119/hr/23/summaries?format=json"
+  },
+  "textVersions": {
+   "count": 3,
+   "url": "https://api.congress.gov/v3/bill/119/hr/23/text?format=json"
+  },
+  "title": "Illegitimate Court Counteraction Act",
+  "titles": {
+   "count": 6,
+   "url": "https://api.congress.gov/v3/bill/119/hr/23/titles?format=json"
+  },
+  "type": "HR",
+  "updateDate": "2026-07-11T03:08:24Z",
+  "updateDateIncludingText": "2026-07-13T20:07:40Z"
+ },
+ "request": {
+  "billNumber": "23",
+  "billType": "hr",
+  "congress": "119",
+  "contentType": "application/json",
+  "format": "json"
+ }
+}

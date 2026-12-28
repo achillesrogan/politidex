@@ -1545,12 +1545,12 @@ async function injectVotingRecordFixture(page: Page) {
       <ul class="vote-list">
         <li>
           <span data-fact="">2026-12-21: Yea on house roll call 382 (On Motion to Suspend the Rules and Pass) — S 6088
-            <span class="vote-plain" data-vote-plain="">Fast-track vote (requiring a two-thirds majority) to pass S. 6088, the Connected Vehicle Security Act, without floor amendments.</span>
+            <span class="vote-plain" data-vote-plain="">Fast-track vote (requiring a two-thirds majority) to pass S. 6088, the Connected Vehicle Security Act, without floor amendments. <a class="vote-plain-source cite" href="https://www.congress.gov/bill/119th-congress/senate-bill/6088" rel="noopener noreferrer">Congress.gov</a></span>
           </span>
         </li>
         <li>
-          <span data-fact="">2026-12-20: Yea on senate roll call 340 (On Cloture on the Motion to Proceed S. 4784) — S. 4784
-            <span class="vote-plain" data-vote-plain="">Procedural Senate vote to end debate on whether to take up S. 4784, an original bill to authorize appropriations for fiscal year 2027 for military activities of the Department of Defense.</span>
+          <span data-fact="">2026-12-20: Yea on house roll call 7 (On Passage) — H.R. 23
+            <span class="vote-plain" data-vote-plain="">Final vote on whether to pass H.R. 23 (Illegitimate Court Counteraction Act), which imposes sanctions against foreign persons (individuals and entities) who assist the International Criminal Court (ICC) in investigating, arresting, detaining, or prosecuting certain individuals. <a class="vote-plain-source cite" href="https://www.congress.gov/bill/119th-congress/house-bill/23" rel="noopener noreferrer">Congress.gov</a></span>
           </span>
         </li>
       </ul>`;
@@ -1566,7 +1566,7 @@ async function expectVotePlainSummaries(page: Page) {
   for (let i = 0; i < count; i++) {
     const summary = rows.nth(i).locator("[data-vote-plain]");
     await expect(summary).toBeVisible();
-    const text = (await summary.innerText()).trim();
+    const text = (await summary.innerText()).replace(/\s*Congress\.gov\s*$/i, "").trim();
     expect(isOneSentence(text)).toBe(true);
     expect(text.length).toBeGreaterThan(20);
   }

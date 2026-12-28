@@ -1,0 +1,74 @@
+{
+ "bill": {
+  "actions": {
+   "count": 6,
+   "url": "https://api.congress.gov/v3/bill/119/sjres/10/actions?format=json"
+  },
+  "committees": {
+   "count": 1,
+   "url": "https://api.congress.gov/v3/bill/119/sjres/10/committees?format=json"
+  },
+  "congress": 119,
+  "cosponsors": {
+   "count": 11,
+   "countIncludingWithdrawnCosponsors": 11,
+   "url": "https://api.congress.gov/v3/bill/119/sjres/10/cosponsors?format=json"
+  },
+  "introducedDate": "2025-02-03",
+  "latestAction": {
+   "actionDate": "2025-02-26",
+   "text": "Failed of passage in Senate by Yea-Nay Vote. 47 - 52. Record Vote Number: 95. (consideration: CR S1364, S1367-1390)"
+  },
+  "legislationUrl": "https://www.congress.gov/bill/119th-congress/senate-joint-resolution/10",
+  "number": "10",
+  "originChamber": "Senate",
+  "originChamberCode": "S",
+  "policyArea": {
+   "name": "Emergency Management"
+  },
+  "relatedBills": {
+   "count": 1,
+   "url": "https://api.congress.gov/v3/bill/119/sjres/10/relatedbills?format=json"
+  },
+  "sponsors": [
+   {
+    "bioguideId": "K000384",
+    "firstName": "Timothy",
+    "fullName": "Sen. Kaine, Tim [D-VA]",
+    "isByRequest": "N",
+    "lastName": "Kaine",
+    "middleName": "M.",
+    "party": "D",
+    "state": "VA",
+    "url": "https://api.congress.gov/v3/member/K000384?format=json"
+   }
+  ],
+  "subjects": {
+   "count": 9,
+   "url": "https://api.congress.gov/v3/bill/119/sjres/10/subjects?format=json"
+  },
+  "summaries": {
+   "count": 1,
+   "url": "https://api.congress.gov/v3/bill/119/sjres/10/summaries?format=json"
+  },
+  "textVersions": {
+   "count": 1,
+   "url": "https://api.congress.gov/v3/bill/119/sjres/10/text?format=json"
+  },
+  "title": "A joint resolution terminating the national emergency declared with respect to energy.",
+  "titles": {
+   "count": 2,
+   "url": "https://api.congress.gov/v3/bill/119/sjres/10/titles?format=json"
+  },
+  "type": "SJRES",
+  "updateDate": "2026-09-08T18:09:59Z",
+  "updateDateIncludingText": "2026-09-08T18:18:48Z"
+ },
+ "request": {
+  "billNumber": "10",
+  "billType": "sjres",
+  "congress": "119",
+  "contentType": "application/json",
+  "format": "json"
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "recent_votes": [
+    {
+      "question": "On Passage",
+      "legis": "H R 23",
+      "desc": "Illegitimate Court Counteraction Act"
+    },
+    {
+      "question": "On Passage of the Bill",
+      "legis": "S.J.Res. 10"
+    },
+    {
+      "question": "On the Amendment S.Amdt. 6747 to S.Amdt. 6732 to H.R. 6500",
+      "legis": "S.Amdt."
+    }
+  ],
+  "vote_patterns": {
+    "policy_areas": [
+      {
+        "group": "Congress",
+        "votes": [
+          { "question": "On Agreeing to the Resolution", "legis": "H RES 53" },
+          { "question": "On Agreeing to the Resolution", "legis": "H J RES 25" },
+          { "question": "On the Concurrent Resolution", "legis": "H CON RES 14" },
+          { "question": "On Passage", "legis": "S. 5" }
+        ]
+      }
+    ]
+  }
+}

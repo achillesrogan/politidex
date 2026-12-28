@@ -1,0 +1,29 @@
+{
+ "pagination": {
+  "count": 2
+ },
+ "request": {
+  "billNumber": "10",
+  "billType": "sjres",
+  "billUrl": "https://api.congress.gov/v3/bill/119/sjres/10?format=json",
+  "congress": "119",
+  "contentType": "application/json",
+  "format": "json"
+ },
+ "titles": [
+  {
+   "billTextVersionCode": "IS",
+   "billTextVersionName": "Introduced in Senate",
+   "title": "A joint resolution terminating the national emergency declared with respect to energy.",
+   "titleType": "Official Title as Introduced",
+   "titleTypeCode": 6,
+   "updateDate": "2025-02-07T04:33:36Z"
+  },
+  {
+   "title": "A joint resolution terminating the national emergency declared with respect to energy.",
+   "titleType": "Display Title",
+   "titleTypeCode": 45,
+   "updateDate": "2025-02-04T11:56:23Z"
+  }
+ ]
+}

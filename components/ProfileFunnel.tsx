@@ -16,6 +16,7 @@ import { priorRolesFor } from "@/lib/prior-roles.mjs";
 import { profileMoneyBuckets } from "@/lib/profile-money.mjs";
 import { profileSummaries } from "@/lib/profile-summaries.mjs";
 import { actionsFor, isNonvotingRole, orgDescription } from "@/lib/role-record.mjs";
+import { loadBillSummaries } from "@/lib/vote-summary.mjs";
 
 export default function ProfileFunnel({
   slug,
@@ -56,6 +57,7 @@ export default function ProfileFunnel({
   const priorRoles = priorRolesFor({ bioguide, slug, profile, claims });
   const officeRole = role || record.role || (profile && profile.person && profile.person.role) || null;
   const nonvoting = isNonvotingRole(officeRole);
+  const billSummaries = loadBillSummaries();
   const hasVotes = !executive && Boolean(profile && (profile.analysis || profile.vote_patterns || (profile.recent_votes || []).length || nonvoting || record.notes.length));
   const hasActions = Boolean(record.notes.length || record.actions.length);
   const hasCosponsors = !executive && Boolean(profile && (profile.cosponsors || []).length);
@@ -88,7 +90,7 @@ export default function ProfileFunnel({
           <DeepRecordPanel panel="record" hidePriorRoles={priorRoles.length > 0} showStatus />
         </section>
         {hasActions ? <ProfileActions notes={record.notes} actions={record.actions} /> : null}
-        {hasVotes ? <ProfileVotingRecord analysis={profile.analysis} recentVotes={profile.recent_votes} nonvoting={nonvoting} notes={record.notes} votePatterns={profile.vote_patterns} bills={profile.bills} cosponsors={profile.cosponsors} /> : null}
+        {hasVotes ? <ProfileVotingRecord analysis={profile.analysis} recentVotes={profile.recent_votes} nonvoting={nonvoting} notes={record.notes} votePatterns={profile.vote_patterns} bills={profile.bills} cosponsors={profile.cosponsors} billSummaries={billSummaries} /> : null}
         {executive ? <DeepRecordPanel panel="note" /> : null}
       </>
     ),

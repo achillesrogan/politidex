@@ -1,7 +1,31 @@
 export function parseMeasure(legis?: string | null): { kind: string; number: string; label: string } | null;
+export function parseBillKey(legis?: string | null, question?: string | null, congress?: number | string | null): { congress: number; type: string; number: string; key: string; label: string } | null;
 export function formatLegis(legis?: string | null): string;
 export function voteSummaryCopyIsClean(text?: string | null): boolean;
 export function isOneSentence(text?: string | null): boolean;
+export function loadBillSummaries(file?: string | null): Record<string, {
+  label?: string;
+  short_title?: string;
+  official_title?: string;
+  display_title?: string;
+  crs_summary_text?: string;
+  crs_first_sentence?: string;
+  crs_action_desc?: string;
+  crs_update_date?: string;
+  policy_area?: string;
+  source_url?: string;
+  retrieved_at?: string;
+}>;
+export function billSummaryForVote(vote: unknown, extras?: unknown): {
+  label?: string;
+  short_title?: string;
+  official_title?: string;
+  display_title?: string;
+  crs_summary_text?: string;
+  crs_first_sentence?: string;
+  source_url?: string;
+} | null;
 export function billIndexFromProfile(profile?: unknown): Map<string, { title: string; short_title: string; summary: string }>;
-export function extrasForVote(vote: unknown, index?: Map<string, { title?: string; short_title?: string; summary?: string }> | null): { title?: string; short_title?: string; summary?: string };
+export function extrasForVote(vote: unknown, index?: Map<string, { title?: string; short_title?: string; summary?: string }> | null, billSummaries?: Record<string, unknown> | null): { title?: string; short_title?: string; summary?: string; billSummary?: unknown; billSummaries?: Record<string, unknown>; source_url?: string };
+export function summarizeVote(vote: unknown, extras?: unknown): string | null;
 export function votePlainSummary(vote: unknown, extras?: unknown): string | null;

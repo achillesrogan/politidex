@@ -1947,6 +1947,11 @@ body:has(.field-app) { background: #0c1619; color: #d7eadc; }
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+.field-app .vote-plain-source {
+  display: inline;
+  margin-left: .25rem;
+  white-space: nowrap;
+}
 @media (max-width: 800px) {
   .field-app .flow-split { grid-template-columns: 1fr; }
   .field-app .patch-grid { grid-template-columns: 1fr; }
