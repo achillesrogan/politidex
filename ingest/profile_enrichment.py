@@ -74,6 +74,10 @@ OFFICIAL_LINK_HOSTS = {
     "fortbendcountytx.gov",
     "sugarlandtx.gov",
     "mctx.org",
+    "mctxsheriff.org",
+    "mctotx.org",
+    "mocotreasurer.org",
+    "mctxdao.org",
     "cityofconroe.org",
     "wilcotx.gov",
     "roundrocktexas.gov",
@@ -158,6 +162,11 @@ OFFICIAL_IMAGE_HOSTS = {
     "fortbendcountytx.gov",
     "sugarlandtx.gov",
     "cityofconroe.org",
+    "mctx.org",
+    "mctxsheriff.org",
+    "mctotx.org",
+    "mocotreasurer.org",
+    "mctxdao.org",
     "wilcotx.gov",
     "roundrocktexas.gov",
     "cameroncountytx.gov",
@@ -389,7 +398,7 @@ def validate_enrichment_record(record, slug=None):
             for index, committee in enumerate(enrichment.get("committees") or []):
                 if not _text((committee or {}).get("name")):
                     errors.append(f"{where} committee {index} needs a name")
-                errors.extend(_cited_errors(committee, f"{where} committee {index}", require_date=False))
+                errors.extend(_cited_errors(committee, f"{where} committee {index}", require_date=True))
             for index, link in enumerate(enrichment.get("official_links") or []):
                 if not official_link_url((link or {}).get("url")):
                     errors.append(f"{where} official link {index} needs a valid official https:// URL")
@@ -449,10 +458,26 @@ def load_overlay(path=None):
     return doc
 
 
-def validate_overlay(doc):
+def available_profile_slugs(site_dir):
+    profiles_dir = Path(site_dir) / "profiles"
+    if not profiles_dir.exists():
+        return None
+    return {path.stem for path in profiles_dir.glob("*.json")}
+
+
+def unmatched_overlay_slugs(doc, available_slugs):
+    if available_slugs is None:
+        return []
+    available = set(available_slugs)
+    return sorted(slug for slug in (doc.get("profiles") or {}) if slug not in available)
+
+
+def validate_overlay(doc, available_slugs=None):
     errors = []
     for slug, record in (doc.get("profiles") or {}).items():
         errors.extend(validate_enrichment_record(record, slug=slug))
+    for slug in unmatched_overlay_slugs(doc, available_slugs):
+        errors.append(f"{slug} does not match an available profile slug")
     return errors
 
 
@@ -460,6 +485,9 @@ def merge_overlay_into_profiles(site_dir, doc):
     profiles_dir = Path(site_dir) / "profiles"
     if not profiles_dir.exists():
         return 0
+    unmatched = unmatched_overlay_slugs(doc, available_profile_slugs(site_dir))
+    if unmatched:
+        raise ValueError("enrichment overlay has unmatched profile slugs: " + ", ".join(unmatched))
     written = 0
     for slug, record in (doc.get("profiles") or {}).items():
         path = profiles_dir / f"{slug}.json"

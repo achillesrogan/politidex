@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "ingest"))
 
-from profile_enrichment import load_overlay, merge_overlay_into_profiles, validate_overlay
+from profile_enrichment import available_profile_slugs, load_overlay, merge_overlay_into_profiles, validate_overlay
 
 SITE = ROOT / "data" / "build" / "site"
 
@@ -26,7 +26,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     doc = load_overlay(args.overlay)
-    errors = validate_overlay(doc)
+    site = Path(args.site)
+    available = available_profile_slugs(site)
+    errors = validate_overlay(doc, available_slugs=available)
     if errors:
         for error in errors[:50]:
             print(error, file=sys.stderr)
@@ -34,11 +36,11 @@ def main(argv=None):
 
     count = len(doc.get("profiles") or {})
     if args.check:
-        print(f"profile enrichment: {count} overlay records valid")
+        matched = "matched to site profiles" if available is not None else "no site snapshot to match"
+        print(f"profile enrichment: {count} overlay records valid; {matched}")
         return 0
 
-    site = Path(args.site)
-    if not (site / "profiles").exists():
+    if available is None:
         print(f"profile enrichment: {count} overlay records valid; no site snapshot to merge")
         return 0
 
