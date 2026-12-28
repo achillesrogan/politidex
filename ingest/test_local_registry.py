@@ -16,9 +16,13 @@ def check(label, ok, detail=""):
 
 
 def main():
-    mapping = R.jurisdictions_map(["48201", "4835000"])
+    mapping = R.jurisdictions_map(["48201", "4835000", "48141", "4824000", "48085", "4858016"])
     check("registry maps county FIPS", mapping["48201"]["kind"] == "county" and mapping["48201"]["slug"] == "harris")
     check("registry maps place FIPS", mapping["4835000"]["kind"] == "place" and mapping["4835000"]["slug"] == "houston")
+    check("registry maps El Paso County FIPS", mapping["48141"]["kind"] == "county" and mapping["48141"]["slug"] == "el-paso-county")
+    check("registry maps El Paso place FIPS", mapping["4824000"]["kind"] == "place" and mapping["4824000"]["slug"] == "el-paso")
+    check("registry maps Collin County FIPS", mapping["48085"]["kind"] == "county" and mapping["48085"]["slug"] == "collin")
+    check("registry maps Plano place FIPS", mapping["4858016"]["kind"] == "place" and mapping["4858016"]["slug"] == "plano")
     check("registry copies official lookup URLs", mapping["48201"]["lookup_url"].startswith("https://"))
     check("official FIPS prefers county_fips", R.official_fips({"county_fips": "48201", "jurisdiction": "harris"}) == "48201")
     check("PII guard flags email", R.contains_pii("clerk@example.invalid"))

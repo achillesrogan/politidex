@@ -1,4 +1,4 @@
-"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, and San Antonio / Bexar local snapshots.
+"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, and Collin County / Plano local snapshots.
 
 Each metro ingest stays independently runnable. This runner downloads or reads
 the official pages, builds each snapshot, then writes one FIPS-keyed
@@ -15,7 +15,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import BUILD, RAW, now_iso
 import local_austin_travis as AT
+import local_collin_plano as CP
 import local_dallas as DA
+import local_elpaso as EP
 import local_fortworth_tarrant as FT
 import local_houston_harris as HH
 import local_sanantonio_bexar as SB
@@ -53,7 +55,8 @@ def merge_texas_snapshots(*built):
     merged["note"] = (
         "Published facts are confirmed against official Houston, Harris County, "
         "Austin, Travis County, Fort Worth, Tarrant County, Dallas, Dallas County, "
-        "San Antonio, and Bexar County pages. Personal contact fields are omitted. "
+        "San Antonio, Bexar County, El Paso, El Paso County, Collin County, and "
+        "Plano pages. Personal contact fields are omitted. "
         "ZIP codes do not map 1:1 to local precincts or council districts."
     )
     merged["generated_at"] = merged.get("generated_at") or now_iso()
@@ -104,6 +107,13 @@ def main(argv=None):
     parser.add_argument("--bexar-sheriff-html")
     parser.add_argument("--bexar-tax-html")
     parser.add_argument("--bexar-da-html")
+    parser.add_argument("--elpaso-gov-html")
+    parser.add_argument("--elpaso-mayor-html")
+    parser.add_argument("--elpaso-county-elected-html")
+    parser.add_argument("--elpaso-county-judge-html")
+    parser.add_argument("--collin-court-html")
+    parser.add_argument("--collin-officials-html")
+    parser.add_argument("--plano-council-html")
     args = parser.parse_args(argv)
 
     raw = RAW / "local"
@@ -114,6 +124,8 @@ def main(argv=None):
         fortworth = FT.download_pages(raw)
         dallas = DA.download_pages(raw)
         sanantonio = SB.download_pages(raw)
+        elpaso = EP.download_pages(raw)
+        collin = CP.download_pages(raw)
         harris_html = houston["harris-elected.html"]
         mayor_html = houston["houston-mayor.html"]
         controller_html = houston["houston-controller.html"]
@@ -139,15 +151,27 @@ def main(argv=None):
         bexar_sheriff_html = sanantonio["bexar-sheriff.html"]
         bexar_tax_html = sanantonio["bexar-tax.html"]
         bexar_da_html = sanantonio["bexar-da.html"]
+        elpaso_gov_html = elpaso["elpaso-government.html"]
+        elpaso_mayor_html = elpaso["elpaso-mayor.html"]
+        elpaso_county_elected_html = elpaso["elpaso-county-elected.html"]
+        elpaso_county_judge_html = elpaso["elpaso-county-judge.html"]
+        elpaso_district_html = {n: elpaso[f"elpaso-district-{n}.html"] for n in EP.ELPASO_DISTRICTS}
+        elpaso_commissioner_html = {n: elpaso[f"elpaso-county-commissioner-{n}.html"] for n in EP.ELPASO_COUNTY_PRECINCTS}
+        collin_court_html = collin["collin-court.html"]
+        collin_officials_html = collin["collin-officials.html"]
+        plano_council_html = collin["plano-council.html"]
+        plano_bios = collin.get("plano-bios") or {}
     else:
         required = [
             args.harris_html, args.houston_mayor_html, args.houston_controller_html, args.houston_council_html,
             args.austin_council_html, args.travis_court_html, args.fortworth_html, args.tarrant_html,
             args.dallas_council_html, args.dallas_mayor_html, args.dallas_county_html,
             args.sanantonio_elected_html, args.bexar_gov_html,
+            args.elpaso_gov_html, args.elpaso_county_elected_html,
+            args.collin_court_html, args.collin_officials_html, args.plano_council_html,
         ]
         if not all(required):
-            parser.error("provide --download or official HTML paths for Houston, Austin/Travis, Fort Worth/Tarrant, Dallas/Dallas County, and San Antonio/Bexar")
+            parser.error("provide --download or official HTML paths for Houston, Austin/Travis, Fort Worth/Tarrant, Dallas/Dallas County, San Antonio/Bexar, El Paso/El Paso County, and Collin County/Plano")
         harris_html = HH.read_html(args.harris_html)
         mayor_html = HH.read_html(args.houston_mayor_html)
         controller_html = HH.read_html(args.houston_controller_html)
@@ -173,6 +197,16 @@ def main(argv=None):
         bexar_sheriff_html = SB.read_html(args.bexar_sheriff_html) if args.bexar_sheriff_html else ""
         bexar_tax_html = SB.read_html(args.bexar_tax_html) if args.bexar_tax_html else ""
         bexar_da_html = SB.read_html(args.bexar_da_html) if args.bexar_da_html else ""
+        elpaso_gov_html = EP.read_html(args.elpaso_gov_html)
+        elpaso_mayor_html = EP.read_html(args.elpaso_mayor_html) if args.elpaso_mayor_html else ""
+        elpaso_county_elected_html = EP.read_html(args.elpaso_county_elected_html)
+        elpaso_county_judge_html = EP.read_html(args.elpaso_county_judge_html) if args.elpaso_county_judge_html else ""
+        elpaso_district_html = {}
+        elpaso_commissioner_html = {}
+        collin_court_html = CP.read_html(args.collin_court_html)
+        collin_officials_html = CP.read_html(args.collin_officials_html)
+        plano_council_html = CP.read_html(args.plano_council_html)
+        plano_bios = {}
 
     houston_members = {}
     austin_members = {}
@@ -218,6 +252,22 @@ def main(argv=None):
             bexar_tax_html,
             bexar_da_html,
             sanantonio_members,
+        ),
+        EP.build(
+            elpaso_gov_html,
+            elpaso_county_elected_html,
+            elpaso_mayor_html,
+            elpaso_district_html,
+            elpaso_county_judge_html,
+            elpaso_commissioner_html,
+            {},
+        ),
+        CP.build(
+            collin_court_html,
+            collin_officials_html,
+            plano_council_html,
+            plano_bios,
+            {},
         ),
     ]
     snapshot, profiles, claims = merge_texas_snapshots(*built)

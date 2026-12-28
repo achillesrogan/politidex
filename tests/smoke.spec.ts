@@ -702,6 +702,156 @@ test("San Antonio / Bexar ZIP lookup shows local officials and keeps the ZIP out
   expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
 });
 
+test("El Paso / El Paso County ZIP lookup shows local officials and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "79901": {
+            split: false,
+            districts: [{ state: "TX", district: 16, share: 1 }],
+            counties: [{ fips: "48141", name: "El Paso County", land_share: 1 }],
+            places: [{ fips: "4824000", name: "El Paso city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48141": { kind: "county", fips: "48141", slug: "el-paso-county", name: "El Paso County", lookup_url: "https://epcountyvotestx.gov/maps/county-commissioner-maps", lookup_label: "County Commissioner Precincts 1-4 Maps", lookup_heading: "Official El Paso County precinct lookup", offices: [{ office: "El Paso County Elections Department", url: "https://www.epcountyvotes.com/" }] },
+          "4824000": { kind: "place", fips: "4824000", slug: "el-paso", name: "City of El Paso", lookup_url: "https://gis.elpasotexas.gov/districting/", lookup_label: "Find Your Representative", lookup_heading: "Official El Paso council district lookup", offices: [{ office: "City of El Paso City Clerk / Elections", url: "https://www2.elpasotexas.gov/municipal-clerk/CCElectionDocs/elections/" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          "48141": { fips: "48141", slug: "el-paso-county", kind: "county", name: "El Paso County" },
+          "4824000": { fips: "4824000", slug: "el-paso", kind: "place", name: "City of El Paso" },
+        },
+        officials: [
+          { slug: "tx-el-paso-county-county-judge", name: "County Judge Example", office: "El Paso County Judge", jurisdiction: "el-paso-county", county_fips: "48141", scope: "countywide" },
+          { slug: "tx-el-paso-mayor", name: "Mayor Example", office: "Mayor of El Paso", jurisdiction: "el-paso", place_fips: "4824000", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("79901");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
+  await expect(page.getByText("County: El Paso County")).toBeVisible();
+  await expect(page.getByText("Place: City of El Paso")).toBeVisible();
+  await expect(page.getByRole("link", { name: "County Judge Example" })).toHaveAttribute("href", "/p/tx-el-paso-county-county-judge");
+  await expect(page.getByRole("link", { name: "Mayor Example" })).toHaveAttribute("href", "/p/tx-el-paso-mayor");
+  await expect(page.getByRole("link", { name: "County Commissioner Precincts 1-4 Maps" })).toHaveAttribute("href", "https://epcountyvotestx.gov/maps/county-commissioner-maps");
+  await expect(page.getByRole("link", { name: "Find Your Representative" })).toHaveAttribute("href", "https://gis.elpasotexas.gov/districting/");
+  await expect(page.getByRole("link", { name: "El Paso County Elections Department" })).toHaveAttribute("href", "https://www.epcountyvotes.com/");
+  await expect(page.getByRole("link", { name: "City of El Paso City Clerk / Elections" })).toHaveAttribute("href", "https://www2.elpasotexas.gov/municipal-clerk/CCElectionDocs/elections/");
+  expect(page.url()).not.toContain("79901");
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+});
+
+test("Collin County / Plano ZIP lookup shows local officials and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "75074": {
+            split: false,
+            districts: [{ state: "TX", district: 3, share: 1 }],
+            counties: [{ fips: "48085", name: "Collin County", land_share: 1 }],
+            places: [{ fips: "4858016", name: "Plano city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48085": { kind: "county", fips: "48085", slug: "collin", name: "Collin County", lookup_url: "https://www.collincountytx.gov/government/commissioners-court/precincts", lookup_label: "Precincts and State Districts", lookup_heading: "Official Collin County precinct lookup", offices: [{ office: "Collin County Elections", url: "https://www.collincountytx.gov/elections" }] },
+          "4858016": { kind: "place", fips: "4858016", slug: "plano", name: "City of Plano", lookup_url: "https://www.plano.gov/asset/cc9999c9-3306-450d-92d0-8bbc03356b89", lookup_label: "City Council District Map", lookup_heading: "Official Plano council district lookup", offices: [{ office: "City of Plano Elections", url: "https://www.plano.gov/elections" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          "48085": { fips: "48085", slug: "collin", kind: "county", name: "Collin County" },
+          "4858016": { fips: "4858016", slug: "plano", kind: "place", name: "City of Plano" },
+        },
+        officials: [
+          { slug: "tx-collin-county-judge", name: "County Judge Example", office: "Collin County Judge", jurisdiction: "collin", county_fips: "48085", scope: "countywide" },
+          { slug: "tx-plano-mayor", name: "Mayor Example", office: "Mayor of Plano", jurisdiction: "plano", place_fips: "4858016", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#zip-filter").fill("75074");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local Officials & Elections" })).toBeVisible();
+  await expect(page.getByText("County: Collin County")).toBeVisible();
+  await expect(page.getByText("Place: City of Plano")).toBeVisible();
+  await expect(page.getByRole("link", { name: "County Judge Example" })).toHaveAttribute("href", "/p/tx-collin-county-judge");
+  await expect(page.getByRole("link", { name: "Mayor Example" })).toHaveAttribute("href", "/p/tx-plano-mayor");
+  await expect(page.getByRole("link", { name: "Precincts and State Districts" })).toHaveAttribute("href", "https://www.collincountytx.gov/government/commissioners-court/precincts");
+  await expect(page.getByRole("link", { name: "City Council District Map" })).toHaveAttribute("href", "https://www.plano.gov/asset/cc9999c9-3306-450d-92d0-8bbc03356b89");
+  await expect(page.getByRole("link", { name: "Collin County Elections" })).toHaveAttribute("href", "https://www.collincountytx.gov/elections");
+  await expect(page.getByRole("link", { name: "City of Plano Elections" })).toHaveAttribute("href", "https://www.plano.gov/elections");
+  expect(page.url()).not.toContain("75074");
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+});
+
 test("a Houston local official profile degrades when the snapshot is absent", async ({ page }) => {
   const response = await page.goto("/p/tx-houston-mayor");
   expect(response?.status()).toBe(404);

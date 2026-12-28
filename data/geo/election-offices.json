@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-28T00:08:19+00:00",
+ "generated_at": "2026-12-28T02:42:27+00:00",
  "source_name": "Federal Election Commission — State Election Offices",
  "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/",
  "vote_gov_url": "https://vote.gov/",
@@ -752,6 +752,78 @@
     {
      "office": "City of San Antonio City Clerk / Elections",
      "url": "https://www.sa.gov/Directory/Departments/OCC/Government/Elections-Campaign-Finance/Elections"
+    }
+   ]
+  },
+  "48141": {
+   "kind": "county",
+   "fips": "48141",
+   "slug": "el-paso-county",
+   "name": "El Paso County",
+   "state": "TX",
+   "lookup_url": "https://epcountyvotestx.gov/maps/county-commissioner-maps",
+   "lookup_label": "County Commissioner Precincts 1-4 Maps",
+   "lookup_heading": "Official El Paso County precinct lookup",
+   "split_note": "Split jurisdiction: an El Paso County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "El Paso County Elections Department",
+     "url": "https://www.epcountyvotes.com/"
+    },
+    {
+     "office": "El Paso County Elections",
+     "url": "https://epcountyvotestx.gov/"
+    }
+   ]
+  },
+  "4824000": {
+   "kind": "place",
+   "fips": "4824000",
+   "slug": "el-paso",
+   "name": "City of El Paso",
+   "state": "TX",
+   "lookup_url": "https://gis.elpasotexas.gov/districting/",
+   "lookup_label": "Find Your Representative",
+   "lookup_heading": "Official El Paso council district lookup",
+   "split_note": "Split jurisdiction: an El Paso ZIP can overlap more than one City Council district. Every listed district official is shown until an official address lookup confirms the district.",
+   "offices": [
+    {
+     "office": "City of El Paso City Clerk / Elections",
+     "url": "https://www2.elpasotexas.gov/municipal-clerk/CCElectionDocs/elections/"
+    }
+   ]
+  },
+  "48085": {
+   "kind": "county",
+   "fips": "48085",
+   "slug": "collin",
+   "name": "Collin County",
+   "state": "TX",
+   "lookup_url": "https://www.collincountytx.gov/government/commissioners-court/precincts",
+   "lookup_label": "Precincts and State Districts",
+   "lookup_heading": "Official Collin County precinct lookup",
+   "split_note": "Split jurisdiction: a Collin County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Collin County Elections",
+     "url": "https://www.collincountytx.gov/elections"
+    }
+   ]
+  },
+  "4858016": {
+   "kind": "place",
+   "fips": "4858016",
+   "slug": "plano",
+   "name": "City of Plano",
+   "state": "TX",
+   "lookup_url": "https://www.plano.gov/asset/cc9999c9-3306-450d-92d0-8bbc03356b89",
+   "lookup_label": "City Council District Map",
+   "lookup_heading": "Official Plano council district lookup",
+   "split_note": "Split jurisdiction: a Plano ZIP can overlap more than one City Council place. Every listed council official is shown until an official address lookup confirms the place.",
+   "offices": [
+    {
+     "office": "City of Plano Elections",
+     "url": "https://www.plano.gov/elections"
     }
    ]
   }
