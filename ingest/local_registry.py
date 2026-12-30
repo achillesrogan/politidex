@@ -34,8 +34,13 @@ def claim_id(*parts):
     return "c_" + hashlib.sha1("|".join(map(str, parts)).encode()).hexdigest()[:14]
 
 
+def strip_comments(value):
+    return re.sub(r"<!--[\s\S]*?-->", " ", str(value or ""))
+
+
 def strip_html(value):
-    text = html_lib.unescape(re.sub(r"<[^>]+>", " ", str(value or "")))
+    text = strip_comments(value)
+    text = html_lib.unescape(re.sub(r"<[^>]+>", " ", text))
     return re.sub(r"\s+", " ", text).strip()
 
 

@@ -66,7 +66,7 @@ def houston_slug(office_key):
 
 def parse_harris_elected(html):
     """Read Harris County elected officials from the official HCEO listing."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     rows = []
     for match in re.finditer(
         r'<div class="HCEOTitle">\s*<span>(.*?)</span>\s*<span>(.*?)</span>',
@@ -116,7 +116,7 @@ def parse_harris_elected(html):
 
 
 def parse_houston_mayor(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(r'<h3[^>]*class="[^"]*pageTitle[^"]*"[^>]*>\s*([^,<]+),\s*Mayor\s*</h3>', text, re.I)
     if not match:
         match = re.search(r"<h3[^>]*>\s*([^,<]+),\s*Mayor\s*</h3>", text, re.I)
@@ -141,7 +141,7 @@ def parse_houston_mayor(html):
 
 
 def parse_houston_controller(html):
-    raw = str(html or "")
+    raw = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(r">\s*([A-Z][A-Z .'\-]+),\s*CONTROLLER\s*<", raw)
     if not match:
         match = re.search(r"\b([A-Z][A-Z.'\-]+(?:\s+[A-Z][A-Z.'\-]+)+),\s*CONTROLLER\b", strip_html(raw))
@@ -166,7 +166,7 @@ def parse_houston_controller(html):
 
 
 def parse_houston_council(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     for match in re.finditer(
         r"<h2>\s*(District ([A-K])|At-Large Position ([1-5]))\s*</h2>.*?<strong>\s*([^<]+)\s*</strong>",

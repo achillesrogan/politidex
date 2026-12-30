@@ -53,6 +53,7 @@ def main():
     check("registry maps Grand Prairie place FIPS", mapping["4830464"]["kind"] == "place" and mapping["4830464"]["slug"] == "grand-prairie")
     check("registry copies official lookup URLs", mapping["48201"]["lookup_url"].startswith("https://"))
     check("official FIPS prefers county_fips", R.official_fips({"county_fips": "48201", "jurisdiction": "harris"}) == "48201")
+    check("strip_html drops names that appear only inside HTML comments", "Commented Precinct One" not in R.strip_html('<!-- <img src="x.jpg"> Commented Precinct One, Comm. Pct. 1 --> Visible Name'))
     check("PII guard flags email", R.contains_pii("clerk@example.invalid"))
     check("PII guard allows a clean official row", not R.contains_pii({"name": "Example", "office": "Mayor"}))
     check("official local host accepts a registered government host", E.official_local_host("https://www.houstontx.gov/council/"))

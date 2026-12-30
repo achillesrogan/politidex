@@ -66,7 +66,8 @@ FORT_BEND_COUNTYWIDE = {
 
 
 def page_text(html):
-    text = re.sub(r"<script[\s\S]*?</script>", " ", str(html or ""), flags=re.I)
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
+    text = re.sub(r"<script[\s\S]*?</script>", " ", text, flags=re.I)
     text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
     return strip_html(text)
 
@@ -147,7 +148,7 @@ def _fort_bend_row(name, office_key, office, source_url, extra=None):
 
 def parse_fort_bend_elected(html):
     """Read Commissioners Court and core countywide elected officials from the official directory."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -249,7 +250,7 @@ def _sugar_land_row(name, office_key, office, source_url, extra=None):
 
 def parse_sugar_land_council(html):
     """Read the mayor, at-large members, and district members from the official council table."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -306,7 +307,7 @@ def parse_sugar_land_council(html):
 
 
 def parse_sugar_land_mayor(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(r"<h2[^>]*>\s*([^<]+?)\s*</h2>", text, re.I)
     if not match:
         match = re.search(r"Mayor\s*</h1>[\s\S]{0,200}?<h2[^>]*>\s*([^<]+?)\s*</h2>", text, re.I)

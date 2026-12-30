@@ -59,7 +59,8 @@ DALLAS_COUNTYWIDE = {
 
 
 def page_text(html):
-    text = re.sub(r"<script[\s\S]*?</script>", " ", str(html or ""), flags=re.I)
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
+    text = re.sub(r"<script[\s\S]*?</script>", " ", text, flags=re.I)
     text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
     text = strip_html(text)
     return re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
@@ -82,7 +83,7 @@ def dallas_county_slug(office_key):
 
 def parse_dallas_council(html):
     """Read council districts 1-14 from the official Dallas council cards."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -117,7 +118,7 @@ def parse_dallas_council(html):
 
 
 def parse_dallas_mayor(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     cleaned = page_text(text)
     match = re.search(
         r"MainTitleHeader\s+(.+?)\s+SubTitleHeader\s+\d+\w+\s+Mayor of Dallas",
@@ -155,7 +156,7 @@ def parse_dallas_mayor(html):
 
 def parse_dallas_county_elected(html):
     """Read Commissioners Court and core countywide officials from the official listing."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(

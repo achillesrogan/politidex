@@ -88,7 +88,7 @@ def parse_ellis_directory(html):
     seen = set()
     for match in re.finditer(
         r'<a class="fw-bold no-underline-link"[^>]*>\s*([\s\S]*?)\s*</a>\s*<div class="d-sm-block d-none">\s*([\s\S]*?)\s*</div>',
-        str(html or ""),
+        re.sub(r"<!--[\s\S]*?-->", " ", str(html or "")),
         re.I,
     ):
         name = official_name(match.group(1))

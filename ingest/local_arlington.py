@@ -80,7 +80,7 @@ def _arlington_row(name, office_key, office, extra=None):
 
 def parse_arlington_council(html):
     """Read the mayor and council districts from the official City Council Members page."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(

@@ -65,7 +65,8 @@ PLANO_MEMBER_PAGES = {
 
 
 def page_text(html):
-    text = re.sub(r"<script[\s\S]*?</script>", " ", str(html or ""), flags=re.I)
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
+    text = re.sub(r"<script[\s\S]*?</script>", " ", text, flags=re.I)
     text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
     return strip_html(text)
 
@@ -97,7 +98,7 @@ def _abs_collin_url(path, fallback):
 
 def parse_collin_court(html):
     """Read the County Judge and precinct commissioners from the official Commissioners Court page."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     judge = re.search(
@@ -149,7 +150,7 @@ def parse_collin_court(html):
 
 def parse_collin_officials(html):
     """Read Commissioners Court and core countywide elected officials from the official directory."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -211,7 +212,7 @@ def _plano_place_from_title(title):
 
 
 def parse_plano_place_from_bio(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(r"serves in Place\s+([1-8])", text, re.I)
     if not match:
         match = re.search(r"Council Member,\s*Place\s+([1-8])", page_text(text), re.I)
@@ -224,7 +225,7 @@ def parse_plano_place_from_bio(html):
 
 def parse_plano_council(html, bios=None):
     """Read the mayor and council places from the official contact listing."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     bios = bios or {}
     officials = []
     seen = set()

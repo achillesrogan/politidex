@@ -72,7 +72,8 @@ WILLIAMSON_COUNTYWIDE = {
 
 
 def page_text(html):
-    text = re.sub(r"<script[\s\S]*?</script>", " ", str(html or ""), flags=re.I)
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
+    text = re.sub(r"<script[\s\S]*?</script>", " ", text, flags=re.I)
     text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
     return strip_html(text)
 
@@ -155,7 +156,7 @@ def _williamson_row(name, office_key, office, source_url, extra=None):
 
 def parse_williamson_elected(html):
     """Read Commissioners Court and core countywide elected officials from the official table."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -259,7 +260,7 @@ def _round_rock_row(name, office_key, office, source_url, extra=None):
 
 def parse_round_rock_council(html, roster_url=None):
     """Read the mayor and at-large council places from official City Council headings."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     roster = roster_url or ROUND_ROCK_MEMBERS

@@ -4,24 +4,26 @@ from __future__ import annotations
 import html as html_lib
 import re
 
-from local_registry import strip_html
+from local_registry import strip_comments, strip_html
 
 NAME_TOKEN = r"[A-Z][A-Za-z.'\"\-]+"
-PERSON_NAME = NAME_TOKEN + r"(?:\s+(?:[A-Z]\.|[A-Z][A-Za-z.'\"\-]+)){1,3}"
+NICKNAME_TOKEN = r'"[A-Za-z.]+"'
+PERSON_NAME = NAME_TOKEN + r"(?:\s+(?:" + NICKNAME_TOKEN + r"|[A-Z]\.|" + NAME_TOKEN + r")){1,3}"
 
 
 def page_text(html):
-    text = re.sub(r"<script[\s\S]*?</script>", " ", str(html or ""), flags=re.I)
+    text = strip_comments(html)
+    text = re.sub(r"<script[\s\S]*?</script>", " ", text, flags=re.I)
     text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
     text = re.sub(r'<span class="ae-compliance-indent"[\s\S]*?</span>', " ", text, flags=re.I)
-    return html_lib.unescape(strip_html(text)).replace("\xa0", " ").replace('"', " ")
+    return html_lib.unescape(strip_html(text)).replace("\xa0", " ")
 
 
 def official_name(value):
     text = html_lib.unescape(strip_html(value)).replace("\xa0", " ")
     text = re.sub(r"\s+", " ", text).strip(" ,")
     text = re.sub(r"^(?:Honorable|Hon\.|Dr\.)\s+", "", text, flags=re.I)
-    text = text.replace('"', "")
+    text = text.replace("“", '"').replace("”", '"')
     text = re.sub(r"\s+", " ", text).strip(" ,")
     if text.isupper() or text.islower():
         parts = []
@@ -42,7 +44,7 @@ ROLE_WORDS = {
     "mayor", "judge", "county", "district", "precinct", "commissioner", "council",
     "sheriff", "clerk", "treasurer", "attorney", "assessor", "office", "map",
     "listings", "constables", "peace", "government", "member", "members",
-    "more", "information", "operating", "facilities",
+    "more", "information", "operating", "facilities", "commissioners", "court",
 }
 
 
@@ -80,8 +82,9 @@ def usable_name(name):
 
 
 def first_person_heading(html, tags=("h3", "h2")):
+    html = strip_comments(html)
     for tag in tags:
-        for raw in re.findall(rf"<{tag}\b[^>]*>([\s\S]*?)</{tag}>", str(html or ""), re.I):
+        for raw in re.findall(rf"<{tag}\b[^>]*>([\s\S]*?)</{tag}>", re.sub(r"<!--[\s\S]*?-->", " ", str(html or "")), re.I):
             name = official_name(raw)
             if usable_name(name):
                 return name

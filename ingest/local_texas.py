@@ -208,7 +208,11 @@ def main(argv=None):
     parser.add_argument("--mclennan-sheriff-html")
     parser.add_argument("--mclennan-treasurer-html")
     parser.add_argument("--mclennan-dc-html")
-    parser.add_argument("--jefferson-court-html")
+    parser.add_argument("--jefferson-judge-html")
+    parser.add_argument("--jefferson-precinct-1-html")
+    parser.add_argument("--jefferson-precinct-2-html")
+    parser.add_argument("--jefferson-precinct-3-html")
+    parser.add_argument("--jefferson-precinct-4-html")
     parser.add_argument("--smith-judge-html")
     parser.add_argument("--smith-precinct-1-html")
     parser.add_argument("--smith-precinct-2-html")
@@ -351,7 +355,7 @@ def main(argv=None):
         lubbock_mayor_html = lubbock_city["lubbock-city-mayor.html"]
         lubbock_city_council_html = lubbock_city["lubbock-city-council.html"]
         mclennan_pages = mclennan["pages"]
-        jefferson_court_html = jefferson["jefferson-court.html"]
+        jefferson_pages = jefferson["pages"]
         smith_pages = smith["pages"]
         garland_council_html = garland["garland-council.html"]
         ellis_judge_html = ellis["ellis-judge.html"]
@@ -379,7 +383,8 @@ def main(argv=None):
             args.mclennan_judge_html, args.mclennan_precinct_1_html, args.mclennan_precinct_2_html,
             args.mclennan_precinct_3_html, args.mclennan_precinct_4_html, args.mclennan_clerk_html,
             args.mclennan_sheriff_html, args.mclennan_treasurer_html, args.mclennan_dc_html,
-            args.jefferson_court_html, args.smith_judge_html, args.smith_precinct_1_html,
+            args.jefferson_judge_html, args.jefferson_precinct_1_html, args.jefferson_precinct_2_html,
+            args.jefferson_precinct_3_html, args.jefferson_precinct_4_html, args.smith_judge_html, args.smith_precinct_1_html,
             args.smith_precinct_2_html, args.smith_precinct_3_html, args.smith_precinct_4_html,
             args.smith_clerk_html, args.smith_dc_html, args.smith_da_html, args.smith_tax_html,
             args.smith_treasurer_html, args.garland_council_html, args.ellis_judge_html,
@@ -490,7 +495,13 @@ def main(argv=None):
             "treasurer": MN.read_html(args.mclennan_treasurer_html),
             "district-clerk": MN.read_html(args.mclennan_dc_html),
         }
-        jefferson_court_html = JE.read_html(args.jefferson_court_html)
+        jefferson_pages = {
+            "county-judge": JE.read_html(args.jefferson_judge_html),
+            "commissioner-1": JE.read_html(args.jefferson_precinct_1_html),
+            "commissioner-2": JE.read_html(args.jefferson_precinct_2_html),
+            "commissioner-3": JE.read_html(args.jefferson_precinct_3_html),
+            "commissioner-4": JE.read_html(args.jefferson_precinct_4_html),
+        }
         smith_pages = {
             "county-judge": SM.read_html(args.smith_judge_html),
             "commissioner-1": SM.read_html(args.smith_precinct_1_html),
@@ -649,7 +660,7 @@ def main(argv=None):
         IR.build(irving_council_html, {}),
         LC.build(lubbock_mayor_html, lubbock_city_council_html, {}),
         MN.build(mclennan_pages, {}),
-        JE.build(jefferson_court_html, {}),
+        JE.build(jefferson_pages, {}),
         SM.build(smith_pages, {}),
         GA.build(garland_council_html, {}),
         EL.build(ellis_judge_html, ellis_directory_html, {}),

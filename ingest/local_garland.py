@@ -62,7 +62,7 @@ def _row(name, office_key, office, extra=None):
 def parse_garland_council(html):
     officials = []
     seen = set()
-    headings = re.findall(r"<h3\b[^>]*>([\s\S]*?)</h3>", str(html or ""), re.I)
+    headings = re.findall(r"<h3\b[^>]*>([\s\S]*?)</h3>", re.sub(r"<!--[\s\S]*?-->", " ", str(html or "")), re.I)
     pending_name = ""
     for raw in headings:
         text = page_text(raw)

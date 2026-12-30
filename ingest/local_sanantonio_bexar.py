@@ -64,7 +64,8 @@ BEXAR_COUNTYWIDE = {
 
 
 def page_text(html):
-    text = re.sub(r"<script[\s\S]*?</script>", " ", str(html or ""), flags=re.I)
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
+    text = re.sub(r"<script[\s\S]*?</script>", " ", text, flags=re.I)
     text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
     return strip_html(text)
 
@@ -86,7 +87,7 @@ def bexar_slug(office_key):
 
 def parse_sanantonio_elected(html):
     """Read the current mayor and council districts from the official elected-officials table."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     current = re.search(
         r'<h2[^>]*>\s*Current\s*</h2>([\s\S]*?)(?:<h2\b|$)',
         text,
@@ -148,7 +149,7 @@ def parse_sanantonio_elected(html):
 
 def parse_sanantonio_council(html):
     """Fallback reader for the official council district cards."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -178,7 +179,7 @@ def parse_sanantonio_council(html):
 
 def parse_bexar_government(html):
     """Read the County Judge and precinct commissioners from the official Government page."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -258,18 +259,18 @@ def parse_bexar_clerk(html):
     if not match:
         match = re.search(
             r'<meta name="description" content="([^"]+?) is the first .+ elected as Bexar County Clerk',
-            str(html or ""),
+            re.sub(r"<!--[\s\S]*?-->", " ", str(html or "")),
             re.I,
         )
     if not match:
-        match = re.search(r"Honorable\s+([^<'\"]+?)(?:'s| is the)", str(html or ""), re.I)
+        match = re.search(r"Honorable\s+([^<'\"]+?)(?:'s| is the)", re.sub(r"<!--[\s\S]*?-->", " ", str(html or "")), re.I)
     if not match:
         return None
     return _bexar_countywide("county-clerk", match.group(1))
 
 
 def parse_bexar_sheriff(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         r"<h1[^>]*>\s*Bexar County Sheriff\s+([^<]+)\s*</h1>",
         text,
@@ -287,7 +288,7 @@ def parse_bexar_sheriff(html):
 
 
 def parse_bexar_tax(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         r"<h1[^>]*>\s*Bexar County Tax Assessor-Collector,\s*([^<]+)\s*</h1>",
         text,
@@ -305,7 +306,7 @@ def parse_bexar_tax(html):
 
 
 def parse_bexar_da(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         r'<meta name="description" content="Learn about District Attorney ([^"]+?)\.?"',
         text,

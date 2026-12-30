@@ -88,7 +88,7 @@ def parse_lubbock_council(html):
     seen = set()
     for match in re.finditer(
         r'<h3\b[^>]*p-name[^>]*>\s*([\s\S]*?)\s*</h3>\s*<div\b[^>]*p-job-title[^>]*>\s*([\s\S]*?)\s*</div>',
-        str(html or ""),
+        re.sub(r"<!--[\s\S]*?-->", " ", str(html or "")),
         re.I,
     ):
         name = official_name(match.group(1))

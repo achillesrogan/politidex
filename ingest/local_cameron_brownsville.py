@@ -81,7 +81,8 @@ CAMERON_COUNTYWIDE = {
 
 
 def page_text(html):
-    text = re.sub(r"<script[\s\S]*?</script>", " ", str(html or ""), flags=re.I)
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
+    text = re.sub(r"<script[\s\S]*?</script>", " ", text, flags=re.I)
     text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
     return strip_html(text)
 
@@ -181,7 +182,7 @@ def _cameron_office_from_label(label):
 
 def _cameron_table_rows(html):
     rows = []
-    for block in re.findall(r"<tr\b[^>]*>([\s\S]*?)</tr>", str(html or ""), re.I):
+    for block in re.findall(r"<tr\b[^>]*>([\s\S]*?)</tr>", re.sub(r"<!--[\s\S]*?-->", " ", str(html or "")), re.I):
         cells = re.findall(r"<td\b[^>]*>([\s\S]*?)</td>", block, re.I)
         if len(cells) < 2:
             continue
@@ -235,7 +236,7 @@ def parse_cameron_directory(html):
 
 def parse_cameron_court(html):
     """Read Commissioners Court listings from the official commissioners page menu."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     judge = re.search(
@@ -280,7 +281,7 @@ def parse_cameron_court(html):
 
 
 def parse_cameron_da(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         r"Cameron County District Attorney\s+([^<]+)",
         text,
@@ -324,7 +325,7 @@ def _brownsville_row(name, office_key, office, source_url, extra=None):
 
 def parse_brownsville_commission(html):
     """Read the mayor and city commissioners from the official City Commission directory."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -376,7 +377,7 @@ def parse_brownsville_commission(html):
 
 
 def parse_brownsville_mayor(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(r"<h1[^>]*>\s*(?:Honorable\s+)?Mayor\s+([^<]+?)\s*</h1>", text, re.I)
     if not match:
         match = re.search(r"Honorable Mayor\s+([^|<]+)", page_text(text), re.I)

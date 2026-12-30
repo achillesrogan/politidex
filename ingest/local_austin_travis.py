@@ -75,7 +75,8 @@ TRAVIS_COUNTYWIDE = {
 
 
 def page_text(html):
-    text = re.sub(r"<script[\s\S]*?</script>", " ", str(html or ""), flags=re.I)
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
+    text = re.sub(r"<script[\s\S]*?</script>", " ", text, flags=re.I)
     text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
     return strip_html(text)
 
@@ -90,7 +91,7 @@ def travis_slug(office_key):
 
 def parse_austin_council(html):
     """Read the mayor and council districts from the official Austin council cards."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -138,7 +139,7 @@ def parse_austin_council(html):
 
 
 def parse_austin_mayor(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         r'<h2[^>]*class="[^"]*bio-name[^"]*"[^>]*>\s*([^<]+)\s*</h2>\s*'
         r'<h3[^>]*class="[^"]*bio-position[^"]*"[^>]*>\s*Mayor\s*</h3>',
@@ -167,7 +168,7 @@ def parse_austin_mayor(html):
 
 def parse_travis_court(html):
     """Read the County Judge and commissioners from the official Commissioners Court nav."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -254,7 +255,7 @@ def parse_travis_clerk(html):
 
 
 def parse_travis_tax(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         r'<h3 class="mdl-card__title-text">\s*([^<]+)\s*</h3>.*?Tax Assessor-Collector',
         text,
@@ -282,7 +283,7 @@ def parse_travis_da(html):
 
 
 def parse_travis_county_attorney(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(r"<h2[^>]*>\s*([^,<]+),\s*County Attorney\s*</h2>", text, re.I)
     if not match:
         match = re.search(r"([A-ZÁÉÍÓÚÑ][^,<]{1,80}?),\s*County Attorney", strip_html(text))
@@ -292,7 +293,7 @@ def parse_travis_county_attorney(html):
 
 
 def parse_travis_district_clerk(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         r"<h4[^>]*>\s*([^,<]+),\s*(?:<br\s*/?>)?\s*District Clerk\s*</h4>",
         text,
@@ -306,7 +307,7 @@ def parse_travis_district_clerk(html):
 
 
 def parse_travis_treasurer(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(r"<h4[^>]*>\s*([^,<]+),\s*Treasurer\s*</h4>", text, re.I)
     if not match:
         match = re.search(r"([A-ZÁÉÍÓÚÑ][^,<]{1,80}?),\s*Treasurer", strip_html(text))

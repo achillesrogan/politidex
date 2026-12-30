@@ -79,7 +79,13 @@ def mclennan_build():
 
 
 def jefferson_build():
-    return JE.build(_read("local_jefferson", "jefferson-court.html"), {}, retrieved_at=WHEN)
+    return JE.build({
+        "county-judge": _read("local_jefferson", "jefferson-judge.html"),
+        "commissioner-1": _read("local_jefferson", "jefferson-precinct-1.html"),
+        "commissioner-2": _read("local_jefferson", "jefferson-precinct-2.html"),
+        "commissioner-3": _read("local_jefferson", "jefferson-precinct-3.html"),
+        "commissioner-4": _read("local_jefferson", "jefferson-precinct-4.html"),
+    }, {}, retrieved_at=WHEN)
 
 
 def smith_build():
@@ -136,7 +142,7 @@ def test_hosts_and_rosters():
     check("Lubbock city CivicPlus fallback host is allowlisted over https", E.official_local_host("https://tx-lubbock.civicplus.com/835/City-Council"))
     check("McLennan host is allowlisted over https", E.official_local_host("https://www.mclennan.gov/534/County-Judge"))
     check("McLennan CivicPlus fallback host is allowlisted over https", E.official_local_host("https://tx-mclennancounty.civicplus.com/534/County-Judge"))
-    check("Jefferson host is allowlisted over https", E.official_local_host("https://jeffersoncountytx.gov/comm_crt/commlink.htm"))
+    check("Jefferson host is allowlisted over https", E.official_local_host("https://jeffersoncountytx.gov/CommPrt1/main.html"))
     check("Smith host is allowlisted over https", E.official_local_host("https://www.smith-county.com/284/County-Judge"))
     check("Garland host is allowlisted over https", E.official_local_host("https://www.garlandtx.gov/758/City-Council"))
     check("Ellis host is allowlisted over https", E.official_local_host("https://www.co.ellis.tx.us/128/County-Judge"))
@@ -165,6 +171,15 @@ def test_hosts_and_rosters():
     _assert_clean("Grand Prairie", grand_prairie, grand_prairie_profiles, grand_prairie_claims, 9, ["4830464"])
     names = [row["name"] for row in lubbock["officials"] + mclennan["officials"] + jefferson["officials"] + smith["officials"] + garland["officials"] + ellis["officials"] + frisco["officials"] + grand_prairie["officials"]]
     check("Wave 4B names stay free of office titles and contact labels", all("District" not in name and "Phone" not in name and "Email" not in name and "More Information" not in name for name in names))
+    commented = JE.parse_jefferson_precinct(_read("local_jefferson", "jefferson-court.html"), 1)
+    check("HTML comment names are not extracted", commented == "")
+    precinct_one = next(row for row in jefferson["officials"] if row["slug"] == "tx-jefferson-commissioner-1")
+    check("Jefferson Precinct 1 comes from the precinct page", precinct_one["name"] == "Brandon Willis" and precinct_one["source_url"] == JE.JEFFERSON_PRECINCT_URLS[1])
+    check("Jefferson Precinct 1 ignores the commented court-page name", "Commented Precinct One" not in json.dumps(jefferson) and "Eddie Arnold" not in json.dumps(jefferson))
+    precinct_four = next(row for row in jefferson["officials"] if row["slug"] == "tx-jefferson-commissioner-4")
+    check("Jefferson Precinct 4 keeps the official nickname quotes", precinct_four["name"] == 'Everette "Bo" Alfred')
+    mclennan_two = next(row for row in mclennan["officials"] if row["slug"] == "tx-mclennan-commissioner-2")
+    check("McLennan Precinct 2 keeps the official nickname quotes", mclennan_two["name"] == 'Donis "D.L." Wilson')
 
 
 def test_registry_merge_and_guards():
@@ -255,7 +270,13 @@ def test_offline_mains_skip_fetches():
         "--mclennan-treasurer-html", str(FIX / "local_mclennan" / "mclennan-treasurer.html"),
         "--mclennan-dc-html", str(FIX / "local_mclennan" / "mclennan-dc.html"),
     ], 9)
-    _offline_main(JE, ["--jefferson-court-html", str(FIX / "local_jefferson" / "jefferson-court.html")], 5)
+    _offline_main(JE, [
+        "--jefferson-judge-html", str(FIX / "local_jefferson" / "jefferson-judge.html"),
+        "--jefferson-precinct-1-html", str(FIX / "local_jefferson" / "jefferson-precinct-1.html"),
+        "--jefferson-precinct-2-html", str(FIX / "local_jefferson" / "jefferson-precinct-2.html"),
+        "--jefferson-precinct-3-html", str(FIX / "local_jefferson" / "jefferson-precinct-3.html"),
+        "--jefferson-precinct-4-html", str(FIX / "local_jefferson" / "jefferson-precinct-4.html"),
+    ], 5)
     _offline_main(SM, [
         "--smith-judge-html", str(FIX / "local_smith" / "smith-judge.html"),
         "--smith-precinct-1-html", str(FIX / "local_smith" / "smith-precinct-1.html"),

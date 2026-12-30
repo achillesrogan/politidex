@@ -95,7 +95,7 @@ def parse_bell_elected(html):
     """Read Commissioners Court and core countywide elected officials from the official table."""
     officials = []
     seen = set()
-    for block in re.findall(r"<tr\b[^>]*>([\s\S]*?)</tr>", str(html or ""), re.I):
+    for block in re.findall(r"<tr\b[^>]*>([\s\S]*?)</tr>", re.sub(r"<!--[\s\S]*?-->", " ", str(html or "")), re.I):
         cells = re.findall(r"<td\b[^>]*>([\s\S]*?)</td>", block, re.I)
         if len(cells) < 2:
             continue
@@ -131,7 +131,7 @@ def parse_bell_elected(html):
 
 def parse_bell_court(html):
     """Read current Commissioners Court members and ignore commissioner-elect listings."""
-    text = html_lib.unescape(strip_html(re.sub(r"<script[\s\S]*?</script>", " ", str(html or ""), flags=re.I)))
+    text = html_lib.unescape(strip_html(re.sub(r"<script[\s\S]*?</script>", " ", re.sub(r"<!--[\s\S]*?-->", " ", str(html or "")), flags=re.I)))
     text = re.sub(r"\s+", " ", text)
     officials = []
     seen = set()

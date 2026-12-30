@@ -1,14 +1,21 @@
 """Jefferson County local officials from official records.
 
 Published names and offices are taken only from official Jefferson County pages:
-  - https://jeffersoncountytx.gov/comm_crt/commlink.htm
+  - https://jeffersoncountytx.gov/comm_crt/CountyJudge.htm
+  - https://jeffersoncountytx.gov/CommPrt1/main.html
+  - https://jeffersoncountytx.gov/CommPrt2/main.html
+  - https://jeffersoncountytx.gov/CommPrt3/main.html
+  - https://jeffersoncountytx.gov/prct4/index.html
+
+The Commissioners Court links page is used only as a lookup URL. Commissioner
+names are read from the live precinct pages because the court links page keeps
+an outdated roster inside an HTML comment.
 
 Personal emails, phones, residential or mailing street addresses, and other
 PII from those pages are dropped. Output profiles use
 /p/tx-jefferson-<office-or-precinct>.
 
   python3 ingest/local_jefferson.py --download
-  python3 ingest/local_jefferson.py --jefferson-court-html PATH
 """
 from __future__ import annotations
 
@@ -33,7 +40,14 @@ register_local_hosts("jeffersoncountytx.gov", "jeffcotx.us")
 
 SITE = BUILD / "site"
 JEFFERSON_COURT = "https://jeffersoncountytx.gov/comm_crt/commlink.htm"
-JEFFERSON_LOOKUP = "https://jeffersoncountytx.gov/comm_crt/commlink.htm"
+JEFFERSON_JUDGE = "https://jeffersoncountytx.gov/comm_crt/CountyJudge.htm"
+JEFFERSON_PRECINCT_URLS = {
+    1: "https://jeffersoncountytx.gov/CommPrt1/main.html",
+    2: "https://jeffersoncountytx.gov/CommPrt2/main.html",
+    3: "https://jeffersoncountytx.gov/CommPrt3/main.html",
+    4: "https://jeffersoncountytx.gov/prct4/index.html",
+}
+JEFFERSON_LOOKUP = JEFFERSON_COURT
 JEFFERSON_HOME = "https://jeffersoncountytx.gov/"
 JEFFERSON_PRECINCTS = list(range(1, 5))
 
@@ -42,7 +56,7 @@ def jefferson_slug(office_key):
     return f"tx-jefferson-{office_key}"
 
 
-def _row(name, office_key, office, extra=None):
+def _row(name, office_key, office, source_url, source_name, extra=None):
     row = {
         "slug": jefferson_slug(office_key),
         "name": name,
@@ -50,38 +64,64 @@ def _row(name, office_key, office, extra=None):
         "office_key": office_key,
         "jurisdiction": "jefferson",
         "county_fips": "48245",
-        "source_url": JEFFERSON_COURT,
-        "roster_url": JEFFERSON_COURT,
-        "source_name": "Jefferson County Commissioners Court",
+        "source_url": source_url,
+        "roster_url": source_url,
+        "source_name": source_name,
     }
     if extra:
         row.update(extra)
     return row
 
 
-def parse_jefferson_court(html):
+def parse_jefferson_judge(html):
     text = page_text(html)
-    officials = []
-    seen = set()
-    judge = re.search(rf"({PERSON_NAME})\s*,\s*County Judge", text)
-    if judge:
-        name = clean_person_name(judge.group(1))
-        if usable_name(name):
-            seen.add("county-judge")
-            officials.append(_row(name, "county-judge", "Jefferson County Judge", {"scope": "countywide"}))
-    for match in re.finditer(
-        rf"({PERSON_NAME})\s*,\s*Comm\.\s*Pct\.\s*([1-4])",
-        text,
-    ):
+    for match in re.finditer(rf"({PERSON_NAME})\s*,\s*County Judge", text):
         name = clean_person_name(match.group(1))
-        number = int(match.group(2))
-        if not usable_name(name) or number not in JEFFERSON_PRECINCTS or number in seen:
+        if usable_name(name):
+            return name
+    return ""
+
+
+def parse_jefferson_precinct(html, number):
+    text = page_text(html)
+    patterns = [
+        rf"JEFFERSON COUNTY\s+({PERSON_NAME})\s+\(",
+        rf"Commissioner Precinct {number}\s+({PERSON_NAME})\b",
+        rf"Precinct {number} Commissioner\s+({PERSON_NAME})\b",
+        rf"Commissioner\s+({PERSON_NAME})\b",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, text)
+        if not match:
             continue
-        seen.add(number)
+        name = clean_person_name(match.group(1))
+        if usable_name(name):
+            return name
+    return ""
+
+
+def parse_jefferson_pages(pages):
+    officials = []
+    judge = parse_jefferson_judge((pages or {}).get("county-judge") or "")
+    if judge:
+        officials.append(_row(
+            judge,
+            "county-judge",
+            "Jefferson County Judge",
+            JEFFERSON_JUDGE,
+            "Jefferson County Judge",
+            {"scope": "countywide"},
+        ))
+    for number in JEFFERSON_PRECINCTS:
+        name = parse_jefferson_precinct((pages or {}).get(f"commissioner-{number}") or "", number)
+        if not name:
+            continue
         officials.append(_row(
             name,
             f"commissioner-{number}",
             f"Jefferson County Commissioner, Precinct {number}",
+            JEFFERSON_PRECINCT_URLS[number],
+            f"Jefferson County Commissioner Precinct {number}",
             {"precinct": number, "scope": "precinct"},
         ))
     return officials
@@ -103,9 +143,9 @@ def expected_slugs():
     return [jefferson_slug("county-judge")] + [jefferson_slug(f"commissioner-{n}") for n in JEFFERSON_PRECINCTS]
 
 
-def build(jefferson_court_html, member_pages=None, retrieved_at=None):
+def build(pages, member_pages=None, retrieved_at=None):
     retrieved_at = retrieved_at or now_iso()
-    rows = parse_jefferson_court(jefferson_court_html)
+    rows = parse_jefferson_pages(pages or {})
     officials, profiles, claims, skipped = [], [], {}, []
     mapped = {row["slug"]: row for row in rows}
     for slug in expected_slugs():
@@ -129,6 +169,7 @@ def build(jefferson_court_html, member_pages=None, retrieved_at=None):
         extra={
             "state": "TX",
             "jefferson_court_url": JEFFERSON_COURT,
+            "jefferson_judge_url": JEFFERSON_JUDGE,
             "jefferson_home_url": JEFFERSON_HOME,
             "jefferson_lookup_url": JEFFERSON_LOOKUP,
             "note": "Published facts are confirmed against official Jefferson County pages. Personal contact fields are omitted. ZIP codes do not map 1:1 to commissioner precincts.",
@@ -149,30 +190,62 @@ def read_html(path):
 def download_pages(raw=None):
     raw = Path(raw or (RAW / "local"))
     raw.mkdir(parents=True, exist_ok=True)
-    text = fetch_text(JEFFERSON_COURT)
-    (raw / "jefferson-court.html").write_text(text, encoding="utf-8")
-    return {"jefferson-court.html": text}
+    pages = {}
+    html = {}
+    judge_html = fetch_text(JEFFERSON_JUDGE)
+    (raw / "jefferson-judge.html").write_text(judge_html, encoding="utf-8")
+    html["jefferson-judge.html"] = judge_html
+    pages["county-judge"] = judge_html
+    for number, url in JEFFERSON_PRECINCT_URLS.items():
+        filename = f"jefferson-precinct-{number}.html"
+        text = fetch_text(url)
+        (raw / filename).write_text(text, encoding="utf-8")
+        html[filename] = text
+        pages[f"commissioner-{number}"] = text
+    html["pages"] = pages
+    return html
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Build Jefferson County local official profiles from official pages.")
     parser.add_argument("--download", action="store_true")
-    parser.add_argument("--jefferson-court-html")
+    parser.add_argument("--jefferson-judge-html")
+    parser.add_argument("--jefferson-precinct-1-html")
+    parser.add_argument("--jefferson-precinct-2-html")
+    parser.add_argument("--jefferson-precinct-3-html")
+    parser.add_argument("--jefferson-precinct-4-html")
     parser.add_argument("--skip-member-pages", action="store_true")
     args = parser.parse_args(argv)
     if args.download:
-        court_html = download_pages()["jefferson-court.html"]
+        pages = download_pages()["pages"]
     else:
-        if not args.jefferson_court_html:
+        required = [
+            args.jefferson_judge_html,
+            args.jefferson_precinct_1_html,
+            args.jefferson_precinct_2_html,
+            args.jefferson_precinct_3_html,
+            args.jefferson_precinct_4_html,
+        ]
+        if not all(required):
             parser.error("provide --download or official HTML paths")
-        court_html = read_html(args.jefferson_court_html)
+        pages = {
+            "county-judge": read_html(args.jefferson_judge_html),
+            "commissioner-1": read_html(args.jefferson_precinct_1_html),
+            "commissioner-2": read_html(args.jefferson_precinct_2_html),
+            "commissioner-3": read_html(args.jefferson_precinct_3_html),
+            "commissioner-4": read_html(args.jefferson_precinct_4_html),
+        }
     member_pages = {}
     if args.download and not args.skip_member_pages:
         try:
-            member_pages[jefferson_slug("county-judge")] = fetch_text(JEFFERSON_COURT)
+            member_pages[jefferson_slug("county-judge")] = fetch_text(JEFFERSON_JUDGE)
         except RuntimeError:
             member_pages[jefferson_slug("county-judge")] = ""
-    snapshot, profiles, claims = build(court_html, member_pages)
+        try:
+            member_pages[jefferson_slug("commissioner-1")] = fetch_text(JEFFERSON_PRECINCT_URLS[1])
+        except RuntimeError:
+            member_pages[jefferson_slug("commissioner-1")] = ""
+    snapshot, profiles, claims = build(pages, member_pages)
     write_local_outputs(snapshot, profiles, claims)
     print("wrote", SITE / "local-officials.json", "officials", snapshot["official_count"], "skipped", len(snapshot["skipped"]))
     return snapshot

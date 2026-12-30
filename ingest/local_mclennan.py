@@ -107,9 +107,12 @@ def parse_mclennan_commissioner(html, number):
         rf"({PERSON_NAME}),\s*County Commissioner Precinct {number}",
         text,
     )
-    name = official_name(match.group(1)) if match else ""
-    if usable_name(name):
-        return name
+    if match:
+        parts = official_name(match.group(1)).split()
+        for index in range(len(parts) - 1, -1, -1):
+            name = " ".join(parts[index:])
+            if usable_name(name) and re.fullmatch(PERSON_NAME, name):
+                return name
     name = first_person_heading(html)
     return name if usable_name(name) else ""
 

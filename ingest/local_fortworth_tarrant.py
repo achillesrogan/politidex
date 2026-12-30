@@ -64,7 +64,7 @@ def tarrant_slug(office_key):
 
 def parse_fortworth_officials(html):
     """Read the mayor and council districts from the official Fort Worth listing."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -111,7 +111,7 @@ def parse_fortworth_officials(html):
 
 def parse_tarrant_elected(html):
     """Read Commissioners Court and core countywide officials from the official table."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
