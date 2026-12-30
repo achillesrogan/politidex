@@ -749,6 +749,15 @@ for (const f of html) {
     errors.push(`${path.relative(root, f)}: politi-matrix still renders a ranked missed-vote list`);
   }
 }
+const localSnapshot = path.join(process.cwd(), "data", "build", "site", "local-officials.json");
+if (fs.existsSync(localSnapshot)) {
+  const placeholder = /(?:\b(?:Example|Placeholder|Lorem|John Doe|Jane Doe|TBD|Comm One)\b|Council\d)/i;
+  const testName = /\bTest\b/;
+  const localDoc = JSON.parse(fs.readFileSync(localSnapshot, "utf8"));
+  for (const row of localDoc.officials || []) {
+    if (placeholder.test(String(row.name || "")) || testName.test(String(row.name || ""))) errors.push(`local-officials.json: placeholder name ${row.name}`);
+  }
+}
 console.log(`check-rendered: ${html.length} HTML pages, ${facts} rendered facts checked, ${PRIVATE.length} private denylist terms`);
 if (errors.length) { console.error(errors.slice(0, 60).join("\n")); console.error(`check-rendered FAILED: ${errors.length} problems`); process.exit(1); }
 console.log("check-rendered: OK — every rendered fact has a verified source; OPSEC patterns clean; noindex present");

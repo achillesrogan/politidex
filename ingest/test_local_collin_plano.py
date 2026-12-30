@@ -34,10 +34,17 @@ COLLIN_COURT_HTML = _read("collin-court.html")
 COLLIN_OFFICIALS_HTML = _read("collin-officials.html")
 PLANO_COUNCIL_HTML = _read("plano-council.html")
 PLANO_BIOS = {
-    "/1356/Councilmember-Pro-Tem-Example": _read("plano-pro-tem.html"),
-    "https://www.plano.gov/1356/Councilmember-Pro-Tem-Example": _read("plano-pro-tem.html"),
-    "/1359/Councilmember-Deputy-Example": _read("plano-deputy.html"),
-    "https://www.plano.gov/1359/Councilmember-Deputy-Example": _read("plano-deputy.html"),
+    "/1349/Mayor-Harry-LaRosiliere": _read("plano-bio-0.html"),
+    "https://www.plano.gov/1349/Mayor-Harry-LaRosiliere": _read("plano-bio-0.html"),
+    "/1356/Council-Member-Rick-Horne": _read("plano-bio-1.html"),
+    "https://www.plano.gov/1356/Council-Member-Rick-Horne": _read("plano-bio-1.html"),
+    "https://www.plano.gov/1359": _read("plano-bio-2.html"),
+    "https://www.plano.gov/1355/Council-Member-Maria-Tu": _read("plano-bio-3.html"),
+    "https://www.plano.gov/1354": _read("plano-bio-4.html"),
+    "https://www.plano.gov/1353": _read("plano-bio-5.html"),
+    "https://www.plano.gov/1357": _read("plano-bio-6.html"),
+    "/1358/": _read("plano-bio-7.html"),
+    "https://www.plano.gov/1358/": _read("plano-bio-7.html"),
 }
 
 

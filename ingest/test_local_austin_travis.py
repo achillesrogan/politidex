@@ -20,99 +20,22 @@ def check(label, ok, detail=""):
         failures.append(label)
 
 
-AUSTIN_COUNCIL_HTML = """
-<div class="member-card-container">
-  <div class="coh-container member-card"><div class="coh-container member-content">
-    <a href="/mayor" class="coh-link member-name" target="_self"><p class="coh-paragraph OneLinkNoTx">Mayor Example</p></a>
-    <p class="coh-paragraph member-position">Mayor</p>
-  </div></div>
-  <div class="coh-container member-card"><div class="coh-container member-content">
-    <a href="/district-1" class="coh-link member-name" target="_self"><p class="coh-paragraph OneLinkNoTx">District One Example</p></a>
-    <p class="coh-paragraph member-position">District 1</p>
-  </div></div>
-  <div class="coh-container member-card"><div class="coh-container member-content">
-    <a href="/district-2" class="coh-link member-name" target="_self"><p class="coh-paragraph OneLinkNoTx">District Two Example</p></a>
-    <p class="coh-paragraph member-position">District 2</p>
-  </div></div>
-  <div class="coh-container member-card"><div class="coh-container member-content">
-    <a href="/district-3" class="coh-link member-name" target="_self"><p class="coh-paragraph OneLinkNoTx">District Three Example</p></a>
-    <p class="coh-paragraph member-position">District 3</p>
-  </div></div>
-  <div class="coh-container member-card"><div class="coh-container member-content">
-    <a href="/district-4" class="coh-link member-name" target="_self"><p class="coh-paragraph OneLinkNoTx">District Four Example</p></a>
-    <p class="coh-paragraph member-position">District 4</p>
-  </div></div>
-  <div class="coh-container member-card"><div class="coh-container member-content">
-    <a href="/district-5" class="coh-link member-name" target="_self"><p class="coh-paragraph OneLinkNoTx">District Five Example</p></a>
-    <p class="coh-paragraph member-position">District 5</p>
-  </div></div>
-  <div class="coh-container member-card"><div class="coh-container member-content">
-    <a href="/district-6" class="coh-link member-name" target="_self"><p class="coh-paragraph OneLinkNoTx">District Six Example</p></a>
-    <p class="coh-paragraph member-position">District 6</p>
-  </div></div>
-  <div class="coh-container member-card"><div class="coh-container member-content">
-    <a href="/district-7" class="coh-link member-name" target="_self"><p class="coh-paragraph OneLinkNoTx">District Seven Example</p></a>
-    <p class="coh-paragraph member-position">District 7</p>
-  </div></div>
-  <div class="coh-container member-card"><div class="coh-container member-content">
-    <a href="/district-8" class="coh-link member-name" target="_self"><p class="coh-paragraph OneLinkNoTx">District Eight Example</p></a>
-    <p class="coh-paragraph member-position">District 8</p>
-  </div></div>
-  <div class="coh-container member-card"><div class="coh-container member-content">
-    <a href="/district-9" class="coh-link member-name" target="_self"><p class="coh-paragraph OneLinkNoTx">District Nine Example</p></a>
-    <p class="coh-paragraph member-position">District 9</p>
-  </div></div>
-  <div class="coh-container member-card"><div class="coh-container member-content">
-    <a href="/district-10" class="coh-link member-name" target="_self"><p class="coh-paragraph OneLinkNoTx">District Ten Example</p></a>
-    <p class="coh-paragraph member-position">District 10</p>
-  </div></div>
-</div>
-<p>Phone 512-555-0100 email hidden.person@example.invalid P.O. Box 1088 Austin City Hall</p>
-"""
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "local_austin_travis"
 
-AUSTIN_MAYOR_HTML = """
-<h2 class="coh-heading bio-name OneLinkNoTx">Mayor Example</h2>
-<h3 class="coh-heading OneLinkNoTx bio-position">Mayor</h3>
-<p>Phone 512-978-2100 P.O. Box 1088</p>
-"""
 
-TRAVIS_COURT_HTML = """
-<a class="accordeonck" href="/commissioners-court/county-judge">County Judge - County Judge Example</a>
-<a class="accordeonck" href="/commissioners-court/precinct-one">Precinct One - Precinct One Example</a>
-<a class="accordeonck" href="/commissioners-court/precinct-two">Precinct Two - Precinct Two Example</a>
-<a class="accordeonck" href="/commissioners-court/precinct-three">Precinct Three - Precinct Three Example</a>
-<a class="accordeonck" href="/commissioners-court/precinct-four">Precinct Four - Precinct Four Example</a>
-<p>700 Lavaca Street Austin TX 78701 Phone (512) 854-9555 email commissioners-court@traviscountytx.gov</p>
-"""
+def _read(name):
+    return (FIXTURES / name).read_text(encoding="utf-8")
 
-TRAVIS_CLERK_HTML = """
-<script type="application/ld+json">{"description":"About the County Clerk Script Noise is the newly elected County Clerk."}</script>
-<p>About the County Clerk Clerk Example is the newly elected County Clerk.</p>
-<p>5501 Airport Blvd Phone (512) 854-9188</p>
-"""
 
-TRAVIS_TAX_HTML = """
-<h3 class="mdl-card__title-text">Tax Assessor Example</h3>
-<div class="mdl-card__supporting-text">Tax Assessor-Collector, Voter Registrar</div>
-"""
-
-TRAVIS_DA_HTML = """
-<p>District Attorney Counsel Example About The District Attorney Office</p>
-"""
-
-TRAVIS_CA_HTML = """
-<h2>County Attorney Example, County Attorney</h2>
-<h3>Assistant Example, First Assistant County Attorney</h3>
-"""
-
-TRAVIS_DC_HTML = """
-<h4>District Clerk Example,<br />District Clerk</h4>
-"""
-
-TRAVIS_TREASURER_HTML = """
-<h4>Treasurer Example, Treasurer</h4>
-<p>700 Lavaca, Suite 1.300 Austin, TX 78701</p>
-"""
+AUSTIN_COUNCIL_HTML = _read("austin-council.html")
+AUSTIN_MAYOR_HTML = _read("austin-mayor.html")
+TRAVIS_COURT_HTML = _read("travis-court.html")
+TRAVIS_CLERK_HTML = _read("travis-clerk.html")
+TRAVIS_TAX_HTML = _read("travis-tax.html")
+TRAVIS_DA_HTML = _read("travis-da.html")
+TRAVIS_CA_HTML = _read("travis-ca.html")
+TRAVIS_DC_HTML = _read("travis-dc.html")
+TRAVIS_TREASURER_HTML = _read("travis-treasurer.html")
 
 
 def austin_travis_build():
@@ -151,7 +74,7 @@ def test_rosters_and_build():
         "tx-travis-commissioner-3", "tx-travis-commissioner-4",
     })
     clerk = L.parse_travis_clerk(TRAVIS_CLERK_HTML)
-    check("Travis clerk parser ignores script metadata and keeps the listed name", clerk and clerk["name"] == "Clerk Example")
+    check("Travis clerk parser ignores script metadata and keeps the listed name", clerk and clerk["name"] == "Dyana Limon-Mercado")
     snapshot, profiles, claims = austin_travis_build()
     published = {row["slug"] for row in snapshot["officials"]}
     check("published local slugs include Austin and Travis offices", "tx-austin-mayor" in published and "tx-austin-district-10" in published and "tx-travis-county-judge" in published and "tx-travis-county-clerk" in published)
