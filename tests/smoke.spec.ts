@@ -1302,6 +1302,72 @@ test("Cameron County / Brownsville ZIP lookup shows local officials and keeps th
   expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
 });
 
+test("Brazoria County ZIP lookup shows local officials and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "77515": {
+            split: false,
+            districts: [{ state: "TX", district: 14, share: 1 }],
+            counties: [{ fips: "48039", name: "Brazoria County", land_share: 1 }],
+            places: [],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "48039": { kind: "county", fips: "48039", slug: "brazoria", name: "Brazoria County", lookup_url: "https://www.brazoriacountytx.gov/government/commissioners_court/index.php", lookup_label: "Brazoria County Commissioners Court", lookup_heading: "Official Brazoria County precinct lookup", offices: [{ office: "Brazoria County", url: "https://www.brazoriacountytx.gov/" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          "48039": { fips: "48039", slug: "brazoria", kind: "county", name: "Brazoria County" },
+        },
+        officials: [
+          { slug: "tx-brazoria-county-judge", name: "County Judge Example", office: "Brazoria County Judge", jurisdiction: "brazoria", county_fips: "48039", scope: "countywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#name-filter").fill("77515");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByText("County: Brazoria County")).toBeVisible();
+  await expect(page.getByRole("link", { name: "County Judge Example" })).toHaveAttribute("href", "/p/tx-brazoria-county-judge");
+  await expect(page.getByRole("link", { name: "Brazoria County Commissioners Court" })).toHaveAttribute("href", "https://www.brazoriacountytx.gov/government/commissioners_court/index.php");
+  expect(page.url()).not.toContain("77515");
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+});
+
 test("a Houston local official profile degrades when the snapshot is absent", async ({ page }) => {
   const response = await page.goto("/p/tx-houston-mayor");
   expect(response?.status()).toBe(404);

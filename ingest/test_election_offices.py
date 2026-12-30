@@ -66,6 +66,14 @@ def main():
     round_rock = local.get("4863500") or {}
     cameron = local.get("48061") or {}
     brownsville = local.get("4810768") or {}
+    brazoria = local.get("48039") or {}
+    bell = local.get("48027") or {}
+    arlington = local.get("4804000") or {}
+    lubbock_county = local.get("48303") or {}
+    corpus = local.get("4817000") or {}
+    hays = local.get("48209") or {}
+    webb = local.get("48479") or {}
+    irving = local.get("4837000") or {}
     check("Harris County local offices are present", harris.get("name") == "Harris County")
     check("Houston local offices are present", houston.get("name") == "City of Houston")
     check("Travis County local offices are present", travis.get("name") == "Travis County")
@@ -92,6 +100,14 @@ def main():
     check("Round Rock local offices are present", round_rock.get("name") == "City of Round Rock")
     check("Cameron County local offices are present", cameron.get("name") == "Cameron County")
     check("Brownsville local offices are present", brownsville.get("name") == "City of Brownsville")
+    check("Brazoria County local offices are present", brazoria.get("name") == "Brazoria County")
+    check("Bell County local offices are present", bell.get("name") == "Bell County")
+    check("Arlington local offices are present", arlington.get("name") == "City of Arlington")
+    check("Lubbock County local offices are present", lubbock_county.get("name") == "Lubbock County")
+    check("Corpus Christi local offices are present", corpus.get("name") == "City of Corpus Christi")
+    check("Hays County local offices are present", hays.get("name") == "Hays County")
+    check("Webb County local offices are present", webb.get("name") == "Webb County")
+    check("Irving local offices are present", irving.get("name") == "City of Irving")
     harris_urls = [item["url"] for item in harris.get("offices") or []]
     houston_urls = [item["url"] for item in houston.get("offices") or []]
     travis_urls = [item["url"] for item in travis.get("offices") or []]
@@ -118,6 +134,14 @@ def main():
     round_rock_urls = [item["url"] for item in round_rock.get("offices") or []]
     cameron_urls = [item["url"] for item in cameron.get("offices") or []]
     brownsville_urls = [item["url"] for item in brownsville.get("offices") or []]
+    brazoria_urls = [item["url"] for item in brazoria.get("offices") or []]
+    bell_urls = [item["url"] for item in bell.get("offices") or []]
+    arlington_urls = [item["url"] for item in arlington.get("offices") or []]
+    lubbock_county_urls = [item["url"] for item in lubbock_county.get("offices") or []]
+    corpus_urls = [item["url"] for item in corpus.get("offices") or []]
+    hays_urls = [item["url"] for item in hays.get("offices") or []]
+    webb_urls = [item["url"] for item in webb.get("offices") or []]
+    irving_urls = [item["url"] for item in irving.get("offices") or []]
     check("Harris County Clerk Elections uses harrisvotes.com", "https://www.harrisvotes.com/" in harris_urls)
     check("Harris County government link is official", "https://www.harriscountytx.gov/" in harris_urls)
     check("Houston City Secretary elections link is official", "https://www.houstontx.gov/citysec/" in houston_urls)
@@ -145,6 +169,14 @@ def main():
     check("Round Rock Elections link is official", "https://www.roundrocktexas.gov/city-departments/administration/city-clerk/elections-elecciones/" in round_rock_urls)
     check("Cameron County Elections link is official", "https://www.cameroncountytx.gov/elections/" in cameron_urls)
     check("Brownsville Elections link is official", "https://www.brownsvilletx.gov/2458/Elections-Resources" in brownsville_urls)
+    check("Brazoria County link is official", "https://www.brazoriacountytx.gov/" in brazoria_urls)
+    check("Bell County Elections link is official", "https://www.bellcountytx.com/departments/elections/index.php" in bell_urls)
+    check("Arlington City Secretary link is official", "https://www.arlingtontx.gov/Government/City-Government/City-Secretary" in arlington_urls)
+    check("Lubbock County voter registration link is official", "https://www.lubbockcounty.gov/i_want_to/register_to_vote.php" in lubbock_county_urls)
+    check("Corpus Christi Elections link is official", "https://www.corpuschristitx.gov/department-directory/city-secretary/elections/" in corpus_urls)
+    check("Hays County Elections link is official", "https://www.hayscountytx.gov/27/Elections" in hays_urls)
+    check("Webb County Elections link is official", "https://www.webbcountytx.gov/291/Elections" in webb_urls)
+    check("Irving Elections link is official", "https://www.irvingtx.gov/elections" in irving_urls)
     local_urls = (
         harris_urls + houston_urls + travis_urls + austin_urls + tarrant_urls + fortworth_urls
         + dallas_county_urls + dallas_urls + bexar_urls + sanantonio_urls
@@ -152,11 +184,13 @@ def main():
         + denton_county_urls + denton_urls + hidalgo_urls + mcallen_urls
         + fort_bend_urls + sugar_land_urls + montgomery_urls + conroe_urls
         + williamson_urls + round_rock_urls + cameron_urls + brownsville_urls
-        + [harris.get("lookup_url"), houston.get("lookup_url"), travis.get("lookup_url"), austin.get("lookup_url"), tarrant.get("lookup_url"), fortworth.get("lookup_url"), dallas_county.get("lookup_url"), dallas.get("lookup_url"), bexar.get("lookup_url"), sanantonio.get("lookup_url"), elpaso_county.get("lookup_url"), elpaso.get("lookup_url"), collin.get("lookup_url"), plano.get("lookup_url"), denton_county.get("lookup_url"), denton.get("lookup_url"), hidalgo.get("lookup_url"), mcallen.get("lookup_url"), fort_bend.get("lookup_url"), sugar_land.get("lookup_url"), montgomery.get("lookup_url"), conroe.get("lookup_url"), williamson.get("lookup_url"), round_rock.get("lookup_url"), cameron.get("lookup_url"), brownsville.get("lookup_url")]
+        + brazoria_urls + bell_urls + arlington_urls + lubbock_county_urls
+        + corpus_urls + hays_urls + webb_urls + irving_urls
+        + [harris.get("lookup_url"), houston.get("lookup_url"), travis.get("lookup_url"), austin.get("lookup_url"), tarrant.get("lookup_url"), fortworth.get("lookup_url"), dallas_county.get("lookup_url"), dallas.get("lookup_url"), bexar.get("lookup_url"), sanantonio.get("lookup_url"), elpaso_county.get("lookup_url"), elpaso.get("lookup_url"), collin.get("lookup_url"), plano.get("lookup_url"), denton_county.get("lookup_url"), denton.get("lookup_url"), hidalgo.get("lookup_url"), mcallen.get("lookup_url"), fort_bend.get("lookup_url"), sugar_land.get("lookup_url"), montgomery.get("lookup_url"), conroe.get("lookup_url"), williamson.get("lookup_url"), round_rock.get("lookup_url"), cameron.get("lookup_url"), brownsville.get("lookup_url"), brazoria.get("lookup_url"), bell.get("lookup_url"), arlington.get("lookup_url"), lubbock_county.get("lookup_url"), corpus.get("lookup_url"), hays.get("lookup_url"), webb.get("lookup_url"), irving.get("lookup_url")]
     )
     for url in local_urls:
         check("local office URL is an official local host", E.official_local_host(url), url)
-    check("non-official local hosts are rejected", not E.official_local_host("https://ballotpedia.org/") and not E.official_local_host("https://bit.ly/harris") and not E.official_local_host("https://tarrantcounty.com/") and not E.official_local_host("http://dallascityhall.com/") and not E.official_local_host("https://dallascounty.com/") and not E.official_local_host("https://bexar.com/") and not E.official_local_host("https://sa.com/") and not E.official_local_host("https://elpaso.com/") and not E.official_local_host("https://epcounty.org/") and not E.official_local_host("https://plano.com/") and not E.official_local_host("https://collincounty.com/") and not E.official_local_host("https://dentoncounty.com/") and not E.official_local_host("https://cityofdenton.org/") and not E.official_local_host("https://hidalgocounty.com/") and not E.official_local_host("https://mcallen.com/") and not E.official_local_host("https://votedenton.com/") and not E.official_local_host("https://fortbendcounty.com/") and not E.official_local_host("https://sugarland.com/") and not E.official_local_host("https://mctx.com/") and not E.official_local_host("https://cityofconroe.com/") and not E.official_local_host("https://wilco.org/") and not E.official_local_host("https://roundrocktexas.com/") and not E.official_local_host("https://cameroncounty.com/") and not E.official_local_host("https://brownsvilletx.com/") and not E.official_local_host("https://cameroncountyda.com/"))
+    check("non-official local hosts are rejected", not E.official_local_host("https://ballotpedia.org/") and not E.official_local_host("https://bit.ly/harris") and not E.official_local_host("https://tarrantcounty.com/") and not E.official_local_host("http://dallascityhall.com/") and not E.official_local_host("https://dallascounty.com/") and not E.official_local_host("https://bexar.com/") and not E.official_local_host("https://sa.com/") and not E.official_local_host("https://elpaso.com/") and not E.official_local_host("https://epcounty.org/") and not E.official_local_host("https://plano.com/") and not E.official_local_host("https://collincounty.com/") and not E.official_local_host("https://dentoncounty.com/") and not E.official_local_host("https://cityofdenton.org/") and not E.official_local_host("https://hidalgocounty.com/") and not E.official_local_host("https://mcallen.com/") and not E.official_local_host("https://votedenton.com/") and not E.official_local_host("https://fortbendcounty.com/") and not E.official_local_host("https://sugarland.com/") and not E.official_local_host("https://mctx.com/") and not E.official_local_host("https://cityofconroe.com/") and not E.official_local_host("https://wilco.org/") and not E.official_local_host("https://roundrocktexas.com/") and not E.official_local_host("https://cameroncounty.com/") and not E.official_local_host("https://brownsvilletx.com/") and not E.official_local_host("https://cameroncountyda.com/") and not E.official_local_host("https://brazoriacounty.com/") and not E.official_local_host("https://bellcounty.com/") and not E.official_local_host("https://arlington.com/") and not E.official_local_host("https://lubbockcounty.com/") and not E.official_local_host("https://corpuschristi.com/") and not E.official_local_host("https://hayscounty.com/") and not E.official_local_host("https://webbcounty.com/") and not E.official_local_host("https://irving.com/"))
     if failures:
         print("FAILED", len(failures))
         sys.exit(1)
