@@ -22,92 +22,15 @@ def check(label, ok, detail=""):
         failures.append(label)
 
 
-FORTWORTH_HTML = """
-<div class="list-container elected-official-list-container">
-<article><header>
-  <a href="https://www.fortworthtexas.gov/government/elected-officials/mayor-example">
-  <h2 class="list-item-title">Mayor Example</h2></a>
-  Mayor of Fort Worth
-</header>
-<ul><li class="contact-phone"><span class="field-label">Telephone</span><span class="field-value">817-555-0100</span></li>
-<li class="contact-email"><span class="field-value"><a href="mailto:mayor@example.invalid">mayor@example.invalid</a></span></li></ul>
-</article>
-<article><header>
-  <a href="https://www.fortworthtexas.gov/government/elected-officials/district-2">
-  <h2 class="list-item-title">District Two Example</h2></a>
-  District 2 City Councilmember
-</header></article>
-<article><header>
-  <a href="https://www.fortworthtexas.gov/government/elected-officials/district-3">
-  <h2 class="list-item-title">District Three Example</h2></a>
-  District 3 City Councilmember
-</header></article>
-<article><header>
-  <a href="https://www.fortworthtexas.gov/government/elected-officials/district-4">
-  <h2 class="list-item-title">District Four Example</h2></a>
-  District 4 City Councilmember
-</header></article>
-<article><header>
-  <a href="https://www.fortworthtexas.gov/government/elected-officials/district-5">
-  <h2 class="list-item-title">District Five Example</h2></a>
-  District 5 City Councilmember
-</header></article>
-<article><header>
-  <a href="https://www.fortworthtexas.gov/government/elected-officials/district-6">
-  <h2 class="list-item-title">District Six Example</h2></a>
-  District 6 City Councilmember
-</header></article>
-<article><header>
-  <a href="https://www.fortworthtexas.gov/government/elected-officials/district-7">
-  <h2 class="list-item-title">District Seven Example</h2></a>
-  District 7 City Councilmember
-</header></article>
-<article><header>
-  <a href="https://www.fortworthtexas.gov/government/elected-officials/district-8">
-  <h2 class="list-item-title">District Eight Example</h2></a>
-  District 8 City Councilmember
-</header></article>
-<article><header>
-  <a href="https://www.fortworthtexas.gov/government/elected-officials/district-9">
-  <h2 class="list-item-title">District Nine Example</h2></a>
-  District 9 City Councilmember
-</header></article>
-<article><header>
-  <a href="https://www.fortworthtexas.gov/government/elected-officials/district-10">
-  <h2 class="list-item-title">District Ten Example</h2></a>
-  District 10 City Councilmember
-</header></article>
-<article><header>
-  <a href="https://www.fortworthtexas.gov/government/elected-officials/district-11">
-  <h2 class="list-item-title">District Eleven Example</h2></a>
-  District 11 City Councilmember
-</header></article>
-</div>
-<p>100 Example Trail Fort Worth TX 76102 P.O. Box 1</p>
-"""
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "local_fortworth_tarrant"
 
-TARRANT_HTML = """
-<table>
-<tr><th>Name</th><th>Title</th><th>Office</th><th>Contact Number</th></tr>
-<tr><td>County Judge Example</td><td>County Judge</td><td>County Judge</td><td>817-555-0141</td></tr>
-<tr><td>Precinct One Example</td><td>Commissioner</td><td>Commissioner PCT 1<br /></td><td>817-555-0142</td></tr>
-<tr><td>Precinct Two Example</td><td>Commissioner</td><td>Commissioner PCT 2</td><td>817-555-0143</td></tr>
-<tr><td>Precinct Three Example</td><td>Commissioner</td><td>Commissioner PCT 3</td><td>817-555-0144</td></tr>
-<tr><td>Precinct Four Example</td><td>Commissioner</td><td>Commissioner PCT 4</td><td>817-555-0145</td></tr>
-</table>
-<table>
-<tr><th>Name</th><th>Title</th><th>Office</th><th>Contact Number</th></tr>
-<tr><td>County Clerk Example</td><td>County Clerk</td><td>County Clerk</td><td>817-555-0195</td></tr>
-<tr><td>District Clerk Example</td><td>District Clerk</td><td>District Clerk</td><td>817-555-0174</td></tr>
-<tr><td>Sheriff Example</td><td>Sheriff</td><td>Sheriff</td><td>817-555-0199</td></tr>
-<tr><td>Tax Assessor Example</td><td>Tax Assessor-Collector</td><td>Tax Assessor-Collector</td><td>817-555-0101</td></tr>
-<tr><td>District Attorney Example</td><td>Criminal District Attorney</td><td>Criminal District Attorney</td><td>817-555-0140</td></tr>
-</table>
-<table>
-<tr><td>Justice Example</td><td>Judge</td><td>Justice of the Peace PCT 1</td><td>817-555-0139</td></tr>
-</table>
-<p>email hidden.person@example.invalid 100 Example Street Fort Worth TX 76196</p>
-"""
+
+def _read(name):
+    return (FIXTURES / name).read_text(encoding="utf-8")
+
+
+FORTWORTH_HTML = _read("fortworth-officials.html")
+TARRANT_HTML = _read("tarrant-elected.html")
 
 
 def fortworth_tarrant_build():

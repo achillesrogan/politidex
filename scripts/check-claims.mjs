@@ -22,7 +22,15 @@ if (fs.existsSync(path.join(DIR, "orgs-index.json"))) walk(JSON.parse(fs.readFil
 if (fs.existsSync(path.join(DIR, "committee-history.json"))) walk(JSON.parse(fs.readFileSync(path.join(DIR, "committee-history.json"), "utf8")), "committee-history.json");
 if (fs.existsSync(path.join(DIR, "candidates.json"))) walk(JSON.parse(fs.readFileSync(path.join(DIR, "candidates.json"), "utf8")), "candidates.json");
 if (fs.existsSync(path.join(DIR, "state-legislators.json"))) walk(JSON.parse(fs.readFileSync(path.join(DIR, "state-legislators.json"), "utf8")), "state-legislators.json");
-if (fs.existsSync(path.join(DIR, "local-officials.json"))) walk(JSON.parse(fs.readFileSync(path.join(DIR, "local-officials.json"), "utf8")), "local-officials.json");
+if (fs.existsSync(path.join(DIR, "local-officials.json"))) {
+  const localDoc = JSON.parse(fs.readFileSync(path.join(DIR, "local-officials.json"), "utf8"));
+  walk(localDoc, "local-officials.json");
+  const placeholder = /(?:\b(?:Example|Placeholder|Lorem|John Doe|Jane Doe|TBD|Comm One)\b|Council\d)/i;
+  const testName = /\bTest\b/;
+  for (const row of localDoc.officials || []) {
+    if (placeholder.test(String(row.name || "")) || testName.test(String(row.name || ""))) errors.push(`local-officials.json: placeholder name ${row.name}`);
+  }
+}
 const orgDir = path.join(DIR, "orgs");
 if (fs.existsSync(orgDir)) for (const f of fs.readdirSync(orgDir)) walk(JSON.parse(fs.readFileSync(path.join(orgDir, f), "utf8")), "orgs/"+f);
 const st = Object.values(claims).reduce((a, c) => ((a[c.status] = (a[c.status] || 0) + 1), a), {});

@@ -44,6 +44,18 @@ def strip_html(value):
     return re.sub(r"\s+", " ", text).strip()
 
 
+PLACEHOLDER_NAME_RE = re.compile(
+    r"(?:\b(?:Example|Placeholder|Lorem|John Doe|Jane Doe|TBD|Comm One)\b|Council\d)",
+    re.I,
+)
+TEST_NAME_RE = re.compile(r"\bTest\b")
+
+
+def placeholder_name(name):
+    text = str(name or "")
+    return bool(PLACEHOLDER_NAME_RE.search(text) or TEST_NAME_RE.search(text))
+
+
 def contains_pii(obj):
     blob = json.dumps(obj, ensure_ascii=False) if not isinstance(obj, str) else obj
     if EMAIL_RE.search(blob) or PHONE_RE.search(blob):
@@ -252,6 +264,13 @@ def merge_local_snapshots(*snapshots):
 def assert_publishable(snapshot, profiles, claims):
     if contains_pii(snapshot) or contains_pii(profiles) or contains_pii(claims):
         raise SystemExit("local official snapshot still contains a personal contact field")
+    for row in (snapshot or {}).get("officials") or []:
+        if placeholder_name(row.get("name")):
+            raise SystemExit(f"local official snapshot contains a placeholder name: {row.get('name')}")
+    for profile in profiles or []:
+        person = (profile or {}).get("person") or {}
+        if placeholder_name(person.get("name")):
+            raise SystemExit(f"local official profile contains a placeholder name: {person.get('name')}")
     for claim in (claims or {}).values():
         if not official_local_host(claim["source_url"]):
             raise SystemExit(f"claim source is not an official local host: {claim['source_url']}")
