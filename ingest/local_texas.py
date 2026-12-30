@@ -1,4 +1,4 @@
-"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, Collin County / Plano, Denton County / Denton, Hidalgo County / McAllen, Fort Bend County / Sugar Land, Montgomery County / Conroe, Williamson County / Round Rock, Cameron County / Brownsville, Brazoria County, Bell County, Arlington, Lubbock County, Corpus Christi, Hays County, Webb County, Irving, Lubbock city, McLennan County, Jefferson County, Smith County, Garland, Ellis County, Frisco, and Grand Prairie local snapshots.
+"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, Collin County / Plano, Denton County / Denton, Hidalgo County / McAllen, Fort Bend County / Sugar Land, Montgomery County / Conroe, Williamson County / Round Rock, Cameron County / Brownsville, Brazoria County, Bell County, Arlington, Lubbock County, Corpus Christi, Hays County, Webb County, Irving, Lubbock city, McLennan County, Jefferson County, Smith County, Garland, Ellis County, Frisco, Grand Prairie, Kaufman County, Comal County, Amarillo, Guadalupe County, Parker County, Ector County, Killeen, and Grayson County local snapshots.
 
 Each metro ingest stays independently runnable. This runner downloads or reads
 the official pages, builds each snapshot, then writes one FIPS-keyed
@@ -32,8 +32,16 @@ import local_garland as GA
 import local_grand_prairie as GP
 import local_hays as HA
 import local_hidalgo_mcallen as HM
+import local_parker as PA
 import local_houston_harris as HH
+import local_amarillo as AM
+import local_comal as CO
+import local_ector as EC
+import local_grayson as GR
+import local_guadalupe as GU
 import local_irving as IR
+import local_kaufman as KA
+import local_killeen as KI
 import local_jefferson as JE
 import local_lubbock_city as LC
 import local_lubbock_county as LU
@@ -228,6 +236,30 @@ def main(argv=None):
     parser.add_argument("--ellis-directory-html")
     parser.add_argument("--frisco-council-html")
     parser.add_argument("--grand-prairie-council-html")
+    parser.add_argument("--kaufman-judge-html")
+    parser.add_argument("--kaufman-precinct-1-html")
+    parser.add_argument("--kaufman-precinct-2-html")
+    parser.add_argument("--kaufman-precinct-3-html")
+    parser.add_argument("--kaufman-precinct-4-html")
+    parser.add_argument("--comal-judge-html")
+    parser.add_argument("--comal-precinct-1-html")
+    parser.add_argument("--comal-precinct-2-html")
+    parser.add_argument("--comal-precinct-3-html")
+    parser.add_argument("--comal-precinct-4-html")
+    parser.add_argument("--amarillo-council-html")
+    parser.add_argument("--guadalupe-judge-html")
+    parser.add_argument("--guadalupe-precinct-1-html")
+    parser.add_argument("--guadalupe-precinct-2-html")
+    parser.add_argument("--guadalupe-precinct-3-html")
+    parser.add_argument("--guadalupe-precinct-4-html")
+    parser.add_argument("--parker-judge-html")
+    parser.add_argument("--parker-precinct-1-html")
+    parser.add_argument("--parker-precinct-2-html")
+    parser.add_argument("--parker-precinct-3-html")
+    parser.add_argument("--parker-precinct-4-html")
+    parser.add_argument("--ector-court-html")
+    parser.add_argument("--killeen-council-html")
+    parser.add_argument("--grayson-officials-html")
     args = parser.parse_args(argv)
 
     raw = RAW / "local"
@@ -262,6 +294,14 @@ def main(argv=None):
         ellis = EL.download_pages(raw)
         frisco = FR.download_pages(raw)
         grand_prairie = GP.download_pages(raw)
+        kaufman = KA.download_pages(raw)
+        comal = CO.download_pages(raw)
+        amarillo = AM.download_pages(raw)
+        guadalupe = GU.download_pages(raw)
+        parker = PA.download_pages(raw)
+        ector = EC.download_pages(raw)
+        killeen = KI.download_pages(raw)
+        grayson = GR.download_pages(raw)
         harris_html = houston["harris-elected.html"]
         mayor_html = houston["houston-mayor.html"]
         controller_html = houston["houston-controller.html"]
@@ -362,6 +402,14 @@ def main(argv=None):
         ellis_directory_html = ellis["ellis-directory.html"]
         frisco_council_html = frisco["frisco-council.html"]
         grand_prairie_council_html = grand_prairie["grand-prairie-council.html"]
+        kaufman_pages = kaufman["pages"]
+        comal_pages = comal["pages"]
+        amarillo_council_html = amarillo["amarillo-council.html"]
+        guadalupe_pages = guadalupe["pages"]
+        parker_pages = parker["pages"]
+        ector_court_html = ector["ector-court.html"]
+        killeen_council_html = killeen["killeen-council.html"]
+        grayson_officials_html = grayson["grayson-officials.html"]
     else:
         required = [
             args.harris_html, args.houston_mayor_html, args.houston_controller_html, args.houston_council_html,
@@ -519,6 +567,38 @@ def main(argv=None):
         ellis_directory_html = EL.read_html(args.ellis_directory_html)
         frisco_council_html = FR.read_html(args.frisco_council_html)
         grand_prairie_council_html = GP.read_html(args.grand_prairie_council_html)
+        kaufman_pages = {
+            "county-judge": KA.read_html(args.kaufman_judge_html),
+            "commissioner-1": KA.read_html(args.kaufman_precinct_1_html),
+            "commissioner-2": KA.read_html(args.kaufman_precinct_2_html),
+            "commissioner-3": KA.read_html(args.kaufman_precinct_3_html),
+            "commissioner-4": KA.read_html(args.kaufman_precinct_4_html),
+        }
+        comal_pages = {
+            "county-judge": CO.read_html(args.comal_judge_html),
+            "commissioner-1": CO.read_html(args.comal_precinct_1_html),
+            "commissioner-2": CO.read_html(args.comal_precinct_2_html),
+            "commissioner-3": CO.read_html(args.comal_precinct_3_html),
+            "commissioner-4": CO.read_html(args.comal_precinct_4_html),
+        }
+        amarillo_council_html = AM.read_html(args.amarillo_council_html)
+        guadalupe_pages = {
+            "county-judge": GU.read_html(args.guadalupe_judge_html),
+            "commissioner-1": GU.read_html(args.guadalupe_precinct_1_html),
+            "commissioner-2": GU.read_html(args.guadalupe_precinct_2_html),
+            "commissioner-3": GU.read_html(args.guadalupe_precinct_3_html),
+            "commissioner-4": GU.read_html(args.guadalupe_precinct_4_html),
+        }
+        parker_pages = {
+            "county-judge": PA.read_html(args.parker_judge_html),
+            "commissioner-1": PA.read_html(args.parker_precinct_1_html),
+            "commissioner-2": PA.read_html(args.parker_precinct_2_html),
+            "commissioner-3": PA.read_html(args.parker_precinct_3_html),
+            "commissioner-4": PA.read_html(args.parker_precinct_4_html),
+        }
+        ector_court_html = EC.read_html(args.ector_court_html)
+        killeen_council_html = KI.read_html(args.killeen_council_html)
+        grayson_officials_html = GR.read_html(args.grayson_officials_html)
 
     houston_members = {}
     austin_members = {}
@@ -666,6 +746,14 @@ def main(argv=None):
         EL.build(ellis_judge_html, ellis_directory_html, {}),
         FR.build(frisco_council_html, {}),
         GP.build(grand_prairie_council_html, {}),
+        KA.build(kaufman_pages, {}),
+        CO.build(comal_pages, {}),
+        AM.build(amarillo_council_html, {}),
+        GU.build(guadalupe_pages, {}),
+        PA.build(parker_pages, {}),
+        EC.build(ector_court_html, {}),
+        KI.build(killeen_council_html, {}),
+        GR.build(grayson_officials_html, {}),
     ]
     snapshot, profiles, claims = merge_texas_snapshots(*built)
     write_local_outputs(snapshot, profiles, claims)

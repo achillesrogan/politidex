@@ -76,7 +76,7 @@ class ProfileEnrichmentTests(unittest.TestCase):
         local = [slug for slug in slugs if slug.startswith("tx-") and not slug.startswith("tx-sen-") and not slug.startswith("tx-rep-")]
         self.assertTrue(10 <= len(federal) <= 15)
         self.assertTrue(15 <= len(state) <= 25)
-        self.assertTrue(15 <= len(local) <= 25)
+        self.assertTrue(15 <= len(local) <= 30)
         self.assertTrue(any(slug.startswith("tx-montgomery-") for slug in local))
         self.assertIn("tx-dallas-county-county-judge", slugs)
         self.assertNotIn("tx-dallas-county-judge", slugs)

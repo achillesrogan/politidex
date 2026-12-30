@@ -5186,12 +5186,12 @@
           {
             "kind": "biography",
             "label": "County Judge page",
-            "url": "https://www.co.ellis.tx.us/128/County-Judge"
+            "url": "https://www.elliscountytx.gov/128/County-Judge"
           },
           {
             "kind": "campaign_finance",
             "label": "Ellis County elections",
-            "url": "https://www.co.ellis.tx.us/312/Elections"
+            "url": "https://www.elliscountytx.gov/312/Elections"
           }
         ],
         "committees": [],
@@ -5219,7 +5219,7 @@
         ],
         "term": {
           "start_date": "2025-05-15",
-          "source_url": "https://www.co.ellis.tx.us/128/County-Judge",
+          "source_url": "https://www.elliscountytx.gov/128/County-Judge",
           "source_publisher": "Ellis County",
           "source_date": "2025-05-15"
         }
@@ -5229,21 +5229,21 @@
           {
             "category": "milestone",
             "text": "Official county judge page states appointment as Ellis County Judge on May 7, 2025, with office assumed on May 15, 2025.",
-            "source_url": "https://www.co.ellis.tx.us/128/County-Judge",
+            "source_url": "https://www.elliscountytx.gov/128/County-Judge",
             "source_publisher": "Ellis County",
             "source_date": "2025-05-15"
           },
           {
             "category": "prior_office",
             "text": "Official county judge page lists prior service on the Waxahachie City Council from 2008 to 2014 and as mayor of Waxahachie in 2013.",
-            "source_url": "https://www.co.ellis.tx.us/128/County-Judge",
+            "source_url": "https://www.elliscountytx.gov/128/County-Judge",
             "source_publisher": "Ellis County",
             "source_date": "2026-12-30"
           },
           {
             "category": "prior_office",
             "text": "Official county judge page lists prior service in the Texas House of Representatives for District 10 beginning in 2015 and continuing until 2021.",
-            "source_url": "https://www.co.ellis.tx.us/128/County-Judge",
+            "source_url": "https://www.elliscountytx.gov/128/County-Judge",
             "source_publisher": "Ellis County",
             "source_date": "2026-12-30"
           }
@@ -5537,6 +5537,195 @@
             "text": "Official county judge page lists prior work as president of Wells Fargo after 30 years.",
             "source_url": "https://www.mclennan.gov/534/County-Judge",
             "source_publisher": "McLennan County",
+            "source_date": "2026-12-30"
+          }
+        ],
+        "on_the_record": []
+      }
+    },
+    "tx-amarillo-mayor": {
+      "enrichment": {
+        "office_context": {
+          "level": "local",
+          "body": "Mayor of Amarillo",
+          "jurisdiction": "City of Amarillo"
+        },
+        "official_links": [
+          {
+            "kind": "biography",
+            "label": "Mayor and Council Members",
+            "url": "https://www.amarillo.gov/mayor-council-members/"
+          },
+          {
+            "kind": "campaign_finance",
+            "label": "Amarillo elections",
+            "url": "https://www.amarillo.gov/city-elections/"
+          }
+        ],
+        "committees": [],
+        "coverage": [
+          {
+            "id": "voting_record",
+            "status": "not_published",
+            "note": "A voting record is not yet published for this local office."
+          },
+          {
+            "id": "campaign_finance",
+            "status": "partial",
+            "note": "An official campaign-finance portal is listed. Itemized totals are not yet published for this local office."
+          },
+          {
+            "id": "committees",
+            "status": "not_published",
+            "note": "Committee or board assignments are not yet published for this local office."
+          },
+          {
+            "id": "path_and_background",
+            "status": "available",
+            "note": "Cited Path & Background records are published for this official."
+          }
+        ]
+      },
+      "path_and_background": {
+        "milestones": [
+          {
+            "category": "prior_office",
+            "text": "Official city biography lists prior service as Councilmember, Place 1 from 2021 to 2023, before the office of Mayor.",
+            "source_url": "https://www.amarillo.gov/mayor-council-members/",
+            "source_publisher": "City of Amarillo",
+            "source_date": "2026-12-30"
+          },
+          {
+            "category": "career",
+            "text": "Official city biography lists work as a residential and commercial builder since 1999.",
+            "source_url": "https://www.amarillo.gov/mayor-council-members/",
+            "source_publisher": "City of Amarillo",
+            "source_date": "2026-12-30"
+          }
+        ],
+        "on_the_record": []
+      }
+    },
+    "tx-killeen-mayor": {
+      "enrichment": {
+        "office_context": {
+          "level": "local",
+          "body": "Mayor of Killeen",
+          "jurisdiction": "City of Killeen"
+        },
+        "official_links": [
+          {
+            "kind": "biography",
+            "label": "Mayor directory page",
+            "url": "https://www.killeentexas.gov/Directory.aspx?EID=197"
+          },
+          {
+            "kind": "campaign_finance",
+            "label": "Killeen elections",
+            "url": "https://www.killeentexas.gov/27/Elections"
+          }
+        ],
+        "committees": [],
+        "coverage": [
+          {
+            "id": "voting_record",
+            "status": "not_published",
+            "note": "A voting record is not yet published for this local office."
+          },
+          {
+            "id": "campaign_finance",
+            "status": "partial",
+            "note": "An official campaign-finance portal is listed. Itemized totals are not yet published for this local office."
+          },
+          {
+            "id": "committees",
+            "status": "not_published",
+            "note": "Committee or board assignments are not yet published for this local office."
+          },
+          {
+            "id": "path_and_background",
+            "status": "available",
+            "note": "Cited Path & Background records are published for this official."
+          }
+        ]
+      },
+      "path_and_background": {
+        "milestones": [
+          {
+            "category": "military_service",
+            "text": "Official city biography lists service as a military veteran.",
+            "source_url": "https://www.killeentexas.gov/Directory.aspx?EID=197",
+            "source_publisher": "City of Killeen",
+            "source_date": "2026-12-30"
+          },
+          {
+            "category": "community",
+            "text": "Official city biography lists more than 35 years of advocacy for community advancement in Central Texas.",
+            "source_url": "https://www.killeentexas.gov/Directory.aspx?EID=197",
+            "source_publisher": "City of Killeen",
+            "source_date": "2026-12-30"
+          }
+        ],
+        "on_the_record": []
+      }
+    },
+    "tx-kaufman-county-judge": {
+      "enrichment": {
+        "office_context": {
+          "level": "local",
+          "body": "Kaufman County Judge",
+          "jurisdiction": "Kaufman County"
+        },
+        "official_links": [
+          {
+            "kind": "biography",
+            "label": "County Judge page",
+            "url": "https://www.kaufmancounty.net/531/County-Judge-Jakie-Allen"
+          },
+          {
+            "kind": "campaign_finance",
+            "label": "Kaufman County elections",
+            "url": "https://www.kaufmancounty.net/237/Elections"
+          }
+        ],
+        "committees": [],
+        "coverage": [
+          {
+            "id": "voting_record",
+            "status": "not_published",
+            "note": "A voting record is not yet published for this local office."
+          },
+          {
+            "id": "campaign_finance",
+            "status": "partial",
+            "note": "An official campaign-finance portal is listed. Itemized totals are not yet published for this local office."
+          },
+          {
+            "id": "committees",
+            "status": "not_published",
+            "note": "Committee or board assignments are not yet published for this local office."
+          },
+          {
+            "id": "path_and_background",
+            "status": "available",
+            "note": "Cited Path & Background records are published for this official."
+          }
+        ]
+      },
+      "path_and_background": {
+        "milestones": [
+          {
+            "category": "military_service",
+            "text": "Official county biography lists service as a United States veteran.",
+            "source_url": "https://www.kaufmancounty.net/531/County-Judge-Jakie-Allen",
+            "source_publisher": "Kaufman County",
+            "source_date": "2026-12-30"
+          },
+          {
+            "category": "prior_office",
+            "text": "Official county biography lists prior service as a Kaufman County Commissioner.",
+            "source_url": "https://www.kaufmancounty.net/531/County-Judge-Jakie-Allen",
+            "source_publisher": "Kaufman County",
             "source_date": "2026-12-30"
           }
         ],

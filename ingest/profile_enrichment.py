@@ -85,6 +85,10 @@ OFFICIAL_LINK_HOSTS = {
     "brownsvilletx.gov",
     "smith-county.com",
     "gptx.org",
+    "amarillo.gov",
+    "killeentexas.gov",
+    "kaufmancounty.net",
+    "elliscountytx.gov",
 }
 SHORTENER_HOSTS = {
     "bit.ly",

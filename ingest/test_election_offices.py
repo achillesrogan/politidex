@@ -82,6 +82,14 @@ def main():
     ellis = local.get("48139") or {}
     frisco = local.get("4827684") or {}
     grand_prairie = local.get("4830464") or {}
+    kaufman = local.get("48257") or {}
+    comal = local.get("48091") or {}
+    amarillo = local.get("4803000") or {}
+    guadalupe = local.get("48187") or {}
+    parker = local.get("48367") or {}
+    ector = local.get("48135") or {}
+    killeen = local.get("4839148") or {}
+    grayson = local.get("48181") or {}
     check("Harris County local offices are present", harris.get("name") == "Harris County")
     check("Houston local offices are present", houston.get("name") == "City of Houston")
     check("Travis County local offices are present", travis.get("name") == "Travis County")
@@ -124,6 +132,14 @@ def main():
     check("Ellis County local offices are present", ellis.get("name") == "Ellis County")
     check("Frisco local offices are present", frisco.get("name") == "City of Frisco")
     check("Grand Prairie local offices are present", grand_prairie.get("name") == "City of Grand Prairie")
+    check("Kaufman County local offices are present", kaufman.get("name") == "Kaufman County")
+    check("Comal County local offices are present", comal.get("name") == "Comal County")
+    check("Amarillo local offices are present", amarillo.get("name") == "City of Amarillo")
+    check("Guadalupe County local offices are present", guadalupe.get("name") == "Guadalupe County")
+    check("Parker County local offices are present", parker.get("name") == "Parker County")
+    check("Ector County local offices are present", ector.get("name") == "Ector County")
+    check("Killeen local offices are present", killeen.get("name") == "City of Killeen")
+    check("Grayson County local offices are present", grayson.get("name") == "Grayson County")
     harris_urls = [item["url"] for item in harris.get("offices") or []]
     houston_urls = [item["url"] for item in houston.get("offices") or []]
     travis_urls = [item["url"] for item in travis.get("offices") or []]
@@ -166,6 +182,14 @@ def main():
     ellis_urls = [item["url"] for item in ellis.get("offices") or []]
     frisco_urls = [item["url"] for item in frisco.get("offices") or []]
     grand_prairie_urls = [item["url"] for item in grand_prairie.get("offices") or []]
+    kaufman_urls = [item["url"] for item in kaufman.get("offices") or []]
+    comal_urls = [item["url"] for item in comal.get("offices") or []]
+    amarillo_urls = [item["url"] for item in amarillo.get("offices") or []]
+    guadalupe_urls = [item["url"] for item in guadalupe.get("offices") or []]
+    parker_urls = [item["url"] for item in parker.get("offices") or []]
+    ector_urls = [item["url"] for item in ector.get("offices") or []]
+    killeen_urls = [item["url"] for item in killeen.get("offices") or []]
+    grayson_urls = [item["url"] for item in grayson.get("offices") or []]
     check("Harris County Clerk Elections uses harrisvotes.com", "https://www.harrisvotes.com/" in harris_urls)
     check("Harris County government link is official", "https://www.harriscountytx.gov/" in harris_urls)
     check("Houston City Secretary elections link is official", "https://www.houstontx.gov/citysec/" in houston_urls)
@@ -206,9 +230,17 @@ def main():
     check("Jefferson County link is official", "https://jeffersoncountytx.gov/" in jefferson_urls)
     check("Smith County Elections link is official", "https://www.smith-county.com/213/Elections" in smith_urls)
     check("Garland Elections link is official", "https://www.garlandtx.gov/elections" in garland_urls)
-    check("Ellis County Elections link is official", "https://www.co.ellis.tx.us/312/Elections" in ellis_urls)
+    check("Ellis County Elections link is official", "https://www.elliscountytx.gov/312/Elections" in ellis_urls)
     check("Frisco Elections link is official", "https://www.friscotexas.gov/elections" in frisco_urls)
     check("Grand Prairie Elections link is official", "https://www.gptx.org/Government/Mayor-and-City-Council/Elections" in grand_prairie_urls)
+    check("Kaufman County Elections link is official", "https://www.kaufmancounty.net/237/Elections" in kaufman_urls)
+    check("Comal County voter information link is official", "https://www.comalcounty.gov/193" in comal_urls)
+    check("Amarillo Elections link is official", "https://www.amarillo.gov/city-elections/" in amarillo_urls)
+    check("Guadalupe County Elections link is official", "https://www.guadalupetx.gov/page/elections.home" in guadalupe_urls)
+    check("Parker County Elections link is official", "https://www.parkercountytx.com/165/Elections" in parker_urls)
+    check("Ector County Elections link is official", "https://www.co.ector.tx.us/271/Elections" in ector_urls)
+    check("Killeen Elections link is official", "https://www.killeentexas.gov/27/Elections" in killeen_urls)
+    check("Grayson County Elections link is official", "https://www.co.grayson.tx.us/page/elec.home" in grayson_urls)
     local_urls = (
         harris_urls + houston_urls + travis_urls + austin_urls + tarrant_urls + fortworth_urls
         + dallas_county_urls + dallas_urls + bexar_urls + sanantonio_urls
@@ -220,7 +252,8 @@ def main():
         + corpus_urls + hays_urls + webb_urls + irving_urls
         + lubbock_city_urls + mclennan_urls + jefferson_urls + smith_urls
         + garland_urls + ellis_urls + frisco_urls + grand_prairie_urls
-        + [harris.get("lookup_url"), houston.get("lookup_url"), travis.get("lookup_url"), austin.get("lookup_url"), tarrant.get("lookup_url"), fortworth.get("lookup_url"), dallas_county.get("lookup_url"), dallas.get("lookup_url"), bexar.get("lookup_url"), sanantonio.get("lookup_url"), elpaso_county.get("lookup_url"), elpaso.get("lookup_url"), collin.get("lookup_url"), plano.get("lookup_url"), denton_county.get("lookup_url"), denton.get("lookup_url"), hidalgo.get("lookup_url"), mcallen.get("lookup_url"), fort_bend.get("lookup_url"), sugar_land.get("lookup_url"), montgomery.get("lookup_url"), conroe.get("lookup_url"), williamson.get("lookup_url"), round_rock.get("lookup_url"), cameron.get("lookup_url"), brownsville.get("lookup_url"), brazoria.get("lookup_url"), bell.get("lookup_url"), arlington.get("lookup_url"), lubbock_county.get("lookup_url"), corpus.get("lookup_url"), hays.get("lookup_url"), webb.get("lookup_url"), irving.get("lookup_url"), lubbock_city.get("lookup_url"), mclennan.get("lookup_url"), jefferson.get("lookup_url"), smith.get("lookup_url"), garland.get("lookup_url"), ellis.get("lookup_url"), frisco.get("lookup_url"), grand_prairie.get("lookup_url")]
+        + kaufman_urls + comal_urls + amarillo_urls + guadalupe_urls + parker_urls + ector_urls + killeen_urls + grayson_urls
+        + [harris.get("lookup_url"), houston.get("lookup_url"), travis.get("lookup_url"), austin.get("lookup_url"), tarrant.get("lookup_url"), fortworth.get("lookup_url"), dallas_county.get("lookup_url"), dallas.get("lookup_url"), bexar.get("lookup_url"), sanantonio.get("lookup_url"), elpaso_county.get("lookup_url"), elpaso.get("lookup_url"), collin.get("lookup_url"), plano.get("lookup_url"), denton_county.get("lookup_url"), denton.get("lookup_url"), hidalgo.get("lookup_url"), mcallen.get("lookup_url"), fort_bend.get("lookup_url"), sugar_land.get("lookup_url"), montgomery.get("lookup_url"), conroe.get("lookup_url"), williamson.get("lookup_url"), round_rock.get("lookup_url"), cameron.get("lookup_url"), brownsville.get("lookup_url"), brazoria.get("lookup_url"), bell.get("lookup_url"), arlington.get("lookup_url"), lubbock_county.get("lookup_url"), corpus.get("lookup_url"), hays.get("lookup_url"), webb.get("lookup_url"), irving.get("lookup_url"), lubbock_city.get("lookup_url"), mclennan.get("lookup_url"), jefferson.get("lookup_url"), smith.get("lookup_url"), garland.get("lookup_url"), ellis.get("lookup_url"), frisco.get("lookup_url"), grand_prairie.get("lookup_url"), kaufman.get("lookup_url"), comal.get("lookup_url"), amarillo.get("lookup_url"), guadalupe.get("lookup_url"), parker.get("lookup_url"), ector.get("lookup_url"), killeen.get("lookup_url"), grayson.get("lookup_url")]
     )
     for url in local_urls:
         check("local office URL is an official local host", E.official_local_host(url), url)
