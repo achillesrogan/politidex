@@ -1,4 +1,4 @@
-"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, Collin County / Plano, Denton County / Denton, Hidalgo County / McAllen, Fort Bend County / Sugar Land, Montgomery County / Conroe, Williamson County / Round Rock, and Cameron County / Brownsville local snapshots.
+"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, Collin County / Plano, Denton County / Denton, Hidalgo County / McAllen, Fort Bend County / Sugar Land, Montgomery County / Conroe, Williamson County / Round Rock, Cameron County / Brownsville, Brazoria County, Bell County, Arlington, Lubbock County, Corpus Christi, Hays County, Webb County, and Irving local snapshots.
 
 Each metro ingest stays independently runnable. This runner downloads or reads
 the official pages, builds each snapshot, then writes one FIPS-keyed
@@ -14,18 +14,26 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import BUILD, RAW, now_iso
+import local_arlington as AR
 import local_austin_travis as AT
+import local_bell as BE
+import local_brazoria as BR
 import local_cameron_brownsville as CB
 import local_collin_plano as CP
+import local_corpus_christi as CC
 import local_dallas as DA
 import local_denton as DN
 import local_elpaso as EP
 import local_fort_bend_sugar_land as FB
 import local_fortworth_tarrant as FT
+import local_hays as HA
 import local_hidalgo_mcallen as HM
 import local_houston_harris as HH
+import local_irving as IR
+import local_lubbock_county as LU
 import local_montgomery_conroe as MC
 import local_sanantonio_bexar as SB
+import local_webb as WE
 import local_williamson_round_rock as WR
 from local_registry import merge_local_snapshots, write_local_outputs
 
@@ -64,7 +72,9 @@ def merge_texas_snapshots(*built):
         "San Antonio, Bexar County, El Paso, El Paso County, Collin County, "
         "Plano, Denton County, Denton, Hidalgo County, McAllen, Fort Bend County, "
         "Sugar Land, Montgomery County, Conroe, Williamson County, "
-        "Round Rock, Cameron County, and Brownsville pages. "
+        "Round Rock, Cameron County, Brownsville, Brazoria County, "
+        "Bell County, Arlington, Lubbock County, Corpus Christi, "
+        "Hays County, Webb County, and Irving pages. "
         "Personal contact fields are omitted. "
         "ZIP codes do not map 1:1 to local precincts or council districts."
     )
@@ -156,6 +166,27 @@ def main(argv=None):
     parser.add_argument("--cameron-da-html")
     parser.add_argument("--brownsville-commission-html")
     parser.add_argument("--brownsville-mayor-html")
+    parser.add_argument("--brazoria-home-html")
+    parser.add_argument("--brazoria-court-html")
+    parser.add_argument("--brazoria-sheriff-html")
+    parser.add_argument("--brazoria-dc-html")
+    parser.add_argument("--brazoria-tax-html")
+    parser.add_argument("--brazoria-treasurer-html")
+    parser.add_argument("--bell-elected-html")
+    parser.add_argument("--bell-court-html")
+    parser.add_argument("--arlington-council-html")
+    parser.add_argument("--lubbock-court-html")
+    parser.add_argument("--lubbock-clerk-html")
+    parser.add_argument("--lubbock-dc-html")
+    parser.add_argument("--lubbock-da-html")
+    parser.add_argument("--lubbock-sheriff-html")
+    parser.add_argument("--lubbock-tax-html")
+    parser.add_argument("--lubbock-treasurer-html")
+    parser.add_argument("--corpus-council-html")
+    parser.add_argument("--corpus-mayor-html")
+    parser.add_argument("--hays-elected-html")
+    parser.add_argument("--webb-home-html")
+    parser.add_argument("--irving-council-html")
     args = parser.parse_args(argv)
 
     raw = RAW / "local"
@@ -174,6 +205,14 @@ def main(argv=None):
         montgomery = MC.download_pages(raw)
         williamson = WR.download_pages(raw)
         cameron = CB.download_pages(raw)
+        brazoria = BR.download_pages(raw)
+        bell = BE.download_pages(raw)
+        arlington = AR.download_pages(raw)
+        lubbock = LU.download_pages(raw)
+        corpus = CC.download_pages(raw)
+        hays = HA.download_pages(raw)
+        webb = WE.download_pages(raw)
+        irving = IR.download_pages(raw)
         harris_html = houston["harris-elected.html"]
         mayor_html = houston["houston-mayor.html"]
         controller_html = houston["houston-controller.html"]
@@ -243,6 +282,27 @@ def main(argv=None):
         cameron_da_html = cameron["cameron-da.html"]
         brownsville_commission_html = cameron["brownsville-commission.html"]
         brownsville_mayor_html = cameron["brownsville-mayor.html"]
+        brazoria_home_html = brazoria["brazoria-home.html"]
+        brazoria_court_html = brazoria["brazoria-court.html"]
+        brazoria_sheriff_html = brazoria["brazoria-sheriff.html"]
+        brazoria_dc_html = brazoria["brazoria-dc.html"]
+        brazoria_tax_html = brazoria["brazoria-tax.html"]
+        brazoria_treasurer_html = brazoria["brazoria-treasurer.html"]
+        bell_elected_html = bell["bell-elected.html"]
+        bell_court_html = bell["bell-court.html"]
+        arlington_council_html = arlington["arlington-council.html"]
+        lubbock_court_html = lubbock["lubbock-court.html"]
+        lubbock_clerk_html = lubbock["lubbock-clerk.html"]
+        lubbock_dc_html = lubbock["lubbock-dc.html"]
+        lubbock_da_html = lubbock["lubbock-da.html"]
+        lubbock_sheriff_html = lubbock["lubbock-sheriff.html"]
+        lubbock_tax_html = lubbock["lubbock-tax.html"]
+        lubbock_treasurer_html = lubbock["lubbock-treasurer.html"]
+        corpus_council_html = corpus["corpus-council.html"]
+        corpus_mayor_html = corpus["corpus-mayor.html"]
+        hays_elected_html = hays["hays-elected.html"]
+        webb_home_html = webb["webb-home.html"]
+        irving_council_html = irving["irving-council.html"]
     else:
         required = [
             args.harris_html, args.houston_mayor_html, args.houston_controller_html, args.houston_council_html,
@@ -257,9 +317,12 @@ def main(argv=None):
             args.montgomery_court_html, args.conroe_council_html,
             args.williamson_elected_html, args.round_rock_members_html,
             args.cameron_elected_html, args.brownsville_commission_html,
+            args.brazoria_home_html, args.bell_elected_html, args.arlington_council_html,
+            args.lubbock_court_html, args.corpus_council_html, args.corpus_mayor_html,
+            args.hays_elected_html, args.webb_home_html, args.irving_council_html,
         ]
         if not all(required):
-            parser.error("provide --download or official HTML paths for Houston, Austin/Travis, Fort Worth/Tarrant, Dallas/Dallas County, San Antonio/Bexar, El Paso/El Paso County, Collin County/Plano, Denton County/Denton, Hidalgo County/McAllen, Fort Bend County/Sugar Land, Montgomery County/Conroe, Williamson County/Round Rock, and Cameron County/Brownsville")
+            parser.error("provide --download or official HTML paths for Houston, Austin/Travis, Fort Worth/Tarrant, Dallas/Dallas County, San Antonio/Bexar, El Paso/El Paso County, Collin County/Plano, Denton County/Denton, Hidalgo County/McAllen, Fort Bend County/Sugar Land, Montgomery County/Conroe, Williamson County/Round Rock, Cameron County/Brownsville, Brazoria County, Bell County, Arlington, Lubbock County, Corpus Christi, Hays County, Webb County, and Irving")
         harris_html = HH.read_html(args.harris_html)
         mayor_html = HH.read_html(args.houston_mayor_html)
         controller_html = HH.read_html(args.houston_controller_html)
@@ -329,6 +392,27 @@ def main(argv=None):
         cameron_da_html = CB.read_html(args.cameron_da_html) if args.cameron_da_html else ""
         brownsville_commission_html = CB.read_html(args.brownsville_commission_html)
         brownsville_mayor_html = CB.read_html(args.brownsville_mayor_html) if args.brownsville_mayor_html else ""
+        brazoria_home_html = BR.read_html(args.brazoria_home_html)
+        brazoria_court_html = BR.read_html(args.brazoria_court_html) if args.brazoria_court_html else ""
+        brazoria_sheriff_html = BR.read_html(args.brazoria_sheriff_html) if args.brazoria_sheriff_html else ""
+        brazoria_dc_html = BR.read_html(args.brazoria_dc_html) if args.brazoria_dc_html else ""
+        brazoria_tax_html = BR.read_html(args.brazoria_tax_html) if args.brazoria_tax_html else ""
+        brazoria_treasurer_html = BR.read_html(args.brazoria_treasurer_html) if args.brazoria_treasurer_html else ""
+        bell_elected_html = BE.read_html(args.bell_elected_html)
+        bell_court_html = BE.read_html(args.bell_court_html) if args.bell_court_html else ""
+        arlington_council_html = AR.read_html(args.arlington_council_html)
+        lubbock_court_html = LU.read_html(args.lubbock_court_html)
+        lubbock_clerk_html = LU.read_html(args.lubbock_clerk_html) if args.lubbock_clerk_html else ""
+        lubbock_dc_html = LU.read_html(args.lubbock_dc_html) if args.lubbock_dc_html else ""
+        lubbock_da_html = LU.read_html(args.lubbock_da_html) if args.lubbock_da_html else ""
+        lubbock_sheriff_html = LU.read_html(args.lubbock_sheriff_html) if args.lubbock_sheriff_html else ""
+        lubbock_tax_html = LU.read_html(args.lubbock_tax_html) if args.lubbock_tax_html else ""
+        lubbock_treasurer_html = LU.read_html(args.lubbock_treasurer_html) if args.lubbock_treasurer_html else ""
+        corpus_council_html = CC.read_html(args.corpus_council_html)
+        corpus_mayor_html = CC.read_html(args.corpus_mayor_html)
+        hays_elected_html = HA.read_html(args.hays_elected_html)
+        webb_home_html = WE.read_html(args.webb_home_html)
+        irving_council_html = IR.read_html(args.irving_council_html)
 
     houston_members = {}
     austin_members = {}
@@ -443,6 +527,31 @@ def main(argv=None):
             brownsville_mayor_html,
             {},
         ),
+        BR.build(
+            brazoria_home_html,
+            brazoria_court_html,
+            brazoria_sheriff_html,
+            brazoria_dc_html,
+            brazoria_tax_html,
+            brazoria_treasurer_html,
+            {},
+        ),
+        BE.build(bell_elected_html, bell_court_html, {}),
+        AR.build(arlington_council_html, {}),
+        LU.build(
+            lubbock_court_html,
+            lubbock_clerk_html,
+            lubbock_dc_html,
+            lubbock_da_html,
+            lubbock_sheriff_html,
+            lubbock_tax_html,
+            lubbock_treasurer_html,
+            {},
+        ),
+        CC.build(corpus_council_html, corpus_mayor_html, {}),
+        HA.build(hays_elected_html, {}),
+        WE.build(webb_home_html, {}),
+        IR.build(irving_council_html, {}),
     ]
     snapshot, profiles, claims = merge_texas_snapshots(*built)
     write_local_outputs(snapshot, profiles, claims)

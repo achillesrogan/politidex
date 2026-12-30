@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-28T05:30:24+00:00",
+ "generated_at": "2026-12-30T04:27:40+00:00",
  "source_name": "Federal Election Commission — State Election Offices",
  "source_url": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/state-election-offices/",
  "vote_gov_url": "https://vote.gov/",
@@ -1028,6 +1028,142 @@
     {
      "office": "City of Brownsville Elections",
      "url": "https://www.brownsvilletx.gov/2458/Elections-Resources"
+    }
+   ]
+  },
+  "48039": {
+   "kind": "county",
+   "fips": "48039",
+   "slug": "brazoria",
+   "name": "Brazoria County",
+   "state": "TX",
+   "lookup_url": "https://www.brazoriacountytx.gov/government/commissioners_court/index.php",
+   "lookup_label": "Brazoria County Commissioners Court",
+   "lookup_heading": "Official Brazoria County precinct lookup",
+   "split_note": "Split jurisdiction: a Brazoria County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Brazoria County",
+     "url": "https://www.brazoriacountytx.gov/"
+    }
+   ]
+  },
+  "48027": {
+   "kind": "county",
+   "fips": "48027",
+   "slug": "bell",
+   "name": "Bell County",
+   "state": "TX",
+   "lookup_url": "https://www.bellcountytx.com/county_government/commissioners_court/index.php",
+   "lookup_label": "Bell County Commissioners Court",
+   "lookup_heading": "Official Bell County precinct lookup",
+   "split_note": "Split jurisdiction: a Bell County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Bell County Elections",
+     "url": "https://www.bellcountytx.com/departments/elections/index.php"
+    }
+   ]
+  },
+  "4804000": {
+   "kind": "place",
+   "fips": "4804000",
+   "slug": "arlington",
+   "name": "City of Arlington",
+   "state": "TX",
+   "lookup_url": "https://www.arlingtontx.gov/Government/City-Government/City-Council/City-Council-District-Map",
+   "lookup_label": "City Council District Map",
+   "lookup_heading": "Official Arlington council district lookup",
+   "split_note": "Split jurisdiction: an Arlington ZIP can overlap more than one City Council district. Every listed district official is shown until an official address lookup confirms the district.",
+   "offices": [
+    {
+     "office": "City of Arlington City Secretary",
+     "url": "https://www.arlingtontx.gov/Government/City-Government/City-Secretary"
+    }
+   ]
+  },
+  "48303": {
+   "kind": "county",
+   "fips": "48303",
+   "slug": "lubbock-county",
+   "name": "Lubbock County",
+   "state": "TX",
+   "lookup_url": "https://www.lubbockcounty.gov/government/commissioners_court/index.php",
+   "lookup_label": "Lubbock County Commissioners Court",
+   "lookup_heading": "Official Lubbock County precinct lookup",
+   "split_note": "Split jurisdiction: a Lubbock County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Lubbock County voter registration",
+     "url": "https://www.lubbockcounty.gov/i_want_to/register_to_vote.php"
+    }
+   ]
+  },
+  "4817000": {
+   "kind": "place",
+   "fips": "4817000",
+   "slug": "corpus-christi",
+   "name": "City of Corpus Christi",
+   "state": "TX",
+   "lookup_url": "https://www.corpuschristitx.gov/our-government/mayor-and-council/",
+   "lookup_label": "Mayor and Council",
+   "lookup_heading": "Official Corpus Christi council lookup",
+   "split_note": "Split jurisdiction: a Corpus Christi ZIP can overlap more than one City Council district. Every listed district official is shown until an official address lookup confirms the district.",
+   "offices": [
+    {
+     "office": "City of Corpus Christi Elections",
+     "url": "https://www.corpuschristitx.gov/department-directory/city-secretary/elections/"
+    }
+   ]
+  },
+  "48209": {
+   "kind": "county",
+   "fips": "48209",
+   "slug": "hays",
+   "name": "Hays County",
+   "state": "TX",
+   "lookup_url": "https://www.hayscountytx.gov/164/Commissioners-Court",
+   "lookup_label": "Hays County Commissioners Court",
+   "lookup_heading": "Official Hays County precinct lookup",
+   "split_note": "Split jurisdiction: a Hays County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Hays County Elections",
+     "url": "https://www.hayscountytx.gov/27/Elections"
+    }
+   ]
+  },
+  "48479": {
+   "kind": "county",
+   "fips": "48479",
+   "slug": "webb",
+   "name": "Webb County",
+   "state": "TX",
+   "lookup_url": "https://www.webbcountytx.gov/",
+   "lookup_label": "Webb County",
+   "lookup_heading": "Official Webb County precinct lookup",
+   "split_note": "Split jurisdiction: a Webb County ZIP can overlap more than one commissioner precinct. Every listed precinct official is shown until an official address lookup confirms the precinct.",
+   "offices": [
+    {
+     "office": "Webb County Elections",
+     "url": "https://www.webbcountytx.gov/291/Elections"
+    }
+   ]
+  },
+  "4837000": {
+   "kind": "place",
+   "fips": "4837000",
+   "slug": "irving",
+   "name": "City of Irving",
+   "state": "TX",
+   "lookup_url": "https://www.irvingtx.gov/mayor-council",
+   "lookup_label": "Mayor and City Council",
+   "lookup_heading": "Official Irving council lookup",
+   "split_note": "Split jurisdiction: an Irving ZIP can overlap more than one City Council district. Every listed district official is shown until an official address lookup confirms the district.",
+   "offices": [
+    {
+     "office": "City of Irving Elections",
+     "url": "https://www.irvingtx.gov/elections"
     }
    ]
   }

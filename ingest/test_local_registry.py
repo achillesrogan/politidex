@@ -16,7 +16,7 @@ def check(label, ok, detail=""):
 
 
 def main():
-    mapping = R.jurisdictions_map(["48201", "4835000", "48141", "4824000", "48085", "4858016", "48121", "4819972", "48215", "4845384", "48157", "4870808", "48339", "4816432", "48491", "4863500", "48061", "4810768"])
+    mapping = R.jurisdictions_map(["48201", "4835000", "48141", "4824000", "48085", "4858016", "48121", "4819972", "48215", "4845384", "48157", "4870808", "48339", "4816432", "48491", "4863500", "48061", "4810768", "48039", "48027", "4804000", "48303", "4817000", "48209", "48479", "4837000"])
     check("registry maps county FIPS", mapping["48201"]["kind"] == "county" and mapping["48201"]["slug"] == "harris")
     check("registry maps place FIPS", mapping["4835000"]["kind"] == "place" and mapping["4835000"]["slug"] == "houston")
     check("registry maps El Paso County FIPS", mapping["48141"]["kind"] == "county" and mapping["48141"]["slug"] == "el-paso-county")
@@ -35,6 +35,14 @@ def main():
     check("registry maps Round Rock place FIPS", mapping["4863500"]["kind"] == "place" and mapping["4863500"]["slug"] == "round-rock")
     check("registry maps Cameron County FIPS", mapping["48061"]["kind"] == "county" and mapping["48061"]["slug"] == "cameron")
     check("registry maps Brownsville place FIPS", mapping["4810768"]["kind"] == "place" and mapping["4810768"]["slug"] == "brownsville")
+    check("registry maps Brazoria County FIPS", mapping["48039"]["kind"] == "county" and mapping["48039"]["slug"] == "brazoria")
+    check("registry maps Bell County FIPS", mapping["48027"]["kind"] == "county" and mapping["48027"]["slug"] == "bell")
+    check("registry maps Arlington place FIPS", mapping["4804000"]["kind"] == "place" and mapping["4804000"]["slug"] == "arlington")
+    check("registry maps Lubbock County FIPS", mapping["48303"]["kind"] == "county" and mapping["48303"]["slug"] == "lubbock-county")
+    check("registry maps Corpus Christi place FIPS", mapping["4817000"]["kind"] == "place" and mapping["4817000"]["slug"] == "corpus-christi")
+    check("registry maps Hays County FIPS", mapping["48209"]["kind"] == "county" and mapping["48209"]["slug"] == "hays")
+    check("registry maps Webb County FIPS", mapping["48479"]["kind"] == "county" and mapping["48479"]["slug"] == "webb")
+    check("registry maps Irving place FIPS", mapping["4837000"]["kind"] == "place" and mapping["4837000"]["slug"] == "irving")
     check("registry copies official lookup URLs", mapping["48201"]["lookup_url"].startswith("https://"))
     check("official FIPS prefers county_fips", R.official_fips({"county_fips": "48201", "jurisdiction": "harris"}) == "48201")
     check("PII guard flags email", R.contains_pii("clerk@example.invalid"))
