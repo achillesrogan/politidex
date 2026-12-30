@@ -96,7 +96,7 @@ def parse_grand_prairie_council(html):
         officials.append(_row(
             name,
             f"at-large-{index}",
-            f"Grand Prairie City Council, At-Large Place {index}",
+            "Grand Prairie City Council, At Large",
             {"position": index, "scope": "at-large"},
         ))
     return officials

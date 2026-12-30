@@ -1,8 +1,8 @@
 """Ellis County local officials from official records.
 
 Published names and offices are taken only from official Ellis County pages:
-  - https://www.co.ellis.tx.us/128/County-Judge
-  - https://www.co.ellis.tx.us/Directory.aspx
+  - https://www.elliscountytx.gov/128/County-Judge
+  - https://www.elliscountytx.gov/Directory.aspx
 
 Personal emails, phones, residential or mailing street addresses, and other
 PII from those pages are dropped. Output profiles use
@@ -31,13 +31,13 @@ from local_registry import (
 )
 from local_wave4b_parse import PERSON_NAME, official_name, page_text, usable_name
 
-register_local_hosts("co.ellis.tx.us", "elliscountytx.gov")
+register_local_hosts("elliscountytx.gov")
 
 SITE = BUILD / "site"
-ELLIS_JUDGE = "https://www.co.ellis.tx.us/128/County-Judge"
-ELLIS_DIRECTORY = "https://www.co.ellis.tx.us/Directory.aspx"
-ELLIS_LOOKUP = "https://www.co.ellis.tx.us/450/Commissioners"
-ELLIS_ELECTIONS = "https://www.co.ellis.tx.us/312/Elections"
+ELLIS_JUDGE = "https://www.elliscountytx.gov/128/County-Judge"
+ELLIS_DIRECTORY = "https://www.elliscountytx.gov/Directory.aspx"
+ELLIS_LOOKUP = "https://www.elliscountytx.gov/450/Commissioners"
+ELLIS_ELECTIONS = "https://www.elliscountytx.gov/312/Elections"
 ELLIS_PRECINCTS = list(range(1, 5))
 ELLIS_COUNTYWIDE = {
     "County Clerk": ("county-clerk", "Ellis County Clerk"),

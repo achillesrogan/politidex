@@ -36,7 +36,7 @@ from local_registry import (
 )
 from local_wave4b_parse import PERSON_NAME, clean_person_name, page_text, usable_name
 
-register_local_hosts("jeffersoncountytx.gov", "jeffcotx.us")
+register_local_hosts("jeffersoncountytx.gov")
 
 SITE = BUILD / "site"
 JEFFERSON_COURT = "https://jeffersoncountytx.gov/comm_crt/commlink.htm"

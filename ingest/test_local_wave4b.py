@@ -145,7 +145,9 @@ def test_hosts_and_rosters():
     check("Jefferson host is allowlisted over https", E.official_local_host("https://jeffersoncountytx.gov/CommPrt1/main.html"))
     check("Smith host is allowlisted over https", E.official_local_host("https://www.smith-county.com/284/County-Judge"))
     check("Garland host is allowlisted over https", E.official_local_host("https://www.garlandtx.gov/758/City-Council"))
-    check("Ellis host is allowlisted over https", E.official_local_host("https://www.co.ellis.tx.us/128/County-Judge"))
+    check("Ellis host is allowlisted over https", E.official_local_host("https://www.elliscountytx.gov/128/County-Judge"))
+    check("unused Jefferson alias is no longer allowlisted", "jeffcotx.us" not in E.LOCAL_HOSTS)
+    check("redirecting Ellis alias is no longer allowlisted", "co.ellis.tx.us" not in E.LOCAL_HOSTS)
     check("Frisco host is allowlisted over https", E.official_local_host("https://www.friscotexas.gov/585/City-Council"))
     check("Grand Prairie host is allowlisted over https", E.official_local_host("https://www.gptx.org/Government/Mayor-and-City-Council"))
     check("unused Irving alias is no longer allowlisted", "cityofirving.org" not in E.LOCAL_HOSTS)
@@ -171,6 +173,8 @@ def test_hosts_and_rosters():
     _assert_clean("Grand Prairie", grand_prairie, grand_prairie_profiles, grand_prairie_claims, 9, ["4830464"])
     names = [row["name"] for row in lubbock["officials"] + mclennan["officials"] + jefferson["officials"] + smith["officials"] + garland["officials"] + ellis["officials"] + frisco["officials"] + grand_prairie["officials"]]
     check("Wave 4B names stay free of office titles and contact labels", all("District" not in name and "Phone" not in name and "Email" not in name and "More Information" not in name for name in names))
+    grand_prairie_at_large = [row["office"] for row in grand_prairie["officials"] if row["slug"].startswith("tx-grand-prairie-at-large-")]
+    check("Grand Prairie at-large seats use the official At Large label", grand_prairie_at_large == ["Grand Prairie City Council, At Large", "Grand Prairie City Council, At Large"])
     commented = JE.parse_jefferson_precinct(_read("local_jefferson", "jefferson-court.html"), 1)
     check("HTML comment names are not extracted", commented == "")
     precinct_one = next(row for row in jefferson["officials"] if row["slug"] == "tx-jefferson-commissioner-1")
