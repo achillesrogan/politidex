@@ -83,6 +83,8 @@ OFFICIAL_LINK_HOSTS = {
     "roundrocktexas.gov",
     "cameroncountytx.gov",
     "brownsvilletx.gov",
+    "smith-county.com",
+    "gptx.org",
 }
 SHORTENER_HOSTS = {
     "bit.ly",

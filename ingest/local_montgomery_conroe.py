@@ -86,7 +86,8 @@ MONTGOMERY_COUNTYWIDE = {
 
 
 def page_text(html):
-    text = re.sub(r"<script[\s\S]*?</script>", " ", str(html or ""), flags=re.I)
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
+    text = re.sub(r"<script[\s\S]*?</script>", " ", text, flags=re.I)
     text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
     return strip_html(text)
 
@@ -144,7 +145,7 @@ def _montgomery_row(name, office_key, office, source_url, extra=None):
 
 def parse_montgomery_court(html):
     """Read the County Judge and precinct commissioners from the official Commissioners Court page."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     judge = re.search(
@@ -218,7 +219,7 @@ def parse_montgomery_court(html):
 
 def parse_montgomery_government(html):
     """Read Commissioners Court listings from the official county government page."""
-    text = html_lib.unescape(str(html or "")).replace("\xa0", " ").replace("&nbsp;", " ")
+    text = html_lib.unescape(re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))).replace("\xa0", " ").replace("&nbsp;", " ")
     officials = []
     seen = set()
     judge = re.search(r"County Judge\s*-\s*([^<]+)", text, re.I)
@@ -250,7 +251,7 @@ def parse_montgomery_government(html):
 
 
 def parse_montgomery_clerk(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         r'class="h-link">\s*([^<]+)\s*</a>\s*<a href="tel:',
         text,
@@ -288,7 +289,7 @@ def sheriff_admin_url(home_html):
 
 
 def parse_montgomery_sheriff(html, source_url=None):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     candidates = []
     for pattern in (
         r">\s*Sheriff(?:&nbsp;|\s)+([^<]+?)\s*<",
@@ -316,7 +317,7 @@ def parse_montgomery_sheriff(html, source_url=None):
 
 
 def parse_montgomery_tax(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         r"-\s*([^<-]+?)\s*-\s*Tax Assessor-Collector",
         html_lib.unescape(text),
@@ -342,7 +343,7 @@ def parse_montgomery_tax(html):
 
 
 def parse_montgomery_treasurer(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         r"<h5[^>]*>\s*County Treasurer\s*(?:<br\s*/?>)+\s*([^<]+)\s*</h5>",
         text,
@@ -368,7 +369,7 @@ def parse_montgomery_treasurer(html):
 
 
 def parse_montgomery_da(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         r"<strong>\s*District Attorney\s+([^<]+?)\s*</strong>",
         text,
@@ -394,7 +395,7 @@ def parse_montgomery_da(html):
 
 
 def parse_montgomery_office_header(html, office_key, office, source_url, source_name, heading):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         rf"{re.escape(heading)}</h1>[\s\S]{{0,400}}?<p class=\"sub-header[^\"]*\"[^>]*>\s*([^<]+?)\s*</p>",
         text,
@@ -438,7 +439,7 @@ def _conroe_row(name, office_key, office, source_url, extra=None):
 
 def parse_conroe_council(html):
     """Read council places from the official City Council directory."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -466,7 +467,7 @@ def parse_conroe_council(html):
 
 def parse_conroe_government(html):
     """Read the mayor and council places from the official City government page."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     mayor = re.search(r"<p>\s*Mayor\s+([^<]+?)\s*</p>", text, re.I)
@@ -505,7 +506,7 @@ def parse_conroe_government(html):
 
 
 def parse_conroe_mayor(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(r"<title>\s*Mayor\s+([^<]+?)\s*</title>", text, re.I)
     if not match:
         match = re.search(r"Mayor\s+([A-Z][A-Za-z.'\-]+(?:\s+[A-Z]\.)?(?:\s+[A-Z][A-Za-z.'\-]+)+)", page_text(text))

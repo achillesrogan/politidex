@@ -60,7 +60,8 @@ HIDALGO_COUNTYWIDE = {
 
 
 def page_text(html):
-    text = re.sub(r"<script[\s\S]*?</script>", " ", str(html or ""), flags=re.I)
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
+    text = re.sub(r"<script[\s\S]*?</script>", " ", text, flags=re.I)
     text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
     return strip_html(text)
 
@@ -107,7 +108,7 @@ def _abs_hidalgo_url(path, fallback):
 
 def parse_hidalgo_court(html):
     """Read the County Judge and precinct commissioners from the official Commissioners Court page."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     judge = re.search(
@@ -159,7 +160,7 @@ def parse_hidalgo_court(html):
 
 def parse_hidalgo_officials(html):
     """Read Commissioners Court and core countywide elected officials from the official directory."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -226,7 +227,7 @@ def parse_hidalgo_officials(html):
 
 def parse_mcallen_commission(html):
     """Read the mayor and district commissioners from the official City Commission page."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     mayor = re.search(

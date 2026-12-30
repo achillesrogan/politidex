@@ -16,7 +16,7 @@ def check(label, ok, detail=""):
 
 
 def main():
-    mapping = R.jurisdictions_map(["48201", "4835000", "48141", "4824000", "48085", "4858016", "48121", "4819972", "48215", "4845384", "48157", "4870808", "48339", "4816432", "48491", "4863500", "48061", "4810768", "48039", "48027", "4804000", "48303", "4817000", "48209", "48479", "4837000"])
+    mapping = R.jurisdictions_map(["48201", "4835000", "48141", "4824000", "48085", "4858016", "48121", "4819972", "48215", "4845384", "48157", "4870808", "48339", "4816432", "48491", "4863500", "48061", "4810768", "48039", "48027", "4804000", "48303", "4817000", "48209", "48479", "4837000", "4845000", "48309", "48245", "48423", "4829000", "48139", "4827684", "4830464"])
     check("registry maps county FIPS", mapping["48201"]["kind"] == "county" and mapping["48201"]["slug"] == "harris")
     check("registry maps place FIPS", mapping["4835000"]["kind"] == "place" and mapping["4835000"]["slug"] == "houston")
     check("registry maps El Paso County FIPS", mapping["48141"]["kind"] == "county" and mapping["48141"]["slug"] == "el-paso-county")
@@ -43,8 +43,17 @@ def main():
     check("registry maps Hays County FIPS", mapping["48209"]["kind"] == "county" and mapping["48209"]["slug"] == "hays")
     check("registry maps Webb County FIPS", mapping["48479"]["kind"] == "county" and mapping["48479"]["slug"] == "webb")
     check("registry maps Irving place FIPS", mapping["4837000"]["kind"] == "place" and mapping["4837000"]["slug"] == "irving")
+    check("registry maps Lubbock place FIPS", mapping["4845000"]["kind"] == "place" and mapping["4845000"]["slug"] == "lubbock")
+    check("registry maps McLennan County FIPS", mapping["48309"]["kind"] == "county" and mapping["48309"]["slug"] == "mclennan")
+    check("registry maps Jefferson County FIPS", mapping["48245"]["kind"] == "county" and mapping["48245"]["slug"] == "jefferson")
+    check("registry maps Smith County FIPS", mapping["48423"]["kind"] == "county" and mapping["48423"]["slug"] == "smith")
+    check("registry maps Garland place FIPS", mapping["4829000"]["kind"] == "place" and mapping["4829000"]["slug"] == "garland")
+    check("registry maps Ellis County FIPS", mapping["48139"]["kind"] == "county" and mapping["48139"]["slug"] == "ellis")
+    check("registry maps Frisco place FIPS", mapping["4827684"]["kind"] == "place" and mapping["4827684"]["slug"] == "frisco")
+    check("registry maps Grand Prairie place FIPS", mapping["4830464"]["kind"] == "place" and mapping["4830464"]["slug"] == "grand-prairie")
     check("registry copies official lookup URLs", mapping["48201"]["lookup_url"].startswith("https://"))
     check("official FIPS prefers county_fips", R.official_fips({"county_fips": "48201", "jurisdiction": "harris"}) == "48201")
+    check("strip_html drops names that appear only inside HTML comments", "Commented Precinct One" not in R.strip_html('<!-- <img src="x.jpg"> Commented Precinct One, Comm. Pct. 1 --> Visible Name'))
     check("PII guard flags email", R.contains_pii("clerk@example.invalid"))
     check("PII guard allows a clean official row", not R.contains_pii({"name": "Example", "office": "Mayor"}))
     check("official local host accepts a registered government host", E.official_local_host("https://www.houstontx.gov/council/"))

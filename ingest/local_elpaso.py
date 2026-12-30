@@ -77,7 +77,8 @@ ELPASO_COUNTYWIDE = {
 
 
 def page_text(html):
-    text = re.sub(r"<script[\s\S]*?</script>", " ", str(html or ""), flags=re.I)
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
+    text = re.sub(r"<script[\s\S]*?</script>", " ", text, flags=re.I)
     text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
     return strip_html(text)
 
@@ -109,7 +110,7 @@ def _abs_elpaso_url(path, fallback):
 
 def parse_elpaso_government(html):
     """Read the mayor and district representatives from the official Government page."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     section = re.search(
         r"<h2>\s*Mayor\s*(?:&amp;|&)\s*Council\s*</h2>([\s\S]*?)(?:<h2\b|$)",
         text,
@@ -167,7 +168,7 @@ def parse_elpaso_government(html):
 
 
 def parse_elpaso_mayor(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         r'<div class="content pageTitle">\s*<h1>\s*Mayor\s*</h1>[\s\S]*?<h2>\s*([^<]+?)\s*</h2>',
         text,
@@ -194,7 +195,7 @@ def parse_elpaso_mayor(html):
 
 
 def parse_elpaso_district(html, number):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         rf'<div class="content pageTitle">\s*<h1>\s*District\s+{number}\s*</h1>[\s\S]*?<h2>\s*([^<]+?)\s*</h2>',
         text,
@@ -238,7 +239,7 @@ def _county_source_url(path):
 
 def parse_elpaso_county_elected(html):
     """Read countywide officials and precinct commissioners from the official elections directory."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -294,7 +295,7 @@ def parse_elpaso_county_elected(html):
 
 
 def parse_elpaso_county_judge(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         r"<h3>\s*([^<]+?)\s*</h3>\s*(?:<[^>]+>\s*)*County Judge",
         text,
@@ -324,7 +325,7 @@ def parse_elpaso_county_judge(html):
 
 
 def parse_elpaso_county_commissioner(html, number):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(
         rf"<h3>\s*([^<]+?)\s*</h3>\s*(?:<[^>]+>\s*)*(?:County Commissioner, Precinct {number}|Commissioner Pct\.?\s*{number})",
         text,

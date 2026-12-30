@@ -89,7 +89,8 @@ def _webb_row(name, office_key, office, extra=None):
 
 
 def parse_webb_home(html):
-    text = re.sub(r"<script[\s\S]*?</script>", " ", str(html or ""), flags=re.I)
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
+    text = re.sub(r"<script[\s\S]*?</script>", " ", text, flags=re.I)
     text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
     text = html_lib.unescape(strip_html(text)).replace("\xa0", " ")
     text = re.sub(r"\s+", " ", text)

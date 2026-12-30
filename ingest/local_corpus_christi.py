@@ -83,7 +83,7 @@ def _corpus_row(name, office_key, office, source_url, extra=None):
 
 
 def parse_corpus_council(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen_districts = set()
     at_large = []
@@ -125,7 +125,7 @@ def parse_corpus_council(html):
 
 
 def parse_corpus_mayor(html):
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     match = re.search(r"<h1\b[^>]*>\s*([\s\S]*?)\s*</h1>", text, re.I)
     if not match:
         return None

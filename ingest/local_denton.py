@@ -73,7 +73,8 @@ DENTON_COUNTYWIDE = {
 
 
 def page_text(html):
-    text = re.sub(r"<script[\s\S]*?</script>", " ", str(html or ""), flags=re.I)
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
+    text = re.sub(r"<script[\s\S]*?</script>", " ", text, flags=re.I)
     text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.I)
     return strip_html(text)
 
@@ -121,7 +122,7 @@ def _abs_county_url(path, fallback):
 
 def parse_denton_court(html):
     """Read the County Judge and precinct commissioners from the official Commissioners Court page."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     judge = re.search(
@@ -173,7 +174,7 @@ def parse_denton_court(html):
 
 def parse_denton_elected(html):
     """Read Commissioners Court and core countywide elected officials from the official directory."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -257,7 +258,7 @@ def _denton_city_row(name, office_key, office, source_url, extra=None):
 
 def parse_denton_city_council(html):
     """Read the mayor, district members, and at-large places from the official City Council page."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
@@ -316,7 +317,7 @@ def parse_denton_city_council(html):
 
 def parse_denton_city_directory(html):
     """Read council seats from the official City Council staff directory."""
-    text = str(html or "")
+    text = re.sub(r"<!--[\s\S]*?-->", " ", str(html or ""))
     officials = []
     seen = set()
     for match in re.finditer(
