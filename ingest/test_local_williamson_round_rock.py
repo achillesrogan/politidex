@@ -84,7 +84,7 @@ def test_rosters_and_build():
         "tx-williamson-commissioner-3", "tx-williamson-commissioner-4",
     })
     check("Round Rock council lists the mayor and places 1-6", len(city) == 7)
-    check("Round Rock parser keeps the first published Place 3 seat", {row["slug"] for row in stale} >= {"tx-round-rock-place-3", "tx-round-rock-place-6"} and next(row["name"] for row in stale if row["slug"] == "tx-round-rock-place-3") == "Place Three Example")
+    check("Round Rock parser keeps the first published Place 3 seat", {row["slug"] for row in stale} >= {"tx-round-rock-place-3", "tx-round-rock-place-6"} and next(row["name"] for row in stale if row["slug"] == "tx-round-rock-place-3") == "Melissa Fleming")
     snapshot, profiles, claims = williamson_round_rock_build()
     published = {row["slug"] for row in snapshot["officials"]}
     check("published local slugs include Round Rock and Williamson offices", "tx-round-rock-mayor" in published and "tx-round-rock-place-6" in published and "tx-williamson-county-judge" in published and "tx-williamson-sheriff" in published)

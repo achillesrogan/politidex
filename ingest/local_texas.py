@@ -82,17 +82,17 @@ def merge_texas_snapshots(*built):
         merged.pop(key, None)
     merged["state"] = "TX"
     merged["source_name"] = "Official Texas city and county pages"
+    jurisdiction_names = []
+    for row in (merged.get("jurisdictions") or {}).values():
+        name = (row or {}).get("name")
+        if name and name not in jurisdiction_names:
+            jurisdiction_names.append(name)
+    if len(jurisdiction_names) > 1:
+        listed = ", ".join(jurisdiction_names[:-1]) + ", and " + jurisdiction_names[-1]
+    else:
+        listed = jurisdiction_names[0] if jurisdiction_names else "local"
     merged["note"] = (
-        "Published facts are confirmed against official Houston, Harris County, "
-        "Austin, Travis County, Fort Worth, Tarrant County, Dallas, Dallas County, "
-        "San Antonio, Bexar County, El Paso, El Paso County, Collin County, "
-        "Plano, Denton County, Denton, Hidalgo County, McAllen, Fort Bend County, "
-        "Sugar Land, Montgomery County, Conroe, Williamson County, "
-        "Round Rock, Cameron County, Brownsville, Brazoria County, "
-        "Bell County, Arlington, Lubbock County, Corpus Christi, "
-        "Hays County, Webb County, Irving, Lubbock, McLennan County, "
-        "Jefferson County, Smith County, Garland, Ellis County, Frisco, "
-        "and Grand Prairie pages. "
+        f"Published facts are confirmed against official {listed} pages. "
         "Personal contact fields are omitted. "
         "ZIP codes do not map 1:1 to local precincts or council districts."
     )

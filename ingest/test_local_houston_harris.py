@@ -17,50 +17,17 @@ def check(label, ok, detail=""):
         failures.append(label)
 
 
-HARRIS_HTML = """
-<div class="HCEOTitle"><span>County Judge</span><span>Lina Hidalgo</span></div>
-<div class="HCEOTitle"><span>Precinct 1</span><span>Rodney Ellis</span></div>
-<div class="HCEOTitle"><span>Precinct 2</span><span>Adrian Garcia</span></div>
-<div class="HCEOTitle"><span>Precinct 3</span><span>Tom S. Ramsey</span></div>
-<div class="HCEOTitle"><span>Precinct 4</span><span>Lesley Briones</span></div>
-<div class="HCEOTitle"><span>County Clerk</span><span>Teneshia Hudspeth</span></div>
-<div class="HCEOTitle"><span>District Attorney</span><span>Sean Teare</span></div>
-<div class="HCEOTitle"><span>Sheriff</span><span>Ed Gonzalez</span></div>
-<div class="HCEOTitle"><span>Tax Assessor-Collector</span><span>Annette Ramirez</span></div>
-<div class="HCEOTitle"><span>Precinct 1</span><span>Alan Rosen</span></div>
-<p>Phone 713-555-0100 email hidden.person@example.invalid P.O. Box 1</p>
-"""
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "local_houston_harris"
 
-MAYOR_HTML = """
-<h2 class="deptTitle">Mayor's Office</h2><h3 class="pageTitle">John Whitmire, Mayor</h3>
-<p>Mayor John Whitmire serves as the Executive Officer of the City.</p>
-<p>P.O. Box 1562 Houston, TX 77251 Phone: 713.837.0311 Email: mayor@houstontx.gov</p>
-"""
 
-CONTROLLER_HTML = """
-<p><span class="coh-style-heading-4-size">CHRIS HOLLINS, CONTROLLER</span></p>
-<p>Phone: 832.393.3460 901 Bagby Street</p>
-"""
+def _read(name):
+    return (FIXTURES / name).read_text(encoding="utf-8")
 
-COUNCIL_HTML = """
-<p>You can write to your Council Member at: 900 Bagby / City Hall Annex / First Floor / Houston, TX 77002.</p>
-<h2>District A</h2><p><strong>AMY PECK</strong></p><p>832.393.3010 districta@houstontx.gov</p>
-<h2>District B</h2><p><strong>TARSHA JACKSON</strong></p>
-<h2>District C</h2><p><strong>JOE PANZARELLA</strong></p>
-<h2>District D</h2><p><strong>CAROLYN EVANS-SHABAZZ</strong></p>
-<h2>District E</h2><p><strong>FRED FLICKINGER</strong></p>
-<h2>District F</h2><p><strong>TIFFANY D. THOMAS</strong></p>
-<h2>District G</h2><p><strong>MARY NAN HUFFMAN</strong></p>
-<h2>District H</h2><p><strong>MARIO CASTILLO</strong></p>
-<h2>District I</h2><p><strong>JOAQUIN MARTINEZ</strong></p>
-<h2>District J</h2><p><strong>EDWARD POLLARD</strong></p>
-<h2>District K</h2><p><strong>MARTHA CASTEX-TATUM</strong></p>
-<h2>At-Large Position 1</h2><p><strong>JULIAN RAMIREZ</strong></p>
-<h2>At-Large Position 2</h2><p><strong>WILLIE DAVIS</strong></p>
-<h2>At-Large Position 3</h2><p><strong>TWILA CARTER</strong></p>
-<h2>At-Large Position 4</h2><p><strong>ALEJANDRA SALINAS</strong></p>
-<h2>At-Large Position 5</h2><p><strong>SALLIE ALCORN</strong></p>
-"""
+
+HARRIS_HTML = _read("harris-elected.html")
+MAYOR_HTML = _read("houston-mayor.html")
+CONTROLLER_HTML = _read("houston-controller.html")
+COUNCIL_HTML = _read("houston-council.html")
 
 
 def test_hosts_and_pii():
@@ -131,7 +98,7 @@ def test_registry_merge_and_guards():
         },
         "officials": [{
             "slug": "tx-travis-county-judge",
-            "name": "County Judge Example",
+            "name": "Travis County Judge Record",
             "office": "Travis County Judge",
             "jurisdiction": "travis",
             "county_fips": "48453",

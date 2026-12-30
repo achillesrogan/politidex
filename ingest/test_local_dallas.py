@@ -22,48 +22,16 @@ def check(label, ok, detail=""):
         failures.append(label)
 
 
-def _dallas_card(number, name):
-    return f"""
-   <a class="member-card" href="https://dallascityhall.com/government/citycouncil/district{number}/Pages/default.aspx">
-      <div class="member-photo" style="background-image: url('https://dallascityhall.com/government/PublishingImages/example.jpg');"></div>
-      <h3 class="member-name">{name}</h3>
-      <p class="member-district">District {number}</p>
-   </a>
-"""
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "local_dallas"
 
 
-DALLAS_COUNCIL_HTML = (
-    '<div class="council-grid">'
-    + "".join(_dallas_card(n, f"District {n} Example") for n in range(1, 15))
-    + "</div>\n<p>Phone 214-555-0100 email hidden.person@example.invalid 1500 Marilla St Dallas TX 75201</p>\n"
-)
+def _read(name):
+    return (FIXTURES / name).read_text(encoding="utf-8")
 
-DALLAS_MAYOR_HTML = """
-<H1><div>MainTitleHeader</div><div class="ms-rtestate-field"><p>&#8203;&#8203;Mayor Example</p></div></H1>
-<H2><div>SubTitleHeader</div><div class="ms-rtestate-field"><p>&#8203;60th Mayor of Dallas</p></div></H2>
-<p>Phone 214-670-3301 1500 Marilla St Suite 5EN</p>
-"""
 
-DALLAS_COUNTY_HTML = """
-<div class="rowHeaderBlue">Administrators</div>
-<div class="row"><div class="col-lg-6">Honorable County Judge Example</div><div class="col-lg-6"><a href="/government/comcrt/jenkins/">County Judge</a></div></div>
-<div class="row"><div class="col-lg-6">Honorable County Clerk Example</div><div class="col-lg-6"><a href="/government/county-clerk/">County Clerk</a></div></div>
-<div class="row"><div class="col-lg-6">Honorable District Clerk Example</div><div class="col-lg-6"><a href="/government/district-clerk/">District Clerk</a></div></div>
-<div class="row"><div class="col-lg-6">Honorable Treasurer Example</div><div class="col-lg-6"><a href="/departments/treasurer/">County Treasurer</a></div></div>
-<div class="row"><div class="col-lg-6">Honorable Tax Assessor Example, CTA</div><div class="col-lg-6"><a href="/departments/tax/">Tax Assessor/Collector</a></div></div>
-<div class="rowHeaderBlue">Commissioners Court</div>
-<div class="row"><div class="col-lg-6">District One Example</div><div class="col-lg-6"><a href="/government/comcrt/district1/">District No. 1</a></div></div>
-<div class="row"><div class="col-lg-6">District Two Example</div><div class="col-lg-6"><a href="/government/comcrt/district2/">District No. 2</a></div></div>
-<div class="row"><div class="col-lg-6">District Three Example</div><div class="col-lg-6"><a href="/government/comcrt/district3/">District No. 3</a></div></div>
-<div class="row"><div class="col-lg-6">District Four Example</div><div class="col-lg-6"><a href="/government/comcrt/district4/">District No. 4</a></div></div>
-<div class="rowHeaderBlue">Civil District Court</div>
-<div class="row"><div class="col-lg-6">Hon. Judge Example</div><div class="col-lg-6"><a href="/government/courts/civil_district/14th/">14th District Court</a></div></div>
-<div class="rowHeaderBlue">Sheriff</div>
-<div class="row"><div class="col-lg-6">Sheriff Example</div><div class="col-lg-6"><a href="/departments/sheriff/">Sheriff</a></div></div>
-<div class="rowHeaderBlue">District Attorney</div>
-<div class="row"><div class="col-lg-6">District Attorney Example</div><div class="col-lg-6"><div class="col-lg-6"><a href="/government/district-attorney/">District Attorney</a></div></div></div>
-<p>email hidden.person@example.invalid 500 Elm Street Dallas TX 75202 Phone (214) 653-7361</p>
-"""
+DALLAS_COUNCIL_HTML = _read("dallas-council.html")
+DALLAS_MAYOR_HTML = _read("dallas-mayor.html")
+DALLAS_COUNTY_HTML = _read("dallas-county-elected.html")
 
 
 def dallas_build():
@@ -91,7 +59,7 @@ def test_rosters_and_build():
     mayor = L.parse_dallas_mayor(DALLAS_MAYOR_HTML)
     county = L.parse_dallas_county_elected(DALLAS_COUNTY_HTML)
     check("Dallas council lists districts 1-14", len(council) == 14)
-    check("Dallas mayor is parsed from the official mayor page", mayor and mayor["name"] == "Mayor Example")
+    check("Dallas mayor is parsed from the official mayor page", mayor and mayor["name"] == "Eric L. Johnson")
     check("Dallas County roster keeps countywide offices and commissioners", {row["slug"] for row in county} == {
         "tx-dallas-county-county-judge", "tx-dallas-county-commissioner-1", "tx-dallas-county-commissioner-2",
         "tx-dallas-county-commissioner-3", "tx-dallas-county-commissioner-4", "tx-dallas-county-county-clerk",

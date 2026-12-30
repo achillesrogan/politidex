@@ -23,72 +23,20 @@ def check(label, ok, detail=""):
         failures.append(label)
 
 
-def _sa_row(number, name):
-    return (
-        f'<tr><td><a href="https://www.sa.gov/Directory/Departments/Mayor-Council/City-Council/D{number}">District {number}</a></td>'
-        f"<td>{name}</td></tr>"
-    )
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "local_sanantonio_bexar"
 
 
-SANANTONIO_ELECTED_HTML = """
-<h2>Current</h2>
-<h3>June 1, 2025 - May 31, 2027</h3>
-<h4>Mayor</h4>
-<p><a href="https://www.sa.gov/Directory/Departments/Mayor-Council/Mayor/Biography">Mayor Example</a></p>
-<h4>Councilmembers</h4>
-<table>
-<thead><tr><th>District</th><th>Name</th></tr></thead>
-<tbody>
-""" + "".join(_sa_row(n, f"District {n} Example") for n in range(1, 11)) + """
-</tbody>
-</table>
-<h2>2025 - 2011</h2>
-<h4>Mayor</h4>
-<p><a href="https://www.sa.gov/Directory/Departments/Mayor-Council/Mayor/Biography">Former Mayor Example</a></p>
-<p>Phone 210-555-0100 email hidden.person@example.invalid City Hall 100 Military Plaza San Antonio TX 78205</p>
-"""
+def _read(name):
+    return (FIXTURES / name).read_text(encoding="utf-8")
 
-SANANTONIO_COUNCIL_HTML = """
-<p>Learn more about District 1's councilmember, District 1 Example. Find helpful resources in your district.</p>
-<p>Learn more about District 2's councilmember, District 2 Example. Find helpful resources in your district.</p>
-"""
 
-BEXAR_GOV_HTML = """
-<h1 class="headline nodashes" style="text-align: center;">County Judge Example</h1>
-<p style="text-align: center; margin-bottom: 0;"><a href="/countyjudge">Bexar County Judge</a></p>
-<h1 class="headline nodashes" style="text-align: center;">Precinct One Example</h1>
-<p style="text-align: center;  margin-bottom: 0;"><a href="/commissionerpct1">Precinct 1 Commissioner</a></p>
-<h1 class="headline nodashes" style="text-align: center;">Precinct Two Example</h1>
-<p style="text-align: center; margin-bottom: 0;"><a href="/commissionerpct2">Precinct 2 Commissioner</a></p>
-<h1 class="headline nodashes" style="text-align: center;">Precinct Three Example</h1>
-<p style="text-align: center; margin-bottom: 0;"><a href="/commissionerpct3">Precinct 3 Commissioner</a></p>
-<h1 class="headline nodashes" style="text-align: center;">Precinct Four Example</h1>
-<p style="text-align: center; margin-bottom: 0;"><a href="/commissionerpct4">Precinct 4 Commissioner</a></p>
-<p>Phone 210-335-2011 100 Dolorosa San Antonio TX 78205</p>
-"""
-
-BEXAR_CLERK_HTML = """
-<meta name="description" content="Clerk Example is the first Latina and first woman elected as Bexar County Clerk. Learn more.">
-<p>Clerk Example is the first Latina and first woman elected as Bexar County Clerk.</p>
-<p>Phone 210-335-2216</p>
-"""
-
-BEXAR_SHERIFF_HTML = """
-<title>Bexar County Sheriff Sheriff Example | Bexar County, TX - Official Website</title>
-<h1>Bexar County Sheriff Sheriff Example</h1>
-<p>Phone 210-335-6010 207 N. Comal San Antonio TX 78207</p>
-"""
-
-BEXAR_TAX_HTML = """
-<title>Bexar County Tax Assessor-Collector, Tax Example | Bexar County, TX - Official Website</title>
-<h1>Bexar County Tax Assessor-Collector, Tax Example</h1>
-<p>P.O. Box 839950 Phone 210-335-2251</p>
-"""
-
-BEXAR_DA_HTML = """
-<meta name="description" content="Learn about District Attorney District Attorney Example.">
-<p>District Attorney Example, a lifelong San Antonio resident, has served as District Attorney since January 2019.</p>
-"""
+SANANTONIO_ELECTED_HTML = _read("sanantonio-elected.html")
+SANANTONIO_COUNCIL_HTML = _read("sanantonio-council.html")
+BEXAR_GOV_HTML = _read("bexar-government.html")
+BEXAR_CLERK_HTML = _read("bexar-clerk.html")
+BEXAR_SHERIFF_HTML = _read("bexar-sheriff.html")
+BEXAR_TAX_HTML = _read("bexar-tax.html")
+BEXAR_DA_HTML = _read("bexar-da.html")
 
 
 def sanantonio_bexar_build():
@@ -126,7 +74,7 @@ def test_rosters_and_build():
         "tx-bexar-commissioner-3", "tx-bexar-commissioner-4",
     })
     clerk = L.parse_bexar_clerk(BEXAR_CLERK_HTML)
-    check("Bexar clerk parser keeps the listed name", clerk and clerk["name"] == "Clerk Example")
+    check("Bexar clerk parser keeps the listed name", clerk and clerk["name"] == "Lucy Adame-Clark")
     snapshot, profiles, claims = sanantonio_bexar_build()
     published = {row["slug"] for row in snapshot["officials"]}
     check("published local slugs include San Antonio and Bexar offices", "tx-san-antonio-mayor" in published and "tx-san-antonio-district-10" in published and "tx-bexar-county-judge" in published and "tx-bexar-sheriff" in published)
