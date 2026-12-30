@@ -122,6 +122,13 @@ def test_placeholder_guard():
         check("publishable guard rejects a placeholder name", False)
     except SystemExit:
         check("publishable guard rejects a placeholder name", True)
+    key_hits = []
+    key_re = __import__("re").compile(r"key=|apiKey|GoogleMapsKey|AIza[0-9A-Za-z_\-]{20,}", __import__("re").I)
+    fixtures = Path(__file__).resolve().parent / "fixtures"
+    for path in sorted(fixtures.glob("local_*/**/*")):
+        if path.is_file() and key_re.search(path.read_text(encoding="utf-8", errors="replace")):
+            key_hits.append(str(path.relative_to(fixtures)))
+    check("local fixtures contain no API or map keys", not key_hits, ", ".join(key_hits[:6]))
 
 
 if __name__ == "__main__":
