@@ -1,4 +1,4 @@
-"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, Collin County / Plano, Denton County / Denton, Hidalgo County / McAllen, Fort Bend County / Sugar Land, Montgomery County / Conroe, Williamson County / Round Rock, Cameron County / Brownsville, Brazoria County, Bell County, Arlington, Lubbock County, Corpus Christi, Hays County, Webb County, and Irving local snapshots.
+"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, Collin County / Plano, Denton County / Denton, Hidalgo County / McAllen, Fort Bend County / Sugar Land, Montgomery County / Conroe, Williamson County / Round Rock, Cameron County / Brownsville, Brazoria County, Bell County, Arlington, Lubbock County, Corpus Christi, Hays County, Webb County, Irving, Lubbock city, McLennan County, Jefferson County, Smith County, Garland, Ellis County, Frisco, and Grand Prairie local snapshots.
 
 Each metro ingest stays independently runnable. This runner downloads or reads
 the official pages, builds each snapshot, then writes one FIPS-keyed
@@ -23,16 +23,24 @@ import local_collin_plano as CP
 import local_corpus_christi as CC
 import local_dallas as DA
 import local_denton as DN
+import local_ellis as EL
 import local_elpaso as EP
 import local_fort_bend_sugar_land as FB
 import local_fortworth_tarrant as FT
+import local_frisco as FR
+import local_garland as GA
+import local_grand_prairie as GP
 import local_hays as HA
 import local_hidalgo_mcallen as HM
 import local_houston_harris as HH
 import local_irving as IR
+import local_jefferson as JE
+import local_lubbock_city as LC
 import local_lubbock_county as LU
+import local_mclennan as MN
 import local_montgomery_conroe as MC
 import local_sanantonio_bexar as SB
+import local_smith as SM
 import local_webb as WE
 import local_williamson_round_rock as WR
 from local_registry import merge_local_snapshots, write_local_outputs
@@ -74,7 +82,9 @@ def merge_texas_snapshots(*built):
         "Sugar Land, Montgomery County, Conroe, Williamson County, "
         "Round Rock, Cameron County, Brownsville, Brazoria County, "
         "Bell County, Arlington, Lubbock County, Corpus Christi, "
-        "Hays County, Webb County, and Irving pages. "
+        "Hays County, Webb County, Irving, Lubbock, McLennan County, "
+        "Jefferson County, Smith County, Garland, Ellis County, Frisco, "
+        "and Grand Prairie pages. "
         "Personal contact fields are omitted. "
         "ZIP codes do not map 1:1 to local precincts or council districts."
     )
@@ -187,6 +197,33 @@ def main(argv=None):
     parser.add_argument("--hays-elected-html")
     parser.add_argument("--webb-home-html")
     parser.add_argument("--irving-council-html")
+    parser.add_argument("--lubbock-mayor-html")
+    parser.add_argument("--lubbock-city-council-html")
+    parser.add_argument("--mclennan-judge-html")
+    parser.add_argument("--mclennan-precinct-1-html")
+    parser.add_argument("--mclennan-precinct-2-html")
+    parser.add_argument("--mclennan-precinct-3-html")
+    parser.add_argument("--mclennan-precinct-4-html")
+    parser.add_argument("--mclennan-clerk-html")
+    parser.add_argument("--mclennan-sheriff-html")
+    parser.add_argument("--mclennan-treasurer-html")
+    parser.add_argument("--mclennan-dc-html")
+    parser.add_argument("--jefferson-court-html")
+    parser.add_argument("--smith-judge-html")
+    parser.add_argument("--smith-precinct-1-html")
+    parser.add_argument("--smith-precinct-2-html")
+    parser.add_argument("--smith-precinct-3-html")
+    parser.add_argument("--smith-precinct-4-html")
+    parser.add_argument("--smith-clerk-html")
+    parser.add_argument("--smith-dc-html")
+    parser.add_argument("--smith-da-html")
+    parser.add_argument("--smith-tax-html")
+    parser.add_argument("--smith-treasurer-html")
+    parser.add_argument("--garland-council-html")
+    parser.add_argument("--ellis-judge-html")
+    parser.add_argument("--ellis-directory-html")
+    parser.add_argument("--frisco-council-html")
+    parser.add_argument("--grand-prairie-council-html")
     args = parser.parse_args(argv)
 
     raw = RAW / "local"
@@ -213,6 +250,14 @@ def main(argv=None):
         hays = HA.download_pages(raw)
         webb = WE.download_pages(raw)
         irving = IR.download_pages(raw)
+        lubbock_city = LC.download_pages(raw)
+        mclennan = MN.download_pages(raw)
+        jefferson = JE.download_pages(raw)
+        smith = SM.download_pages(raw)
+        garland = GA.download_pages(raw)
+        ellis = EL.download_pages(raw)
+        frisco = FR.download_pages(raw)
+        grand_prairie = GP.download_pages(raw)
         harris_html = houston["harris-elected.html"]
         mayor_html = houston["houston-mayor.html"]
         controller_html = houston["houston-controller.html"]
@@ -303,6 +348,16 @@ def main(argv=None):
         hays_elected_html = hays["hays-elected.html"]
         webb_home_html = webb["webb-home.html"]
         irving_council_html = irving["irving-council.html"]
+        lubbock_mayor_html = lubbock_city["lubbock-city-mayor.html"]
+        lubbock_city_council_html = lubbock_city["lubbock-city-council.html"]
+        mclennan_pages = mclennan["pages"]
+        jefferson_court_html = jefferson["jefferson-court.html"]
+        smith_pages = smith["pages"]
+        garland_council_html = garland["garland-council.html"]
+        ellis_judge_html = ellis["ellis-judge.html"]
+        ellis_directory_html = ellis["ellis-directory.html"]
+        frisco_council_html = frisco["frisco-council.html"]
+        grand_prairie_council_html = grand_prairie["grand-prairie-council.html"]
     else:
         required = [
             args.harris_html, args.houston_mayor_html, args.houston_controller_html, args.houston_council_html,
@@ -320,9 +375,18 @@ def main(argv=None):
             args.brazoria_home_html, args.bell_elected_html, args.arlington_council_html,
             args.lubbock_court_html, args.corpus_council_html, args.corpus_mayor_html,
             args.hays_elected_html, args.webb_home_html, args.irving_council_html,
+            args.lubbock_mayor_html, args.lubbock_city_council_html,
+            args.mclennan_judge_html, args.mclennan_precinct_1_html, args.mclennan_precinct_2_html,
+            args.mclennan_precinct_3_html, args.mclennan_precinct_4_html, args.mclennan_clerk_html,
+            args.mclennan_sheriff_html, args.mclennan_treasurer_html, args.mclennan_dc_html,
+            args.jefferson_court_html, args.smith_judge_html, args.smith_precinct_1_html,
+            args.smith_precinct_2_html, args.smith_precinct_3_html, args.smith_precinct_4_html,
+            args.smith_clerk_html, args.smith_dc_html, args.smith_da_html, args.smith_tax_html,
+            args.smith_treasurer_html, args.garland_council_html, args.ellis_judge_html,
+            args.ellis_directory_html, args.frisco_council_html, args.grand_prairie_council_html,
         ]
         if not all(required):
-            parser.error("provide --download or official HTML paths for Houston, Austin/Travis, Fort Worth/Tarrant, Dallas/Dallas County, San Antonio/Bexar, El Paso/El Paso County, Collin County/Plano, Denton County/Denton, Hidalgo County/McAllen, Fort Bend County/Sugar Land, Montgomery County/Conroe, Williamson County/Round Rock, Cameron County/Brownsville, Brazoria County, Bell County, Arlington, Lubbock County, Corpus Christi, Hays County, Webb County, and Irving")
+            parser.error("provide --download or official HTML paths for Houston, Austin/Travis, Fort Worth/Tarrant, Dallas/Dallas County, San Antonio/Bexar, El Paso/El Paso County, Collin County/Plano, Denton County/Denton, Hidalgo County/McAllen, Fort Bend County/Sugar Land, Montgomery County/Conroe, Williamson County/Round Rock, Cameron County/Brownsville, Brazoria County, Bell County, Arlington, Lubbock County, Corpus Christi, Hays County, Webb County, Irving, Lubbock city, McLennan County, Jefferson County, Smith County, Garland, Ellis County, Frisco, and Grand Prairie")
         harris_html = HH.read_html(args.harris_html)
         mayor_html = HH.read_html(args.houston_mayor_html)
         controller_html = HH.read_html(args.houston_controller_html)
@@ -413,6 +477,37 @@ def main(argv=None):
         hays_elected_html = HA.read_html(args.hays_elected_html)
         webb_home_html = WE.read_html(args.webb_home_html)
         irving_council_html = IR.read_html(args.irving_council_html)
+        lubbock_mayor_html = LC.read_html(args.lubbock_mayor_html)
+        lubbock_city_council_html = LC.read_html(args.lubbock_city_council_html)
+        mclennan_pages = {
+            "county-judge": MN.read_html(args.mclennan_judge_html),
+            "commissioner-1": MN.read_html(args.mclennan_precinct_1_html),
+            "commissioner-2": MN.read_html(args.mclennan_precinct_2_html),
+            "commissioner-3": MN.read_html(args.mclennan_precinct_3_html),
+            "commissioner-4": MN.read_html(args.mclennan_precinct_4_html),
+            "county-clerk": MN.read_html(args.mclennan_clerk_html),
+            "sheriff": MN.read_html(args.mclennan_sheriff_html),
+            "treasurer": MN.read_html(args.mclennan_treasurer_html),
+            "district-clerk": MN.read_html(args.mclennan_dc_html),
+        }
+        jefferson_court_html = JE.read_html(args.jefferson_court_html)
+        smith_pages = {
+            "county-judge": SM.read_html(args.smith_judge_html),
+            "commissioner-1": SM.read_html(args.smith_precinct_1_html),
+            "commissioner-2": SM.read_html(args.smith_precinct_2_html),
+            "commissioner-3": SM.read_html(args.smith_precinct_3_html),
+            "commissioner-4": SM.read_html(args.smith_precinct_4_html),
+            "county-clerk": SM.read_html(args.smith_clerk_html),
+            "district-clerk": SM.read_html(args.smith_dc_html),
+            "district-attorney": SM.read_html(args.smith_da_html),
+            "tax-assessor-collector": SM.read_html(args.smith_tax_html),
+            "treasurer": SM.read_html(args.smith_treasurer_html),
+        }
+        garland_council_html = GA.read_html(args.garland_council_html)
+        ellis_judge_html = EL.read_html(args.ellis_judge_html)
+        ellis_directory_html = EL.read_html(args.ellis_directory_html)
+        frisco_council_html = FR.read_html(args.frisco_council_html)
+        grand_prairie_council_html = GP.read_html(args.grand_prairie_council_html)
 
     houston_members = {}
     austin_members = {}
@@ -552,6 +647,14 @@ def main(argv=None):
         HA.build(hays_elected_html, {}),
         WE.build(webb_home_html, {}),
         IR.build(irving_council_html, {}),
+        LC.build(lubbock_mayor_html, lubbock_city_council_html, {}),
+        MN.build(mclennan_pages, {}),
+        JE.build(jefferson_court_html, {}),
+        SM.build(smith_pages, {}),
+        GA.build(garland_council_html, {}),
+        EL.build(ellis_judge_html, ellis_directory_html, {}),
+        FR.build(frisco_council_html, {}),
+        GP.build(grand_prairie_council_html, {}),
     ]
     snapshot, profiles, claims = merge_texas_snapshots(*built)
     write_local_outputs(snapshot, profiles, claims)

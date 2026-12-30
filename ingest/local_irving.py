@@ -30,7 +30,7 @@ from local_registry import (
     write_local_outputs,
 )
 
-register_local_hosts("irvingtx.gov", "cityofirving.org")
+register_local_hosts("irvingtx.gov")
 
 SITE = BUILD / "site"
 IRVING_COUNCIL = "https://www.irvingtx.gov/mayor-council"

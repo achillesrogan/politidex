@@ -1368,6 +1368,72 @@ test("Brazoria County ZIP lookup shows local officials and keeps the ZIP out of 
   expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
 });
 
+test("Garland ZIP lookup shows local officials and keeps the ZIP out of the URL", async ({ page }) => {
+  await page.route("**/api/geo/zip-districts", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        zips: {
+          "75040": {
+            split: false,
+            districts: [{ state: "TX", district: 32, share: 1 }],
+            counties: [{ fips: "48113", name: "Dallas County", land_share: 1 }],
+            places: [{ fips: "4829000", name: "Garland city", land_share: 1 }],
+          },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/election-offices", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        offices: { TX: { name: "Texas", office: "Elections Division, Office of the Secretary of State", election_url: "https://www.sos.texas.gov/elections", address_lookup_url: "https://www.sos.texas.gov/elections", vote_gov_url: "https://vote.gov/" } },
+        local_offices: {
+          "4829000": { kind: "place", fips: "4829000", slug: "garland", name: "City of Garland", lookup_url: "https://www.garlandtx.gov/758/City-Council", lookup_label: "City Council", lookup_heading: "Official Garland council lookup", offices: [{ office: "City of Garland Elections", url: "https://www.garlandtx.gov/elections" }] },
+        },
+      }),
+    });
+  });
+  await page.route("**/api/geo/roster", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ members: [] }) });
+  });
+  await page.route("**/api/geo/candidates", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, candidates: [] }) });
+  });
+  await page.route("**/api/geo/state-legislators", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ present: true, legislators: [], vacant: { sldu: [], sldl: [] } }) });
+  });
+  await page.route("**/api/geo/local-officials", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        present: true,
+        jurisdictions: {
+          "4829000": { fips: "4829000", slug: "garland", kind: "place", name: "City of Garland" },
+        },
+        officials: [
+          { slug: "tx-garland-mayor", name: "Mayor Example", office: "Mayor of Garland", jurisdiction: "garland", place_fips: "4829000", scope: "citywide" },
+        ],
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#name-filter").fill("75040");
+  await page.locator("#zip-lookup-go").click();
+  await expect(page.locator("#zip-local-officials")).toBeVisible();
+  await expect(page.getByText("Place: City of Garland")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Mayor Example" })).toHaveAttribute("href", "/p/tx-garland-mayor");
+  await expect(page.getByRole("link", { name: "City Council" })).toHaveAttribute("href", "https://www.garlandtx.gov/758/City-Council");
+  expect(page.url()).not.toContain("75040");
+  expect(new URL(page.url()).searchParams.get("zip")).toBeNull();
+});
+
 test("a Houston local official profile degrades when the snapshot is absent", async ({ page }) => {
   const response = await page.goto("/p/tx-houston-mayor");
   expect(response?.status()).toBe(404);

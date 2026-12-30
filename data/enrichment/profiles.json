@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Verified enrichment and path_and_background records keyed by profile slug. Every citation uses an official https source checked on 2026-12-28.",
+  "note": "Verified enrichment and path_and_background records keyed by profile slug. Every citation uses an official https source checked on 2026-12-30.",
   "profiles": {
     "john-cornyn": {
       "enrichment": {
@@ -5087,6 +5087,457 @@
             "source_url": "https://mocotreasurer.org/county-investments/about-the-committee/",
             "source_publisher": "Montgomery County Treasurer",
             "source_date": "2026-12-28"
+          }
+        ],
+        "on_the_record": []
+      }
+    },
+    "tx-grand-prairie-mayor": {
+      "enrichment": {
+        "office_context": {
+          "level": "local",
+          "body": "Mayor of Grand Prairie",
+          "jurisdiction": "City of Grand Prairie"
+        },
+        "official_links": [
+          {
+            "kind": "biography",
+            "label": "Mayor biography",
+            "url": "https://www.gptx.org/Government/Mayor-and-City-Council/Mayor-Ron-Jensen"
+          },
+          {
+            "kind": "campaign_finance",
+            "label": "Grand Prairie elections",
+            "url": "https://www.gptx.org/Government/Mayor-and-City-Council/Elections"
+          }
+        ],
+        "committees": [],
+        "coverage": [
+          {
+            "id": "voting_record",
+            "status": "not_published",
+            "note": "A voting record is not yet published for this local office."
+          },
+          {
+            "id": "campaign_finance",
+            "status": "partial",
+            "note": "An official campaign-finance portal is listed. Itemized totals are not yet published for this local office."
+          },
+          {
+            "id": "committees",
+            "status": "not_published",
+            "note": "Committee or board assignments are not yet published for this local office."
+          },
+          {
+            "id": "path_and_background",
+            "status": "available",
+            "note": "Cited Path & Background records are published for this official."
+          }
+        ],
+        "term": {
+          "start_date": "2013",
+          "source_url": "https://www.gptx.org/Government/Mayor-and-City-Council/Mayor-Ron-Jensen",
+          "source_publisher": "City of Grand Prairie",
+          "source_date": "2013"
+        }
+      },
+      "path_and_background": {
+        "milestones": [
+          {
+            "category": "education",
+            "text": "Official city biography lists graduation from Grand Prairie High School in 1969 and a B.A. in Psychology from the University of Texas at Arlington in 1973.",
+            "source_url": "https://www.gptx.org/Government/Mayor-and-City-Council/Mayor-Ron-Jensen",
+            "source_publisher": "City of Grand Prairie",
+            "source_date": "2026-12-30"
+          },
+          {
+            "category": "prior_office",
+            "text": "Official city biography states service as a Grand Prairie City Council member representing District 6 and later service as mayor.",
+            "source_url": "https://www.gptx.org/Government/Mayor-and-City-Council/Mayor-Ron-Jensen",
+            "source_publisher": "City of Grand Prairie",
+            "source_date": "2026-12-30"
+          },
+          {
+            "category": "career",
+            "text": "Official city biography lists work with Control Products Corporation since 1972.",
+            "source_url": "https://www.gptx.org/Government/Mayor-and-City-Council/Mayor-Ron-Jensen",
+            "source_publisher": "City of Grand Prairie",
+            "source_date": "2026-12-30"
+          },
+          {
+            "category": "community",
+            "text": "Official city biography lists prior service as chairman of a YMCA board and as president of the Grand Prairie Rotary Club.",
+            "source_url": "https://www.gptx.org/Government/Mayor-and-City-Council/Mayor-Ron-Jensen",
+            "source_publisher": "City of Grand Prairie",
+            "source_date": "2026-12-30"
+          }
+        ],
+        "on_the_record": []
+      }
+    },
+    "tx-ellis-county-judge": {
+      "enrichment": {
+        "office_context": {
+          "level": "local",
+          "body": "Ellis County Judge",
+          "jurisdiction": "Ellis County"
+        },
+        "official_links": [
+          {
+            "kind": "biography",
+            "label": "County Judge page",
+            "url": "https://www.co.ellis.tx.us/128/County-Judge"
+          },
+          {
+            "kind": "campaign_finance",
+            "label": "Ellis County elections",
+            "url": "https://www.co.ellis.tx.us/312/Elections"
+          }
+        ],
+        "committees": [],
+        "coverage": [
+          {
+            "id": "voting_record",
+            "status": "not_published",
+            "note": "A voting record is not yet published for this local office."
+          },
+          {
+            "id": "campaign_finance",
+            "status": "partial",
+            "note": "An official campaign-finance portal is listed. Itemized totals are not yet published for this local office."
+          },
+          {
+            "id": "committees",
+            "status": "not_published",
+            "note": "Committee or board assignments are not yet published for this local office."
+          },
+          {
+            "id": "path_and_background",
+            "status": "available",
+            "note": "Cited Path & Background records are published for this official."
+          }
+        ],
+        "term": {
+          "start_date": "2025-05-15",
+          "source_url": "https://www.co.ellis.tx.us/128/County-Judge",
+          "source_publisher": "Ellis County",
+          "source_date": "2025-05-15"
+        }
+      },
+      "path_and_background": {
+        "milestones": [
+          {
+            "category": "milestone",
+            "text": "Official county judge page states appointment as Ellis County Judge on May 7, 2025, with office assumed on May 15, 2025.",
+            "source_url": "https://www.co.ellis.tx.us/128/County-Judge",
+            "source_publisher": "Ellis County",
+            "source_date": "2025-05-15"
+          },
+          {
+            "category": "prior_office",
+            "text": "Official county judge page lists prior service on the Waxahachie City Council from 2008 to 2014 and as mayor of Waxahachie in 2013.",
+            "source_url": "https://www.co.ellis.tx.us/128/County-Judge",
+            "source_publisher": "Ellis County",
+            "source_date": "2026-12-30"
+          },
+          {
+            "category": "prior_office",
+            "text": "Official county judge page lists prior service in the Texas House of Representatives for District 10 beginning in 2015 and continuing until 2021.",
+            "source_url": "https://www.co.ellis.tx.us/128/County-Judge",
+            "source_publisher": "Ellis County",
+            "source_date": "2026-12-30"
+          }
+        ],
+        "on_the_record": []
+      }
+    },
+    "tx-frisco-mayor": {
+      "enrichment": {
+        "office_context": {
+          "level": "local",
+          "body": "Mayor of Frisco",
+          "jurisdiction": "City of Frisco"
+        },
+        "official_links": [
+          {
+            "kind": "biography",
+            "label": "Mayor biography",
+            "url": "https://www.friscotexas.gov/2054/Mayor-Mark-Hill"
+          },
+          {
+            "kind": "campaign_finance",
+            "label": "Frisco elections",
+            "url": "https://www.friscotexas.gov/elections"
+          }
+        ],
+        "committees": [],
+        "coverage": [
+          {
+            "id": "voting_record",
+            "status": "not_published",
+            "note": "A voting record is not yet published for this local office."
+          },
+          {
+            "id": "campaign_finance",
+            "status": "partial",
+            "note": "An official campaign-finance portal is listed. Itemized totals are not yet published for this local office."
+          },
+          {
+            "id": "committees",
+            "status": "not_published",
+            "note": "Committee or board assignments are not yet published for this local office."
+          },
+          {
+            "id": "path_and_background",
+            "status": "available",
+            "note": "Cited Path & Background records are published for this official."
+          }
+        ]
+      },
+      "path_and_background": {
+        "milestones": [
+          {
+            "category": "milestone",
+            "text": "Official city biography states election as mayor in June 2026.",
+            "source_url": "https://www.friscotexas.gov/2054/Mayor-Mark-Hill",
+            "source_publisher": "City of Frisco",
+            "source_date": "2026-06"
+          },
+          {
+            "category": "prior_office",
+            "text": "Official city biography lists prior service on the Frisco Independent School District Board of Trustees, including as president from 2025 to 2026.",
+            "source_url": "https://www.friscotexas.gov/2054/Mayor-Mark-Hill",
+            "source_publisher": "City of Frisco",
+            "source_date": "2026-12-30"
+          },
+          {
+            "category": "prior_office",
+            "text": "Official city biography lists prior service on the Frisco Economic Development Corporation board from 2024 to 2026.",
+            "source_url": "https://www.friscotexas.gov/2054/Mayor-Mark-Hill",
+            "source_publisher": "City of Frisco",
+            "source_date": "2026-12-30"
+          },
+          {
+            "category": "career",
+            "text": "Official city biography lists work as a corporate attorney.",
+            "source_url": "https://www.friscotexas.gov/2054/Mayor-Mark-Hill",
+            "source_publisher": "City of Frisco",
+            "source_date": "2026-12-30"
+          }
+        ],
+        "on_the_record": []
+      }
+    },
+    "tx-lubbock-mayor": {
+      "enrichment": {
+        "office_context": {
+          "level": "local",
+          "body": "Mayor of Lubbock",
+          "jurisdiction": "City of Lubbock"
+        },
+        "official_links": [
+          {
+            "kind": "biography",
+            "label": "Mayor biography",
+            "url": "https://ci.lubbock.tx.us/832/Mayor"
+          },
+          {
+            "kind": "campaign_finance",
+            "label": "Lubbock elections",
+            "url": "https://ci.lubbock.tx.us/251/Elections-Elecciones"
+          }
+        ],
+        "committees": [],
+        "coverage": [
+          {
+            "id": "voting_record",
+            "status": "not_published",
+            "note": "A voting record is not yet published for this local office."
+          },
+          {
+            "id": "campaign_finance",
+            "status": "partial",
+            "note": "An official campaign-finance portal is listed. Itemized totals are not yet published for this local office."
+          },
+          {
+            "id": "committees",
+            "status": "not_published",
+            "note": "Committee or board assignments are not yet published for this local office."
+          },
+          {
+            "id": "path_and_background",
+            "status": "available",
+            "note": "Cited Path & Background records are published for this official."
+          }
+        ]
+      },
+      "path_and_background": {
+        "milestones": [
+          {
+            "category": "education",
+            "text": "Official city biography states education in Lubbock public schools and at Texas Tech University, including law school graduation.",
+            "source_url": "https://ci.lubbock.tx.us/832/Mayor",
+            "source_publisher": "City of Lubbock",
+            "source_date": "2026-12-30"
+          },
+          {
+            "category": "career",
+            "text": "Official city biography lists prior local business ownership and later work as a practicing attorney.",
+            "source_url": "https://ci.lubbock.tx.us/832/Mayor",
+            "source_publisher": "City of Lubbock",
+            "source_date": "2026-12-30"
+          },
+          {
+            "category": "community",
+            "text": "Official city biography lists membership in Lions International.",
+            "source_url": "https://ci.lubbock.tx.us/832/Mayor",
+            "source_publisher": "City of Lubbock",
+            "source_date": "2026-12-30"
+          }
+        ],
+        "on_the_record": []
+      }
+    },
+    "tx-smith-county-judge": {
+      "enrichment": {
+        "office_context": {
+          "level": "local",
+          "body": "Smith County Judge",
+          "jurisdiction": "Smith County"
+        },
+        "official_links": [
+          {
+            "kind": "biography",
+            "label": "County Judge page",
+            "url": "https://www.smith-county.com/284/County-Judge"
+          },
+          {
+            "kind": "campaign_finance",
+            "label": "Smith County elections",
+            "url": "https://www.smith-county.com/213/Elections"
+          }
+        ],
+        "committees": [],
+        "coverage": [
+          {
+            "id": "voting_record",
+            "status": "not_published",
+            "note": "A voting record is not yet published for this local office."
+          },
+          {
+            "id": "campaign_finance",
+            "status": "partial",
+            "note": "An official campaign-finance portal is listed. Itemized totals are not yet published for this local office."
+          },
+          {
+            "id": "committees",
+            "status": "not_published",
+            "note": "Committee or board assignments are not yet published for this local office."
+          },
+          {
+            "id": "path_and_background",
+            "status": "available",
+            "note": "Cited Path & Background records are published for this official."
+          }
+        ],
+        "term": {
+          "start_date": "2022-11-09",
+          "source_url": "https://www.smith-county.com/284/County-Judge",
+          "source_publisher": "Smith County",
+          "source_date": "2022-11-09"
+        }
+      },
+      "path_and_background": {
+        "milestones": [
+          {
+            "category": "milestone",
+            "text": "Official county judge page states swearing-in as Smith County Judge on November 9, 2022.",
+            "source_url": "https://www.smith-county.com/284/County-Judge",
+            "source_publisher": "Smith County",
+            "source_date": "2022-11-09"
+          },
+          {
+            "category": "prior_office",
+            "text": "Official county judge page lists prior service as Smith County Precinct 1 Commissioner beginning January 1, 2021.",
+            "source_url": "https://www.smith-county.com/284/County-Judge",
+            "source_publisher": "Smith County",
+            "source_date": "2021-01-01"
+          },
+          {
+            "category": "career",
+            "text": "Official county judge page lists more than 30 years of leadership experience in the fire and EMS field, including service as fire chief and emergency management coordinator.",
+            "source_url": "https://www.smith-county.com/284/County-Judge",
+            "source_publisher": "Smith County",
+            "source_date": "2026-12-30"
+          }
+        ],
+        "on_the_record": []
+      }
+    },
+    "tx-mclennan-county-judge": {
+      "enrichment": {
+        "office_context": {
+          "level": "local",
+          "body": "McLennan County Judge",
+          "jurisdiction": "McLennan County"
+        },
+        "official_links": [
+          {
+            "kind": "biography",
+            "label": "County Judge page",
+            "url": "https://www.mclennan.gov/534/County-Judge"
+          },
+          {
+            "kind": "campaign_finance",
+            "label": "McLennan County elections",
+            "url": "https://www.mclennan.gov/337/Elections"
+          }
+        ],
+        "committees": [],
+        "coverage": [
+          {
+            "id": "voting_record",
+            "status": "not_published",
+            "note": "A voting record is not yet published for this local office."
+          },
+          {
+            "id": "campaign_finance",
+            "status": "partial",
+            "note": "An official campaign-finance portal is listed. Itemized totals are not yet published for this local office."
+          },
+          {
+            "id": "committees",
+            "status": "not_published",
+            "note": "Committee or board assignments are not yet published for this local office."
+          },
+          {
+            "id": "path_and_background",
+            "status": "available",
+            "note": "Cited Path & Background records are published for this official."
+          }
+        ],
+        "term": {
+          "start_date": "2012-10-01",
+          "source_url": "https://www.mclennan.gov/534/County-Judge",
+          "source_publisher": "McLennan County",
+          "source_date": "2012-10-01"
+        }
+      },
+      "path_and_background": {
+        "milestones": [
+          {
+            "category": "milestone",
+            "text": "Official county judge page states appointment as McLennan County Judge on October 1, 2012, followed by election in 2014 and later reelection.",
+            "source_url": "https://www.mclennan.gov/534/County-Judge",
+            "source_publisher": "McLennan County",
+            "source_date": "2012-10-01"
+          },
+          {
+            "category": "career",
+            "text": "Official county judge page lists prior work as president of Wells Fargo after 30 years.",
+            "source_url": "https://www.mclennan.gov/534/County-Judge",
+            "source_publisher": "McLennan County",
+            "source_date": "2026-12-30"
           }
         ],
         "on_the_record": []
