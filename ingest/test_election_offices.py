@@ -90,6 +90,16 @@ def main():
     ector = local.get("48135") or {}
     killeen = local.get("4839148") or {}
     grayson = local.get("48181") or {}
+    randall = local.get("48381") or {}
+    mesquite = local.get("4847892") or {}
+    taylor = local.get("48441") or {}
+    waco = local.get("4876000") or {}
+    midland = local.get("4848072") or {}
+    rockwall = local.get("48397") or {}
+    abilene = local.get("4801000") or {}
+    college_station = local.get("4815976") or {}
+    gregg = local.get("48183") or {}
+    hunt = local.get("48231") or {}
     check("Harris County local offices are present", harris.get("name") == "Harris County")
     check("Houston local offices are present", houston.get("name") == "City of Houston")
     check("Travis County local offices are present", travis.get("name") == "Travis County")
@@ -140,6 +150,16 @@ def main():
     check("Ector County local offices are present", ector.get("name") == "Ector County")
     check("Killeen local offices are present", killeen.get("name") == "City of Killeen")
     check("Grayson County local offices are present", grayson.get("name") == "Grayson County")
+    check("Randall County local offices are present", randall.get("name") == "Randall County")
+    check("Mesquite local offices are present", mesquite.get("name") == "City of Mesquite")
+    check("Taylor County local offices are present", taylor.get("name") == "Taylor County")
+    check("Waco local offices are present", waco.get("name") == "City of Waco")
+    check("Midland local offices are present", midland.get("name") == "City of Midland")
+    check("Rockwall County local offices are present", rockwall.get("name") == "Rockwall County")
+    check("Abilene local offices are present", abilene.get("name") == "City of Abilene")
+    check("College Station local offices are present", college_station.get("name") == "City of College Station")
+    check("Gregg County local offices are present", gregg.get("name") == "Gregg County")
+    check("Hunt County local offices are present", hunt.get("name") == "Hunt County")
     harris_urls = [item["url"] for item in harris.get("offices") or []]
     houston_urls = [item["url"] for item in houston.get("offices") or []]
     travis_urls = [item["url"] for item in travis.get("offices") or []]
@@ -241,6 +261,26 @@ def main():
     check("Ector County Elections link is official", "https://www.co.ector.tx.us/271/Elections" in ector_urls)
     check("Killeen Elections link is official", "https://www.killeentexas.gov/27/Elections" in killeen_urls)
     check("Grayson County Elections link is official", "https://www.co.grayson.tx.us/page/elec.home" in grayson_urls)
+    randall_urls = [item["url"] for item in randall.get("offices") or []]
+    mesquite_urls = [item["url"] for item in mesquite.get("offices") or []]
+    taylor_urls = [item["url"] for item in taylor.get("offices") or []]
+    waco_urls = [item["url"] for item in waco.get("offices") or []]
+    midland_urls = [item["url"] for item in midland.get("offices") or []]
+    rockwall_urls = [item["url"] for item in rockwall.get("offices") or []]
+    abilene_urls = [item["url"] for item in abilene.get("offices") or []]
+    college_station_urls = [item["url"] for item in college_station.get("offices") or []]
+    gregg_urls = [item["url"] for item in gregg.get("offices") or []]
+    hunt_urls = [item["url"] for item in hunt.get("offices") or []]
+    check("Randall County voter registration link is official", "https://www.randallcounty.gov/171/Voter-Registration" in randall_urls)
+    check("Mesquite Elections link is official", "https://www.cityofmesquite.com/152/Elections" in mesquite_urls)
+    check("Taylor County Elections link is official", "https://taylorcounty.texas.gov/212/Elections" in taylor_urls)
+    check("Waco Elections link is official", "https://www.waco-texas.com/Government/Elections" in waco_urls)
+    check("Midland Elections link is official", "https://www.midlandtexas.gov/148/City-Secretary" in midland_urls)
+    check("Rockwall County Elections link is official", "https://www.rockwallvotes.com/" in rockwall_urls)
+    check("Abilene Elections link is official", "https://www.abilenetx.gov/Elections" in abilene_urls)
+    check("College Station Elections link is official", "https://www.cstx.gov/your-government/elections/" in college_station_urls)
+    check("Gregg County Elections link is official", "https://www.co.gregg.tx.us/departments/elections" in gregg_urls)
+    check("Hunt County Elections link is official", "https://www.huntcounty.net/page/electionscommission" in hunt_urls)
     local_urls = (
         harris_urls + houston_urls + travis_urls + austin_urls + tarrant_urls + fortworth_urls
         + dallas_county_urls + dallas_urls + bexar_urls + sanantonio_urls
@@ -253,7 +293,8 @@ def main():
         + lubbock_city_urls + mclennan_urls + jefferson_urls + smith_urls
         + garland_urls + ellis_urls + frisco_urls + grand_prairie_urls
         + kaufman_urls + comal_urls + amarillo_urls + guadalupe_urls + parker_urls + ector_urls + killeen_urls + grayson_urls
-        + [harris.get("lookup_url"), houston.get("lookup_url"), travis.get("lookup_url"), austin.get("lookup_url"), tarrant.get("lookup_url"), fortworth.get("lookup_url"), dallas_county.get("lookup_url"), dallas.get("lookup_url"), bexar.get("lookup_url"), sanantonio.get("lookup_url"), elpaso_county.get("lookup_url"), elpaso.get("lookup_url"), collin.get("lookup_url"), plano.get("lookup_url"), denton_county.get("lookup_url"), denton.get("lookup_url"), hidalgo.get("lookup_url"), mcallen.get("lookup_url"), fort_bend.get("lookup_url"), sugar_land.get("lookup_url"), montgomery.get("lookup_url"), conroe.get("lookup_url"), williamson.get("lookup_url"), round_rock.get("lookup_url"), cameron.get("lookup_url"), brownsville.get("lookup_url"), brazoria.get("lookup_url"), bell.get("lookup_url"), arlington.get("lookup_url"), lubbock_county.get("lookup_url"), corpus.get("lookup_url"), hays.get("lookup_url"), webb.get("lookup_url"), irving.get("lookup_url"), lubbock_city.get("lookup_url"), mclennan.get("lookup_url"), jefferson.get("lookup_url"), smith.get("lookup_url"), garland.get("lookup_url"), ellis.get("lookup_url"), frisco.get("lookup_url"), grand_prairie.get("lookup_url"), kaufman.get("lookup_url"), comal.get("lookup_url"), amarillo.get("lookup_url"), guadalupe.get("lookup_url"), parker.get("lookup_url"), ector.get("lookup_url"), killeen.get("lookup_url"), grayson.get("lookup_url")]
+        + randall_urls + mesquite_urls + taylor_urls + waco_urls + midland_urls + rockwall_urls + abilene_urls + college_station_urls + gregg_urls + hunt_urls
+        + [harris.get("lookup_url"), houston.get("lookup_url"), travis.get("lookup_url"), austin.get("lookup_url"), tarrant.get("lookup_url"), fortworth.get("lookup_url"), dallas_county.get("lookup_url"), dallas.get("lookup_url"), bexar.get("lookup_url"), sanantonio.get("lookup_url"), elpaso_county.get("lookup_url"), elpaso.get("lookup_url"), collin.get("lookup_url"), plano.get("lookup_url"), denton_county.get("lookup_url"), denton.get("lookup_url"), hidalgo.get("lookup_url"), mcallen.get("lookup_url"), fort_bend.get("lookup_url"), sugar_land.get("lookup_url"), montgomery.get("lookup_url"), conroe.get("lookup_url"), williamson.get("lookup_url"), round_rock.get("lookup_url"), cameron.get("lookup_url"), brownsville.get("lookup_url"), brazoria.get("lookup_url"), bell.get("lookup_url"), arlington.get("lookup_url"), lubbock_county.get("lookup_url"), corpus.get("lookup_url"), hays.get("lookup_url"), webb.get("lookup_url"), irving.get("lookup_url"), lubbock_city.get("lookup_url"), mclennan.get("lookup_url"), jefferson.get("lookup_url"), smith.get("lookup_url"), garland.get("lookup_url"), ellis.get("lookup_url"), frisco.get("lookup_url"), grand_prairie.get("lookup_url"), kaufman.get("lookup_url"), comal.get("lookup_url"), amarillo.get("lookup_url"), guadalupe.get("lookup_url"), parker.get("lookup_url"), ector.get("lookup_url"), killeen.get("lookup_url"), grayson.get("lookup_url"), randall.get("lookup_url"), mesquite.get("lookup_url"), taylor.get("lookup_url"), waco.get("lookup_url"), midland.get("lookup_url"), rockwall.get("lookup_url"), abilene.get("lookup_url"), college_station.get("lookup_url"), gregg.get("lookup_url"), hunt.get("lookup_url")]
     )
     for url in local_urls:
         check("local office URL is an official local host", E.official_local_host(url), url)

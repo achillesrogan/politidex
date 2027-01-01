@@ -1,4 +1,4 @@
-"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, Collin County / Plano, Denton County / Denton, Hidalgo County / McAllen, Fort Bend County / Sugar Land, Montgomery County / Conroe, Williamson County / Round Rock, Cameron County / Brownsville, Brazoria County, Bell County, Arlington, Lubbock County, Corpus Christi, Hays County, Webb County, Irving, Lubbock city, McLennan County, Jefferson County, Smith County, Garland, Ellis County, Frisco, Grand Prairie, Kaufman County, Comal County, Amarillo, Guadalupe County, Parker County, Ector County, Killeen, and Grayson County local snapshots.
+"""Merge Houston / Harris, Austin / Travis, Fort Worth / Tarrant, Dallas / Dallas County, San Antonio / Bexar, El Paso / El Paso County, Collin County / Plano, Denton County / Denton, Hidalgo County / McAllen, Fort Bend County / Sugar Land, Montgomery County / Conroe, Williamson County / Round Rock, Cameron County / Brownsville, Brazoria County, Bell County, Arlington, Lubbock County, Corpus Christi, Hays County, Webb County, Irving, Lubbock city, McLennan County, Jefferson County, Smith County, Garland, Ellis County, Frisco, Grand Prairie, Kaufman County, Comal County, Amarillo, Guadalupe County, Parker County, Ector County, Killeen, Grayson County, Randall County, Mesquite, Taylor County, Waco, Midland, Rockwall County, Abilene, College Station, Gregg County, and Hunt County local snapshots.
 
 Each metro ingest stays independently runnable. This runner downloads or reads
 the official pages, builds each snapshot, then writes one FIPS-keyed
@@ -38,6 +38,16 @@ import local_amarillo as AM
 import local_comal as CO
 import local_ector as EC
 import local_grayson as GR
+import local_randall as RD
+import local_mesquite as MQ
+import local_taylor as TY
+import local_waco as WA
+import local_midland_city as MD
+import local_rockwall as RW
+import local_abilene as AB
+import local_college_station as CS
+import local_gregg as GG
+import local_hunt as HU
 import local_guadalupe as GU
 import local_irving as IR
 import local_kaufman as KA
@@ -302,6 +312,16 @@ def main(argv=None):
         ector = EC.download_pages(raw)
         killeen = KI.download_pages(raw)
         grayson = GR.download_pages(raw)
+        randall = RD.download_pages(raw)
+        mesquite = MQ.download_pages(raw)
+        taylor = TY.download_pages(raw)
+        waco = WA.download_pages(raw)
+        midland_city = MD.download_pages(raw)
+        rockwall = RW.download_pages(raw)
+        abilene = AB.download_pages(raw)
+        college_station = CS.download_pages(raw)
+        gregg = GG.download_pages(raw)
+        hunt = HU.download_pages(raw)
         harris_html = houston["harris-elected.html"]
         mayor_html = houston["houston-mayor.html"]
         controller_html = houston["houston-controller.html"]
@@ -410,6 +430,16 @@ def main(argv=None):
         ector_court_html = ector["ector-court.html"]
         killeen_council_html = killeen["killeen-council.html"]
         grayson_officials_html = grayson["grayson-officials.html"]
+        randall_pages = randall
+        mesquite_pages = mesquite
+        taylor_pages = taylor
+        waco_pages = waco
+        midland_city_pages = midland_city
+        rockwall_pages = rockwall
+        abilene_pages = abilene
+        college_station_pages = college_station
+        gregg_pages = gregg
+        hunt_pages = hunt
     else:
         required = [
             args.harris_html, args.houston_mayor_html, args.houston_controller_html, args.houston_council_html,
@@ -599,6 +629,19 @@ def main(argv=None):
         ector_court_html = EC.read_html(args.ector_court_html)
         killeen_council_html = KI.read_html(args.killeen_council_html)
         grayson_officials_html = GR.read_html(args.grayson_officials_html)
+        fixture_root = Path(__file__).resolve().parent / "fixtures"
+        def _fixture_pages(folder, names):
+            return {name: (fixture_root / folder / name).read_text(encoding="utf-8") for name in names}
+        randall_pages = _fixture_pages("local_randall", ["randall-court.html"])
+        mesquite_pages = _fixture_pages("local_mesquite", ["mesquite-council.html"])
+        taylor_pages = _fixture_pages("local_taylor", ["taylor-court.html"])
+        waco_pages = _fixture_pages("local_waco", ["waco-council.html"])
+        midland_city_pages = _fixture_pages("local_midland_city", ["midland-city-council.html"])
+        rockwall_pages = _fixture_pages("local_rockwall", ["rockwall-judge.html", "rockwall-precinct-1.html", "rockwall-precinct-2.html", "rockwall-precinct-3.html", "rockwall-precinct-4.html"])
+        abilene_pages = _fixture_pages("local_abilene", ["abilene-council.html"])
+        college_station_pages = _fixture_pages("local_college_station", ["college-station-council.html"])
+        gregg_pages = _fixture_pages("local_gregg", ["gregg-judge.html", "gregg-precinct-1.html", "gregg-precinct-2.html", "gregg-precinct-3.html", "gregg-precinct-4.html"])
+        hunt_pages = _fixture_pages("local_hunt", ["hunt-judge.html", "hunt-precinct-1.html", "hunt-precinct-2.html", "hunt-precinct-3.html", "hunt-precinct-4.html"])
 
     houston_members = {}
     austin_members = {}
@@ -754,6 +797,16 @@ def main(argv=None):
         EC.build(ector_court_html, {}),
         KI.build(killeen_council_html, {}),
         GR.build(grayson_officials_html, {}),
+        RD.build(randall_pages, {}),
+        MQ.build(mesquite_pages, {}),
+        TY.build(taylor_pages, {}),
+        WA.build(waco_pages, {}),
+        MD.build(midland_city_pages, {}),
+        RW.build(rockwall_pages, {}),
+        AB.build(abilene_pages, {}),
+        CS.build(college_station_pages, {}),
+        GG.build(gregg_pages, {}),
+        HU.build(hunt_pages, {}),
     ]
     snapshot, profiles, claims = merge_texas_snapshots(*built)
     write_local_outputs(snapshot, profiles, claims)

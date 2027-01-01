@@ -28,6 +28,29 @@ PII_KEYS = {
 }
 PHONE_RE = re.compile(r"\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}")
 EMAIL_RE = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.I)
+HREF_CONTACT_RE = re.compile(r"""(?:mailto|tel):([^"'>\s]+)""", re.I)
+
+
+def collapsed_page_text(html):
+    text = re.sub(r"<[^>]+>", "", str(html or ""))
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def fixture_contact_hits(html):
+    """Return contact hits in raw HTML, collapsed page text, and mailto/tel hrefs."""
+    raw = str(html or "")
+    hits = []
+    if EMAIL_RE.search(raw) or PHONE_RE.search(raw):
+        hits.append("raw")
+    collapsed = collapsed_page_text(raw)
+    if EMAIL_RE.search(collapsed) or PHONE_RE.search(collapsed):
+        hits.append("collapsed")
+    for value in HREF_CONTACT_RE.findall(raw):
+        decoded = html_lib.unescape(value)
+        if EMAIL_RE.search(decoded) or PHONE_RE.search(decoded) or "@" in decoded or re.search(r"\d{7,}", decoded):
+            hits.append("href")
+            break
+    return hits
 
 
 def claim_id(*parts):

@@ -25,6 +25,18 @@ from test_local_wave4b import (
     mclennan_build,
     smith_build,
 )
+from test_local_wave4d import (
+    abilene_build,
+    college_station_build,
+    gregg_build,
+    hunt_build,
+    mesquite_build,
+    midland_city_build,
+    randall_build,
+    rockwall_build,
+    taylor_build,
+    waco_build,
+)
 from test_local_wave4c import (
     amarillo_build,
     comal_build,
@@ -104,6 +116,16 @@ def test_placeholder_guard():
         ector_build(),
         killeen_build(),
         grayson_build(),
+        randall_build(),
+        mesquite_build(),
+        taylor_build(),
+        waco_build(),
+        midland_city_build(),
+        rockwall_build(),
+        abilene_build(),
+        college_station_build(),
+        gregg_build(),
+        hunt_build(),
     ]
     names = [row["name"] for snap, _profiles, _claims in builds for row in snap["officials"]]
     check("offline fixture builds publish the current local official count", len(names) >= 450, str(len(names)))
@@ -117,7 +139,7 @@ def test_placeholder_guard():
     merged, _profiles, _claims = T.merge_texas_snapshots(*builds)
     note = merged.get("note") or ""
     missing = [row.get("name") for row in (merged.get("jurisdictions") or {}).values() if row.get("name") and row.get("name") not in note]
-    check("merged local-officials note lists every current jurisdiction", not missing and len(merged.get("jurisdictions") or {}) == 50, ", ".join(missing[:6]))
+    check("merged local-officials note lists every current jurisdiction", not missing and len(merged.get("jurisdictions") or {}) == 60, ", ".join(missing[:6]))
     try:
         R.assert_publishable({"officials": [{"name": "Council1 Example"}]}, [], {})
         check("publishable guard rejects a placeholder name", False)
@@ -130,13 +152,17 @@ def test_placeholder_guard():
         if path.is_file() and key_re.search(path.read_text(encoding="utf-8", errors="replace")):
             key_hits.append(str(path.relative_to(fixtures)))
     check("local fixtures contain no API or map keys", not key_hits, ", ".join(key_hits[:6]))
+    split_email = '<a href="">county.judge@taylorcoun</a><a href="">ty.texas.gov</a>'
+    check("collapsed fixture text catches an email split across adjacent tags", "collapsed" in R.fixture_contact_hits(split_email))
+    check("raw fixture text alone misses that split email", "raw" not in R.fixture_contact_hits(split_email))
     contact_hits = []
     for path in sorted(fixtures.glob("local_*/**/*")):
         if not path.is_file():
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
-        if R.PHONE_RE.search(text) or R.EMAIL_RE.search(text):
-            contact_hits.append(str(path.relative_to(fixtures)))
+        hits = R.fixture_contact_hits(text)
+        if hits:
+            contact_hits.append(f"{path.relative_to(fixtures)} ({', '.join(hits)})")
     check("local fixtures contain no phone numbers or emails", not contact_hits, ", ".join(contact_hits[:6]))
     bad_urls = []
     for snap, _profiles, _claims in builds:

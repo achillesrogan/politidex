@@ -89,6 +89,16 @@ OFFICIAL_LINK_HOSTS = {
     "killeentexas.gov",
     "kaufmancounty.net",
     "elliscountytx.gov",
+    "rockwallcountytexas.com",
+    "taylorcounty.texas.gov",
+    "randallcounty.gov",
+    "huntcounty.net",
+    "co.gregg.tx.us",
+    "waco-texas.com",
+    "cityofmesquite.com",
+    "midlandtexas.gov",
+    "abilenetx.gov",
+    "cstx.gov",
 }
 SHORTENER_HOSTS = {
     "bit.ly",
