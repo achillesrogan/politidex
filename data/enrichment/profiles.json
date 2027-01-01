@@ -5731,6 +5731,64 @@
         ],
         "on_the_record": []
       }
+    },
+    "tx-rockwall-county-judge": {
+      "enrichment": {
+        "office_context": {
+          "level": "local",
+          "body": "Rockwall County Judge",
+          "jurisdiction": "Rockwall County"
+        },
+        "official_links": [
+          {
+            "kind": "biography",
+            "label": "County Judge page",
+            "url": "https://www.rockwallcountytexas.com/100/County-Judge"
+          }
+        ],
+        "committees": [],
+        "coverage": [
+          {
+            "id": "voting_record",
+            "status": "not_published",
+            "note": "A voting record is not yet published for this local office."
+          },
+          {
+            "id": "campaign_finance",
+            "status": "not_published",
+            "note": "Campaign-finance totals are not yet published for this local office."
+          },
+          {
+            "id": "committees",
+            "status": "not_published",
+            "note": "Committee or board assignments are not yet published for this local office."
+          },
+          {
+            "id": "path_and_background",
+            "status": "available",
+            "note": "Cited Path & Background records are published for this official."
+          }
+        ]
+      },
+      "path_and_background": {
+        "milestones": [
+          {
+            "category": "prior_office",
+            "text": "Official county biography lists prior service on the Heath City Council.",
+            "source_url": "https://www.rockwallcountytexas.com/100/County-Judge",
+            "source_publisher": "Rockwall County",
+            "source_date": "2026-12-31"
+          },
+          {
+            "category": "milestone",
+            "text": "Official county biography lists swearing-in as Rockwall County Judge on January 1, 2023.",
+            "source_url": "https://www.rockwallcountytexas.com/100/County-Judge",
+            "source_publisher": "Rockwall County",
+            "source_date": "2026-12-31"
+          }
+        ],
+        "on_the_record": []
+      }
     }
   }
 }
