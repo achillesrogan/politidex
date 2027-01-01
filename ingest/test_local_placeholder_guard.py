@@ -25,6 +25,18 @@ from test_local_wave4b import (
     mclennan_build,
     smith_build,
 )
+from test_local_wave4d import (
+    abilene_build,
+    college_station_build,
+    gregg_build,
+    hunt_build,
+    mesquite_build,
+    midland_city_build,
+    randall_build,
+    rockwall_build,
+    taylor_build,
+    waco_build,
+)
 from test_local_wave4c import (
     amarillo_build,
     comal_build,
@@ -104,6 +116,16 @@ def test_placeholder_guard():
         ector_build(),
         killeen_build(),
         grayson_build(),
+        randall_build(),
+        mesquite_build(),
+        taylor_build(),
+        waco_build(),
+        midland_city_build(),
+        rockwall_build(),
+        abilene_build(),
+        college_station_build(),
+        gregg_build(),
+        hunt_build(),
     ]
     names = [row["name"] for snap, _profiles, _claims in builds for row in snap["officials"]]
     check("offline fixture builds publish the current local official count", len(names) >= 450, str(len(names)))
@@ -117,7 +139,7 @@ def test_placeholder_guard():
     merged, _profiles, _claims = T.merge_texas_snapshots(*builds)
     note = merged.get("note") or ""
     missing = [row.get("name") for row in (merged.get("jurisdictions") or {}).values() if row.get("name") and row.get("name") not in note]
-    check("merged local-officials note lists every current jurisdiction", not missing and len(merged.get("jurisdictions") or {}) == 50, ", ".join(missing[:6]))
+    check("merged local-officials note lists every current jurisdiction", not missing and len(merged.get("jurisdictions") or {}) == 60, ", ".join(missing[:6]))
     try:
         R.assert_publishable({"officials": [{"name": "Council1 Example"}]}, [], {})
         check("publishable guard rejects a placeholder name", False)

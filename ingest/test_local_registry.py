@@ -16,7 +16,7 @@ def check(label, ok, detail=""):
 
 
 def main():
-    mapping = R.jurisdictions_map(["48201", "4835000", "48141", "4824000", "48085", "4858016", "48121", "4819972", "48215", "4845384", "48157", "4870808", "48339", "4816432", "48491", "4863500", "48061", "4810768", "48039", "48027", "4804000", "48303", "4817000", "48209", "48479", "4837000", "4845000", "48309", "48245", "48423", "4829000", "48139", "4827684", "4830464", "48257", "48091", "4803000", "48187", "48367", "48135", "4839148", "48181"])
+    mapping = R.jurisdictions_map(["48201", "4835000", "48141", "4824000", "48085", "4858016", "48121", "4819972", "48215", "4845384", "48157", "4870808", "48339", "4816432", "48491", "4863500", "48061", "4810768", "48039", "48027", "4804000", "48303", "4817000", "48209", "48479", "4837000", "4845000", "48309", "48245", "48423", "4829000", "48139", "4827684", "4830464", "48257", "48091", "4803000", "48187", "48367", "48135", "4839148", "48181", "48381", "48231"])
     check("registry maps county FIPS", mapping["48201"]["kind"] == "county" and mapping["48201"]["slug"] == "harris")
     check("registry maps place FIPS", mapping["4835000"]["kind"] == "place" and mapping["4835000"]["slug"] == "houston")
     check("registry maps El Paso County FIPS", mapping["48141"]["kind"] == "county" and mapping["48141"]["slug"] == "el-paso-county")
@@ -59,6 +59,8 @@ def main():
     check("registry maps Ector County FIPS", mapping["48135"]["kind"] == "county" and mapping["48135"]["slug"] == "ector")
     check("registry maps Killeen place FIPS", mapping["4839148"]["kind"] == "place" and mapping["4839148"]["slug"] == "killeen")
     check("registry maps Grayson County FIPS", mapping["48181"]["kind"] == "county" and mapping["48181"]["slug"] == "grayson")
+    check("registry maps Randall County FIPS", mapping["48381"]["kind"] == "county" and mapping["48381"]["slug"] == "randall")
+    check("registry maps Hunt County FIPS", mapping["48231"]["kind"] == "county" and mapping["48231"]["slug"] == "hunt")
     check("registry copies official lookup URLs", mapping["48201"]["lookup_url"].startswith("https://"))
     check("official FIPS prefers county_fips", R.official_fips({"county_fips": "48201", "jurisdiction": "harris"}) == "48201")
     check("strip_html drops names that appear only inside HTML comments", "Commented Precinct One" not in R.strip_html('<!-- <img src="x.jpg"> Commented Precinct One, Comm. Pct. 1 --> Visible Name'))
